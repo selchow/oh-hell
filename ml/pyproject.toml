@@ -1,0 +1,23 @@
+[project]
+name = "oh-hell-ml"
+version = "0.1.0"
+description = "Headless Oh Hell card game engine, RL self-play training pipeline, and ONNX export"
+requires-python = ">=3.9"
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+train = [
+    "numpy>=1.26",
+    "gymnasium>=0.29",
+    "torch>=2.2",
+    "stable-baselines3>=2.3",
+    "sb3-contrib>=2.3",
+    "onnx>=1.16",
+    "onnxruntime>=1.18",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
