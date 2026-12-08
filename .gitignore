@@ -18,6 +18,7 @@ ml/logs/
 web/node_modules/
 web/dist/
 web/public/ort/
+*.tsbuildinfo
 
 # OS / Editor
 .DS_Store

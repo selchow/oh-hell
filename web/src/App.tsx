@@ -407,50 +407,75 @@ export default function App() {
   return (
     <div className="flex min-h-screen flex-col bg-[#071410] text-emerald-50">
       {/* Top Navigation Bar */}
-      <header className="sticky top-0 z-20 border-b border-emerald-400/15 bg-[#071410]/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-400 text-lg font-black text-amber-950 shadow-sm">
-              ♠
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-base font-extrabold tracking-tight text-emerald-50">
-                  Oh Hell
-                </h1>
-                <Badge
-                  variant={
-                    modelStatus === "ready"
-                      ? "success"
-                      : modelStatus === "error"
-                        ? "destructive"
-                        : "secondary"
-                  }
-                  className="text-[11px]"
-                >
-                  <Cpu className="h-3 w-3" />
-                  {modelStatus === "ready"
-                    ? `ONNX v1${lastInferenceMs !== null ? ` · ${lastInferenceMs.toFixed(1)}ms` : ""}`
-                    : modelStatus === "loading"
-                      ? "Loading ONNX…"
-                      : "Model Error"}
-                </Badge>
+      <header className="sticky top-0 z-20 border-b border-emerald-400/15 bg-[#071410]/95 backdrop-blur-md">
+        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-3 py-2 sm:flex-row sm:items-center sm:justify-between sm:px-4 sm:py-3">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-400 text-base font-black text-amber-950 shadow-sm sm:h-9 sm:w-9 sm:text-lg">
+                ♠
               </div>
-              <p className="text-[11px] text-emerald-300/70">
-                Round {match.roundIndex + 1} / {DEFAULT_LADDER.length} ·{" "}
-                <strong className="text-emerald-100">{round.handSize} cards</strong> ·
-                100% browser inference
-              </p>
+              <div>
+                <div className="flex items-center gap-1.5 sm:gap-2">
+                  <h1 className="text-sm font-extrabold tracking-tight text-emerald-50 sm:text-base">
+                    Oh Hell
+                  </h1>
+                  <Badge
+                    variant={
+                      modelStatus === "ready"
+                        ? "success"
+                        : modelStatus === "error"
+                          ? "destructive"
+                          : "secondary"
+                    }
+                    className="px-2 py-0 text-[10px] sm:text-[11px]"
+                  >
+                    <Cpu className="h-3 w-3" />
+                    {modelStatus === "ready"
+                      ? `ONNX${lastInferenceMs !== null ? ` · ${lastInferenceMs.toFixed(1)}ms` : ""}`
+                      : modelStatus === "loading"
+                        ? "Loading…"
+                        : "Error"}
+                  </Badge>
+                </div>
+                <p className="text-[11px] text-emerald-300/70">
+                  R{match.roundIndex + 1}/{DEFAULT_LADDER.length} ·{" "}
+                  <strong className="text-emerald-100">{round.handSize} cards</strong>
+                  <span className="hidden sm:inline"> · 100% browser inference</span>
+                </p>
+              </div>
+            </div>
+
+            {/* Mobile quick actions on Row 1 right */}
+            <div className="flex items-center gap-1 sm:hidden">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8"
+                onClick={() => setShowRules(true)}
+                aria-label="Rules"
+              >
+                <BookOpen className="h-4 w-4" />
+              </Button>
+              <Button
+                variant="secondary"
+                size="icon"
+                className="h-8 w-8"
+                onClick={handleNewMatch}
+                aria-label="New Match"
+              >
+                <RotateCcw className="h-4 w-4" />
+              </Button>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex items-center justify-between gap-2 sm:justify-end sm:gap-3">
             <label
               htmlFor="coach-toggle"
-              className="flex cursor-pointer items-center gap-2 rounded-lg border border-emerald-400/20 bg-emerald-950/60 px-3 py-1.5 text-xs font-semibold text-emerald-100"
+              className="flex cursor-pointer items-center gap-2 rounded-lg border border-emerald-400/20 bg-emerald-950/60 px-2.5 py-1 text-xs font-semibold text-emerald-100 sm:px-3 sm:py-1.5"
             >
               <Sparkles className="h-3.5 w-3.5 text-amber-400" />
-              Coach Mode
+              Coach
+              <span className="hidden sm:inline">Mode</span>
               <Switch
                 id="coach-toggle"
                 checked={coachEnabled}
@@ -461,6 +486,7 @@ export default function App() {
             <Button
               variant={fastMode ? "default" : "secondary"}
               size="sm"
+              className="h-7 px-2.5 text-xs sm:h-8 sm:px-3"
               onClick={() => setFastMode((v) => !v)}
               title="Toggle fast bot pacing"
             >
@@ -468,12 +494,22 @@ export default function App() {
               {fastMode ? "Fast" : "Normal"}
             </Button>
 
-            <Button variant="ghost" size="sm" onClick={() => setShowRules(true)}>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="hidden sm:inline-flex"
+              onClick={() => setShowRules(true)}
+            >
               <BookOpen className="h-3.5 w-3.5" />
               Rules
             </Button>
 
-            <Button variant="secondary" size="sm" onClick={handleNewMatch}>
+            <Button
+              variant="secondary"
+              size="sm"
+              className="hidden sm:inline-flex"
+              onClick={handleNewMatch}
+            >
               <RotateCcw className="h-3.5 w-3.5" />
               New Match
             </Button>
@@ -482,20 +518,101 @@ export default function App() {
       </header>
 
       {/* Main Content: Table Arena + Sidebar */}
-      <main className="mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 gap-5 p-4 lg:grid-cols-[1fr_300px]">
+      <main className="mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 gap-3 p-2.5 sm:gap-5 sm:p-4 lg:grid-cols-[1fr_300px]">
         {/* Left: Interactive Emerald Card Table */}
-        <section className="flex flex-col gap-3">
+        <section className="flex flex-col gap-2.5 sm:gap-3">
           <div
             onClick={() => {
               if (resolvingTrick) setResolvingTrick(null);
             }}
             className={cn(
-              "felt-surface relative flex min-h-[430px] flex-1 flex-col justify-between overflow-hidden rounded-3xl border border-emerald-400/20 p-4 sm:p-5",
+              "felt-surface relative flex min-h-[300px] flex-1 flex-col justify-between overflow-hidden rounded-2xl border border-emerald-400/20 p-3 sm:min-h-[430px] sm:rounded-3xl sm:p-5",
               resolvingTrick && "cursor-pointer"
             )}
           >
-            {/* Top-Right Flipped Trump Card Indicator */}
-            <div className="absolute right-4 top-4 z-10 flex flex-col items-end gap-1.5 sm:right-6 sm:top-5">
+            {/* Mobile Top Info Row (non-overlapping): Trick Left | Trump Right */}
+            <div className="mb-2 flex items-center justify-between gap-2 sm:hidden">
+              <div className="rounded-lg border border-emerald-400/20 bg-[#071913]/85 px-2.5 py-1 text-[11px] backdrop-blur-md">
+                <span className="text-emerald-300/70">Trick </span>
+                <strong className="tabular-nums text-emerald-50">
+                  {Math.min(
+                    resolvingTrick
+                      ? round.completedTricks.length
+                      : round.completedTricks.length + 1,
+                    round.handSize
+                  )}
+                </strong>
+                <span className="text-emerald-300/70">/{round.handSize}</span>
+                {round.leadSuit !== null && (
+                  <span className="ml-1.5 border-l border-emerald-400/20 pl-1.5">
+                    <strong
+                      className={
+                        isRedSuit(round.leadSuit) ? "text-rose-400" : "text-emerald-50"
+                      }
+                    >
+                      {suitSymbol(round.leadSuit)}
+                    </strong>
+                  </span>
+                )}
+              </div>
+
+              <div className="flex items-center gap-1.5 rounded-lg border border-amber-400/30 bg-[#071913]/85 px-2.5 py-1 text-[11px] backdrop-blur-md">
+                <span className="font-bold uppercase tracking-wide text-amber-300/80">
+                  Trump
+                </span>
+                <span
+                  className={cn(
+                    "font-extrabold",
+                    isRedSuit(round.trumpSuit) ? "text-rose-400" : "text-emerald-50"
+                  )}
+                >
+                  {cardLabel(round.trumpCard)}
+                </span>
+                {round.trumpBroken && (
+                  <Flame className="h-3 w-3 text-amber-300" aria-label="Trump broken" />
+                )}
+              </div>
+            </div>
+
+            {/* Mobile 3-Opponent Strip (West | North | East) — zero clipping */}
+            <div className="mb-2 grid grid-cols-3 gap-1.5 pt-2 sm:hidden">
+              <SeatBadge
+                compact
+                name={PLAYER_NAMES[1]}
+                isDealer={round.dealer === 1}
+                isActive={resolvingTrick === null && round.currentPlayer === 1}
+                bid={round.bids[1]}
+                tricksWon={round.tricksWon[1]}
+                cardsLeft={round.hands[1].length}
+                isRoundOver={round.phase === "round_over"}
+                recentAction={seatCallout?.seat === 1 ? seatCallout.text : null}
+              />
+              <SeatBadge
+                compact
+                name={PLAYER_NAMES[2]}
+                isDealer={round.dealer === 2}
+                isActive={resolvingTrick === null && round.currentPlayer === 2}
+                bid={round.bids[2]}
+                tricksWon={round.tricksWon[2]}
+                cardsLeft={round.hands[2].length}
+                isRoundOver={round.phase === "round_over"}
+                recentAction={seatCallout?.seat === 2 ? seatCallout.text : null}
+              />
+              <SeatBadge
+                compact
+                name={PLAYER_NAMES[3]}
+                isDealer={round.dealer === 3}
+                isActive={resolvingTrick === null && round.currentPlayer === 3}
+                bid={round.bids[3]}
+                tricksWon={round.tricksWon[3]}
+                cardsLeft={round.hands[3].length}
+                isRoundOver={round.phase === "round_over"}
+                recentAction={seatCallout?.seat === 3 ? seatCallout.text : null}
+              />
+            </div>
+
+            {/* Desktop Top-Right Flipped Trump Card Indicator */}
+            <div className="absolute right-6 top-5 z-10 hidden flex-col items-end gap-1.5 sm:flex">
               <div className="flex items-center gap-2.5 rounded-xl border border-amber-400/25 bg-[#071913]/85 px-2.5 py-2 backdrop-blur-md">
                 <div className="text-right">
                   <div className="text-[10px] font-bold uppercase tracking-wider text-amber-300/80">
@@ -523,8 +640,8 @@ export default function App() {
               </div>
             </div>
 
-            {/* Top-Left Trick Progress Pill */}
-            <div className="absolute left-4 top-4 z-10 sm:left-6 sm:top-5">
+            {/* Desktop Top-Left Trick Progress Pill */}
+            <div className="absolute left-6 top-5 z-10 hidden sm:block">
               <div className="rounded-xl border border-emerald-400/20 bg-[#071913]/80 px-3 py-1.5 text-xs backdrop-blur-md">
                 <span className="text-emerald-300/70">Trick </span>
                 <strong className="tabular-nums text-emerald-50">
@@ -551,8 +668,8 @@ export default function App() {
               </div>
             </div>
 
-            {/* Top Seat: Bot North (Seat 2) */}
-            <div className="flex justify-center pt-5">
+            {/* Desktop Top Seat: Bot North (Seat 2) */}
+            <div className="hidden justify-center pt-5 sm:flex">
               <SeatBadge
                 name={PLAYER_NAMES[2]}
                 isDealer={round.dealer === 2}
@@ -565,26 +682,28 @@ export default function App() {
               />
             </div>
 
-            {/* Middle Row: Bot West (Seat 1) | Center Trick Diamond | Bot East (Seat 3) */}
-            <div className="my-4 grid grid-cols-[auto_1fr_auto] items-center gap-2 sm:gap-4">
-              <SeatBadge
-                name={PLAYER_NAMES[1]}
-                orientation="vertical"
-                isDealer={round.dealer === 1}
-                isActive={resolvingTrick === null && round.currentPlayer === 1}
-                bid={round.bids[1]}
-                tricksWon={round.tricksWon[1]}
-                cardsLeft={round.hands[1].length}
-                isRoundOver={round.phase === "round_over"}
-                recentAction={seatCallout?.seat === 1 ? seatCallout.text : null}
-              />
+            {/* Middle Row: Desktop Bot West | Center Trick Diamond | Desktop Bot East */}
+            <div className="my-1 grid grid-cols-1 items-center gap-2 sm:my-4 sm:grid-cols-[auto_1fr_auto] sm:gap-4">
+              <div className="hidden sm:block">
+                <SeatBadge
+                  name={PLAYER_NAMES[1]}
+                  orientation="vertical"
+                  isDealer={round.dealer === 1}
+                  isActive={resolvingTrick === null && round.currentPlayer === 1}
+                  bid={round.bids[1]}
+                  tricksWon={round.tricksWon[1]}
+                  cardsLeft={round.hands[1].length}
+                  isRoundOver={round.phase === "round_over"}
+                  recentAction={seatCallout?.seat === 1 ? seatCallout.text : null}
+                />
+              </div>
 
               {/* Center Trick Arena */}
-              <div className="relative flex min-h-[220px] flex-col items-center justify-center">
+              <div className="relative flex min-h-[155px] flex-col items-center justify-center sm:min-h-[220px]">
                 {/* Status Banner */}
                 <div
                   className={cn(
-                    "mb-3 rounded-full border px-3.5 py-1 text-xs font-semibold shadow-sm backdrop-blur-md transition-all",
+                    "mb-2 max-w-full truncate rounded-full border px-3 py-0.5 text-[11px] font-semibold shadow-sm backdrop-blur-md transition-all sm:mb-3 sm:px-3.5 sm:py-1 sm:text-xs",
                     resolvingTrick
                       ? "border-amber-400/60 bg-amber-400/20 text-amber-200"
                       : isHumanTurn
@@ -596,7 +715,7 @@ export default function App() {
                 </div>
 
                 {/* 4-Card Trick Diamond */}
-                <div className="grid h-44 w-56 grid-cols-3 grid-rows-3 place-items-center">
+                <div className="grid h-36 w-48 grid-cols-3 grid-rows-3 place-items-center sm:h-44 sm:w-56">
                   {/* North play (Seat 2) */}
                   <div className="col-start-2 row-start-1">
                     {trickBySeat.has(2) && (
@@ -655,17 +774,19 @@ export default function App() {
                 </div>
               </div>
 
-              <SeatBadge
-                name={PLAYER_NAMES[3]}
-                orientation="vertical"
-                isDealer={round.dealer === 3}
-                isActive={resolvingTrick === null && round.currentPlayer === 3}
-                bid={round.bids[3]}
-                tricksWon={round.tricksWon[3]}
-                cardsLeft={round.hands[3].length}
-                isRoundOver={round.phase === "round_over"}
-                recentAction={seatCallout?.seat === 3 ? seatCallout.text : null}
-              />
+              <div className="hidden sm:block">
+                <SeatBadge
+                  name={PLAYER_NAMES[3]}
+                  orientation="vertical"
+                  isDealer={round.dealer === 3}
+                  isActive={resolvingTrick === null && round.currentPlayer === 3}
+                  bid={round.bids[3]}
+                  tricksWon={round.tricksWon[3]}
+                  cardsLeft={round.hands[3].length}
+                  isRoundOver={round.phase === "round_over"}
+                  recentAction={seatCallout?.seat === 3 ? seatCallout.text : null}
+                />
+              </div>
             </div>
 
             {/* Bottom Seat Badge (You) */}
@@ -748,19 +869,19 @@ export default function App() {
 
           {/* Human Action Dock: Bidding Bar + Your Hand */}
           <Card className="border-emerald-400/20">
-            <CardContent className="space-y-4 p-4">
+            <CardContent className="space-y-3 p-3 sm:space-y-4 sm:p-4">
               {/* Bidding Controls */}
               {isHumanTurn && round.phase === "bidding" && (
-                <div className="space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase tracking-wider text-amber-300">
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="whitespace-nowrap text-[11px] font-bold uppercase tracking-wider text-amber-300 sm:text-xs">
                       Place Your Bid (0–{round.handSize})
                     </span>
-                    <span className="text-xs text-emerald-300/70">
+                    <span className="hidden text-xs text-emerald-300/70 sm:inline">
                       Exact bid = 10 + bid pts · Miss = 0
                     </span>
                   </div>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="grid grid-cols-6 gap-1.5 sm:flex sm:flex-wrap sm:gap-2">
                     {legalBids.map((bid) => {
                       const actionIdx = BID_ACTION_OFFSET + bid;
                       const prob =
@@ -778,13 +899,15 @@ export default function App() {
                           type="button"
                           onClick={() => handleHumanBid(bid)}
                           className={cn(
-                            "flex min-w-[54px] flex-col items-center justify-center rounded-xl border px-3 py-2 transition-all cursor-pointer active:scale-95",
+                            "flex flex-col items-center justify-center rounded-xl border px-2 py-1.5 transition-all cursor-pointer active:scale-95 sm:min-w-[54px] sm:px-3 sm:py-2",
                             isBest
                               ? "border-amber-400 bg-amber-400/20 text-amber-100 ring-2 ring-amber-400/50 hover:bg-amber-400/30"
                               : "border-emerald-400/25 bg-emerald-950/75 text-emerald-50 hover:border-amber-300/60 hover:bg-emerald-900/80"
                           )}
                         >
-                          <span className="text-base font-extrabold tabular-nums">{bid}</span>
+                          <span className="text-sm font-extrabold tabular-nums sm:text-base">
+                            {bid}
+                          </span>
                           {prob !== null && (
                             <span
                               className={cn(
@@ -809,11 +932,11 @@ export default function App() {
                 </div>
               )}
 
-              {/* Your Fanned Hand */}
+              {/* Your Fanned Hand: 2 neat rows of 5 on mobile (no scrolling!), 1 crisp row on desktop */}
               <div
                 className={cn(
-                  "flex items-end justify-center pt-5 pb-2 overflow-x-auto lg:overflow-visible",
-                  sortedHumanHand.length >= 9 ? "gap-1.5" : "gap-2 sm:gap-2.5"
+                  "flex flex-wrap items-end justify-center gap-x-1.5 gap-y-2 pt-3 pb-1 sm:flex-nowrap sm:pt-5 sm:pb-2",
+                  sortedHumanHand.length >= 9 ? "sm:gap-1.5" : "sm:gap-2.5"
                 )}
               >
                 {sortedHumanHand.length === 0 ? (

@@ -15,9 +15,9 @@ interface PlayingCardProps {
 }
 
 const SIZE_CLASSES = {
-  sm: "h-16 w-12 rounded-md text-xs",
-  md: "h-22 w-16 rounded-lg text-sm",
-  lg: "h-28 w-20 rounded-xl text-sm",
+  sm: "h-14 w-10 sm:h-16 sm:w-12 rounded-md text-xs",
+  md: "h-18 w-13 sm:h-22 sm:w-16 rounded-lg text-xs sm:text-sm",
+  lg: "h-22 w-15 sm:h-28 sm:w-20 rounded-lg sm:rounded-xl text-xs sm:text-sm",
 };
 
 export function PlayingCard({
@@ -84,7 +84,11 @@ export function PlayingCard({
         <span
           className={cn(
             "pointer-events-none absolute inset-0 flex items-center justify-center leading-none opacity-90",
-            size === "sm" ? "text-xl" : size === "md" ? "text-3xl" : "text-4xl"
+            size === "sm"
+              ? "text-lg sm:text-xl"
+              : size === "md"
+                ? "text-2xl sm:text-3xl"
+                : "text-2xl sm:text-4xl"
           )}
         >
           {symbol}
@@ -94,7 +98,7 @@ export function PlayingCard({
         {size !== "sm" && (
           <div className="flex rotate-180 flex-col items-center self-end leading-none">
             <span className="font-extrabold tracking-tight">{rank}</span>
-            <span className="text-sm">{symbol}</span>
+            <span className="text-xs sm:text-sm">{symbol}</span>
           </div>
         )}
 
