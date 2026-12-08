@@ -14,9 +14,10 @@ ml/checkpoints/
 ml/runs/
 ml/logs/
 
-# Web (later)
+# Web
 web/node_modules/
 web/dist/
+web/public/ort/
 
 # OS / Editor
 .DS_Store
