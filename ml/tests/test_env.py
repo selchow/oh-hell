@@ -10,7 +10,12 @@ from sb3_contrib.common.wrappers import ActionMasker
 
 from oh_hell.encoding import ACTION_SPACE_SIZE, OBS_SIZE
 from oh_hell.env import OhHellEnv
-from oh_hell.policies import HeuristicPolicy, RandomPolicy, SelfPlayOpponentPool
+from oh_hell.policies import (
+    HeuristicPolicy,
+    RandomPolicy,
+    SB3PolicyWrapper,
+    SelfPlayOpponentPool,
+)
 
 
 def test_env_episode_lifecycle_and_rewards() -> None:
@@ -100,3 +105,16 @@ def test_maskable_ppo_smoke_integration() -> None:
     pool.add_snapshot(model)
     assert len(pool.snapshots) == 1
     model.learn(total_timesteps=128, reset_num_timesteps=False)
+
+    # Verify fast actor-only wrapper matches MaskablePPO.predict() deterministically.
+    fast_wrapper = SB3PolicyWrapper(model, deterministic=True, clone=True)
+    rng = random.Random(99)
+    obs, _ = env.reset(seed=99)
+    for _ in range(10):
+        mask = env.action_masks()
+        sb3_action, _ = model.predict(obs, action_masks=mask, deterministic=True)
+        fast_action = fast_wrapper.act(obs, mask, rng)
+        assert fast_action == int(sb3_action)
+        obs, _, terminated, _, _ = env.step(fast_action)
+        if terminated:
+            obs, _ = env.reset()

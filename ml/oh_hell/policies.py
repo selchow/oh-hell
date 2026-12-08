@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import copy
 import random
-from typing import Any, Callable, Optional, Protocol
+from typing import Any, Optional, Protocol
 
 import numpy as np
+import torch
+from torch import nn
 
 from oh_hell.cards import rank_of, suit_of
 from oh_hell.encoding import (
@@ -115,11 +118,48 @@ class HeuristicPolicy:
         return card_to_action(chosen)
 
 
-class SB3PolicyWrapper:
-    """Wraps a `MaskablePPO` (or its frozen `.policy`) as an opponent `Policy`."""
+class ActorNet(nn.Module):
+    """Lightweight actor-only PyTorch network (obs[339] -> raw logits[63]).
 
-    def __init__(self, policy_or_model: Any, deterministic: bool = False) -> None:
-        self._policy = getattr(policy_or_model, "policy", policy_or_model)
+    Used both for fast self-play opponent inference (skipping the Critic and
+    SB3 wrapper overhead) and as the exact module exported to ONNX for the browser.
+    """
+
+    def __init__(self, policy_net: nn.Module, action_net: nn.Module) -> None:
+        super().__init__()
+        self.policy_net = policy_net
+        self.action_net = action_net
+
+    def forward(self, obs: torch.Tensor) -> torch.Tensor:
+        return self.action_net(self.policy_net(obs))
+
+
+def extract_actor_net(policy_or_model: Any, clone: bool = True) -> ActorNet:
+    """Extract the actor MLP from a `MaskablePPO` model (or its `.policy`)."""
+    policy = getattr(policy_or_model, "policy", policy_or_model)
+    policy_net = policy.mlp_extractor.policy_net
+    action_net = policy.action_net
+    if clone:
+        policy_net = copy.deepcopy(policy_net).cpu()
+        action_net = copy.deepcopy(action_net).cpu()
+    actor = ActorNet(policy_net, action_net)
+    actor.eval()
+    return actor
+
+
+class SB3PolicyWrapper:
+    """Fast actor-only wrapper around a `MaskablePPO` model or `ActorNet`."""
+
+    def __init__(
+        self,
+        policy_or_model: Any,
+        deterministic: bool = False,
+        clone: bool = False,
+    ) -> None:
+        if isinstance(policy_or_model, ActorNet):
+            self.actor = policy_or_model
+        else:
+            self.actor = extract_actor_net(policy_or_model, clone=clone)
         self.deterministic = deterministic
 
     def act(
@@ -128,12 +168,14 @@ class SB3PolicyWrapper:
         action_mask: np.ndarray,
         rng: random.Random,
     ) -> int:
-        action, _ = self._policy.predict(
-            obs,
-            action_masks=action_mask,
-            deterministic=self.deterministic,
-        )
-        return int(action)
+        with torch.inference_mode():
+            logits = self.actor(torch.from_numpy(obs))
+            mask_t = torch.from_numpy(action_mask)
+            masked_logits = logits.masked_fill(~mask_t, -1e9)
+            if self.deterministic:
+                return int(torch.argmax(masked_logits).item())
+            probs = torch.softmax(masked_logits, dim=-1)
+            return int(torch.multinomial(probs, num_samples=1).item())
 
 
 class SelfPlayOpponentPool:
@@ -147,7 +189,7 @@ class SelfPlayOpponentPool:
 
     def __init__(
         self,
-        max_snapshots: int = 12,
+        max_snapshots: int = 16,
         latest_prob: float = 0.75,
         random_prob: float = 0.05,
         fallback: Optional[Policy] = None,
@@ -159,20 +201,9 @@ class SelfPlayOpponentPool:
         self.snapshots: list[SB3PolicyWrapper] = []
 
     def add_snapshot(self, model: Any) -> None:
-        """Clone the model's current weights into a fresh, frozen inference policy."""
-        policy_cls = type(model.policy)
-        frozen_policy = policy_cls(
-            model.observation_space,
-            model.action_space,
-            model.lr_schedule,
-            **model.policy_kwargs,
-        )
-        state_dict = {
-            k: v.detach().cpu().clone() for k, v in model.policy.state_dict().items()
-        }
-        frozen_policy.load_state_dict(state_dict)
-        frozen_policy.set_training_mode(False)
-        self.snapshots.append(SB3PolicyWrapper(frozen_policy, deterministic=False))
+        """Clone the model's current actor weights into a frozen inference snapshot."""
+        frozen_actor = extract_actor_net(model, clone=True)
+        self.snapshots.append(SB3PolicyWrapper(frozen_actor, deterministic=False))
         if len(self.snapshots) > self.max_snapshots:
             # Drop the oldest snapshot (keep a diverse recent window)
             self.snapshots.pop(0)
