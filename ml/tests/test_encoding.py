@@ -1,19 +1,33 @@
-"""Unit tests verifying every slice of the egocentric state encoder and action mask."""
+"""Unit tests verifying v2 suit-canonical encoding, strategic features, and action masks."""
 
 from __future__ import annotations
 
 import numpy as np
 import pytest
 
-from oh_hell.cards import Suit, parse_card
+from oh_hell.cards import Suit, make_card, parse_card, rank_of, suit_of
 from oh_hell.encoding import (
     ACTION_SPACE_SIZE,
     BID_ACTION_OFFSET,
+    IDX_ACTING_LAST,
+    IDX_CAN_BEAT_TRICK,
     IDX_HAND_SIZE,
+    IDX_MY_HIGH_TRUMPS,
+    IDX_MY_OFFSUIT_ACES,
+    IDX_MY_TRUMP_COUNT,
     IDX_PHASE,
+    IDX_TABLE_OVER_UNDER,
+    IDX_TRICK_PROGRESS,
+    IDX_TRICKS_REMAINING,
     IDX_TRUMP_BROKEN,
+    IDX_WINNING_IS_TRUMP,
+    IDX_WINNING_RANK,
     OBS_SIZE,
+    SLICE_AT_OR_OVER_BID,
+    SLICE_BEATS_TRICK,
     SLICE_BIDS,
+    SLICE_BOSS_CARDS,
+    SLICE_BUSTED,
     SLICE_DEALER,
     SLICE_HAS_BID,
     SLICE_LEAD_SUIT,
@@ -22,14 +36,17 @@ from oh_hell.encoding import (
     SLICE_TRICK_ACROSS,
     SLICE_TRICK_LEFT,
     SLICE_TRICK_RIGHT,
+    SLICE_TRICKS_NEEDED,
     SLICE_TRICKS_WON,
     SLICE_TRUMP_CARD,
-    SLICE_TRUMP_SUIT,
     action_to_bid,
     action_to_card,
     apply_action,
     bid_to_action,
+    canon_suit,
+    canon_to_card,
     card_to_action,
+    card_to_canon,
     encode_action_mask,
     encode_observation,
 )
@@ -40,139 +57,172 @@ def cards(*names: str) -> list[int]:
     return [parse_card(n) for n in names]
 
 
-def test_action_conversions() -> None:
+def test_suit_canonicalization_roundtrip() -> None:
     assert ACTION_SPACE_SIZE == 63
-    assert card_to_action(0) == 0
-    assert card_to_action(51) == 51
-    assert action_to_card(51) == 51
+    assert OBS_SIZE == 463
+
+    for trump in Suit:
+        for card in range(52):
+            c = card_to_canon(card, trump)
+            assert 0 <= c < 52
+            if suit_of(card) == trump:
+                assert 0 <= c < 13  # Trump is ALWAYS canonical suit 0!
+            assert canon_to_card(c, trump) == card
+            assert action_to_card(card_to_action(card, trump), trump) == card
+
     assert bid_to_action(0) == 52
     assert bid_to_action(10) == 62
     assert action_to_bid(52) == 0
     assert action_to_bid(62) == 10
 
 
-def test_bidding_observation_and_egocentric_rotation() -> None:
+def test_suit_rotation_invariance() -> None:
+    """Rotating all 4 suits cyclically must produce the EXACT same observation & mask."""
+    base_hands = [
+        cards("AS", "KH", "4C"),
+        cards("QS", "9H", "5C"),
+        cards("2S", "JH", "6D"),
+        cards("3S", "10H", "7D"),
+    ]
+    base_trump = parse_card("KS")
+
+    def rotate_card(card: int, shift: int) -> int:
+        return make_card(rank_of(card), (int(suit_of(card)) + shift) % 4)
+
+    ref_obs = None
+    ref_mask = None
+    for shift in range(4):
+        rotated_hands = [[rotate_card(c, shift) for c in h] for h in base_hands]
+        rotated_trump = rotate_card(base_trump, shift)
+        rnd = OhHellRound.from_deal(rotated_hands, trump_card=rotated_trump, dealer=2)
+        apply_action(rnd, bid_to_action(2))
+        apply_action(rnd, bid_to_action(1))
+        apply_action(rnd, bid_to_action(0))
+        apply_action(rnd, bid_to_action(1))
+        # Lead KH (rotated)
+        lead_action = card_to_action(rotate_card(parse_card("KH"), shift), rnd.trump_suit)
+        # Wait: dealer=2 -> seat 3 leads first! Play seat 3's rotated 10H:
+        s3_action = card_to_action(rotate_card(parse_card("10H"), shift), rnd.trump_suit)
+        apply_action(rnd, s3_action)
+
+        obs = encode_observation(rnd)
+        mask = encode_action_mask(rnd)
+        if ref_obs is None:
+            ref_obs = obs
+            ref_mask = mask
+        else:
+            np.testing.assert_allclose(obs, ref_obs, atol=1e-6)
+            np.testing.assert_array_equal(mask, ref_mask)
+
+
+def test_bidding_observation_boss_cards_and_summary_features() -> None:
     # Dealer = 1 -> bidding order: 2 -> 3 -> 0 -> 1.
-    # Trump card = A♠ (Spades).
+    # Trump card = A♠ (Spades). Because A♠ is face-up, K♠ in Seat 0's hand IS BOSS!
     rnd = OhHellRound.from_deal(
         hands=[
-            cards("2C", "3C", "4C"),  # seat 0
+            cards("KS", "AH", "2C"),  # seat 0: 1 high trump (boss!), 1 off-suit Ace, void in Diamonds
             cards("5C", "6C", "7C"),  # seat 1 (dealer)
-            cards("8H", "9H", "10H"), # seat 2 (bids first)
+            cards("8H", "9H", "10H"),  # seat 2 (bids first)
             cards("JD", "QD", "KD"),  # seat 3 (bids second)
         ],
         trump_card=parse_card("AS"),
         dealer=1,
     )
 
-    # Seat 2 bids 2, Seat 3 bids 0. Now it is Seat 0's turn to bid!
-    apply_action(rnd, bid_to_action(2))
-    apply_action(rnd, bid_to_action(0))
+    apply_action(rnd, bid_to_action(2))  # seat 2
+    apply_action(rnd, bid_to_action(0))  # seat 3
     assert rnd.current_player == 0
 
     obs = encode_observation(rnd)
     assert obs.shape == (OBS_SIZE,)
     assert obs.dtype == np.float32
-    assert np.all((obs >= 0.0) & (obs <= 1.0))
+    assert np.all((obs >= -1.0) & (obs <= 1.0))
 
-    # Phase = bidding (0.0), trump not broken (0.0)
     assert obs[IDX_PHASE] == 0.0
     assert obs[IDX_TRUMP_BROKEN] == 0.0
 
-    # My hand (seat 0): 2C, 3C, 4C
-    hand_vec = obs[SLICE_MY_HAND]
-    assert np.sum(hand_vec) == 3.0
-    for c in cards("2C", "3C", "4C"):
-        assert hand_vec[c] == 1.0
-
-    # Trump suit = Spades (3), Trump card = A♠ (51)
-    assert obs[SLICE_TRUMP_SUIT][int(Suit.SPADES)] == 1.0
-    assert np.sum(obs[SLICE_TRUMP_SUIT]) == 1.0
-    assert obs[SLICE_TRUMP_CARD][parse_card("AS")] == 1.0
+    # Flipped trump card A♠ maps to canonical index 12 (Suit 0, Rank 12)
+    assert obs[SLICE_TRUMP_CARD][12] == 1.0
     assert np.sum(obs[SLICE_TRUMP_CARD]) == 1.0
 
-    # Relative seats from Seat 0's perspective:
-    # rel 0 = Seat 0 (unbid)
-    # rel 1 = Seat 1 (dealer, unbid)
-    # rel 2 = Seat 2 (bid 2)
-    # rel 3 = Seat 3 (bid 0)
+    # Boss cards in Seat 0's hand: K♠ (boss because A♠ is flipped!) and A♥ (highest Heart)
+    ks_canon = card_to_canon(parse_card("KS"), Suit.SPADES)
+    ah_canon = card_to_canon(parse_card("AH"), Suit.SPADES)
+    c2_canon = card_to_canon(parse_card("2C"), Suit.SPADES)
+    assert obs[SLICE_BOSS_CARDS][ks_canon] == 1.0
+    assert obs[SLICE_BOSS_CARDS][ah_canon] == 1.0
+    assert obs[SLICE_BOSS_CARDS][c2_canon] == 0.0
+
+    # Hand summary scalars
+    assert obs[IDX_MY_TRUMP_COUNT] == pytest.approx(0.1)
+    assert obs[IDX_MY_HIGH_TRUMPS] == pytest.approx(0.25)
+    assert obs[IDX_MY_OFFSUIT_ACES] == pytest.approx(1.0 / 3.0)
+
+    # Bids & strategic status from Seat 0: rel 0=unbid, 1=dealer unbid, 2=bid 2, 3=bid 0
     np.testing.assert_allclose(obs[SLICE_BIDS], [0.0, 0.0, 0.2, 0.0])
     np.testing.assert_allclose(obs[SLICE_HAS_BID], [0.0, 0.0, 1.0, 1.0])
+    np.testing.assert_allclose(obs[SLICE_TRICKS_NEEDED], [0.0, 0.0, 0.2, 0.0])
+    np.testing.assert_allclose(obs[SLICE_AT_OR_OVER_BID], [0.0, 0.0, 0.0, 1.0])
+    np.testing.assert_allclose(obs[SLICE_BUSTED], [0.0, 0.0, 0.0, 0.0])
     np.testing.assert_allclose(obs[SLICE_DEALER], [0.0, 1.0, 0.0, 0.0])
-    np.testing.assert_allclose(obs[SLICE_TRICKS_WON], [0.0, 0.0, 0.0, 0.0])
+
     assert obs[IDX_HAND_SIZE] == pytest.approx(0.3)
+    assert obs[IDX_TRICKS_REMAINING] == pytest.approx(0.3)
+    # Placed bids sum = 2, hand_size = 3 -> (2 - 3) / 10 = -0.1
+    assert obs[IDX_TABLE_OVER_UNDER] == pytest.approx(-0.1)
 
-    # Action mask during bidding: only bids 0..3 (actions 52..55) are legal
     mask = encode_action_mask(rnd)
-    assert mask.shape == (ACTION_SPACE_SIZE,)
-    assert mask.dtype == bool
-    assert not np.any(mask[:BID_ACTION_OFFSET])
-    expected_true = {52, 53, 54, 55}
-    assert set(np.flatnonzero(mask)) == expected_true
+    assert set(np.flatnonzero(mask)) == {52, 53, 54, 55}
 
 
-def test_playing_observation_trick_slots_and_mask() -> None:
+def test_playing_beats_trick_acting_last_and_busted_flags() -> None:
     # Trump is Spades (2S flipped). Dealer is 3 -> Seat 0 leads Trick 1.
     rnd = OhHellRound.from_deal(
         hands=[
-            cards("5H", "AS"),  # seat 0 (cannot lead AS while trump unbroken)
+            cards("5H", "AS"),  # seat 0
             cards("KH", "3C"),  # seat 1
-            cards("9S", "4C"),  # seat 2 (void in Hearts -> will trump with 9S!)
-            cards("7H", "6C"),  # seat 3
+            cards("9S", "4C"),  # seat 2 (void in Hearts -> trumps with 9S)
+            cards("7H", "AH"),  # seat 3 (must follow Hearts; neither beats 9S trump!)
         ],
         trump_card=parse_card("2S"),
         dealer=3,
     )
-    for b in (1, 1, 1, 0):
+    for b in (1, 1, 0, 1):
         apply_action(rnd, bid_to_action(b))
 
-    # Trick 1 lead mask for Seat 0: only 5H is legal (AS blocked by unbroken trump)
-    mask0 = encode_action_mask(rnd)
-    assert list(np.flatnonzero(mask0)) == [parse_card("5H")]
-
-    # Play 5H (seat 0), KH (seat 1), 9S (seat 2 -> breaks trump!). Now Seat 3 acts.
-    apply_action(rnd, card_to_action(parse_card("5H")))
-    apply_action(rnd, card_to_action(parse_card("KH")))
-    apply_action(rnd, card_to_action(parse_card("9S")))
+    apply_action(rnd, card_to_action(parse_card("5H"), Suit.SPADES))
+    apply_action(rnd, card_to_action(parse_card("KH"), Suit.SPADES))
+    apply_action(rnd, card_to_action(parse_card("9S"), Suit.SPADES))
     assert rnd.current_player == 3
 
     obs3 = encode_observation(rnd)
     assert obs3[IDX_PHASE] == 1.0
     assert obs3[IDX_TRUMP_BROKEN] == 1.0
+    assert obs3[IDX_TRICK_PROGRESS] == pytest.approx(1.0)
+    assert obs3[IDX_ACTING_LAST] == 1.0
+    assert obs3[IDX_WINNING_IS_TRUMP] == 1.0
+    assert obs3[IDX_WINNING_RANK] == pytest.approx((rank_of(parse_card("9S")) + 1) / 13.0)
 
-    # Lead suit is Hearts
-    assert obs3[SLICE_LEAD_SUIT][int(Suit.HEARTS)] == 1.0
-    assert np.sum(obs3[SLICE_LEAD_SUIT]) == 1.0
+    # Seat 3 only has Hearts (7H, AH), and 9S trump is winning -> CANNOT beat trick!
+    assert obs3[IDX_CAN_BEAT_TRICK] == 0.0
+    assert np.sum(obs3[SLICE_BEATS_TRICK]) == 0.0
 
-    # From Seat 3's perspective:
-    # rel 1 (Left)   = Seat 0 -> played 5H
-    # rel 2 (Across) = Seat 1 -> played KH
-    # rel 3 (Right)  = Seat 2 -> played 9S
-    assert obs3[SLICE_TRICK_LEFT][parse_card("5H")] == 1.0
-    assert obs3[SLICE_TRICK_ACROSS][parse_card("KH")] == 1.0
-    assert obs3[SLICE_TRICK_RIGHT][parse_card("9S")] == 1.0
-    assert np.sum(obs3[SLICE_PLAYED_CARDS]) == 0.0  # Trick 1 not completed yet
+    # Lead suit Hearts mapped to canonical suit
+    assert obs3[SLICE_LEAD_SUIT][canon_suit(Suit.HEARTS, Suit.SPADES)] == 1.0
 
-    # Seat 3 must follow Hearts -> only 7H is legal
-    mask3 = encode_action_mask(rnd)
-    assert list(np.flatnonzero(mask3)) == [parse_card("7H")]
+    # Relative trick cards from Seat 3: Left=Seat 0 (5H), Across=Seat 1 (KH), Right=Seat 2 (9S)
+    assert obs3[SLICE_TRICK_LEFT][card_to_canon(parse_card("5H"), Suit.SPADES)] == 1.0
+    assert obs3[SLICE_TRICK_ACROSS][card_to_canon(parse_card("KH"), Suit.SPADES)] == 1.0
+    assert obs3[SLICE_TRICK_RIGHT][card_to_canon(parse_card("9S"), Suit.SPADES)] == 1.0
 
-    # Finish Trick 1 -> Seat 2 wins (9S) and leads Trick 2
-    winner = apply_action(rnd, card_to_action(parse_card("7H")))
+    # Finish Trick 1 -> Seat 2 (who bid 0!) wins -> Seat 2 is now BUSTED!
+    winner = apply_action(rnd, card_to_action(parse_card("7H"), Suit.SPADES))
     assert winner == 2
-    assert rnd.current_player == 2
 
-    obs2_t2 = encode_observation(rnd)
-    # Prior played cards now contain all 4 cards from Trick 1
-    assert np.sum(obs2_t2[SLICE_PLAYED_CARDS]) == 4.0
-    for c in cards("5H", "KH", "9S", "7H"):
-        assert obs2_t2[SLICE_PLAYED_CARDS][c] == 1.0
-
-    # Current trick & lead suit reset to all zeros for Trick 2 lead
-    assert np.sum(obs2_t2[SLICE_TRICK_LEFT]) == 0.0
-    assert np.sum(obs2_t2[SLICE_TRICK_ACROSS]) == 0.0
-    assert np.sum(obs2_t2[SLICE_TRICK_RIGHT]) == 0.0
-    assert np.sum(obs2_t2[SLICE_LEAD_SUIT]) == 0.0
-
-    # From Seat 2's perspective, rel 0 (Me) has 1 trick won (0.1)
-    np.testing.assert_allclose(obs2_t2[SLICE_TRICKS_WON], [0.1, 0.0, 0.0, 0.0])
+    obs2 = encode_observation(rnd)
+    assert np.sum(obs2[SLICE_PLAYED_CARDS]) == 4.0
+    assert obs2[IDX_TRICKS_REMAINING] == pytest.approx(0.1)
+    assert obs2[SLICE_TRICKS_WON][0] == pytest.approx(0.1)
+    assert obs2[SLICE_TRICKS_NEEDED][0] == pytest.approx(-0.1)  # bid 0 - won 1 = -1
+    assert obs2[SLICE_AT_OR_OVER_BID][0] == 1.0
+    assert obs2[SLICE_BUSTED][0] == 1.0

@@ -1,11 +1,11 @@
-"""Self-play MaskablePPO training script for Oh Hell.
+"""Self-play MaskablePPO training script for Oh Hell (v2).
 
 Examples:
     # Fast 5-card smoke test
-    ml/.venv/bin/python ml/train.py --hand-sizes 5 --timesteps 60000
+    ml/.venv/bin/python ml/train.py --hand-sizes 5 --timesteps 100000
 
-    # Full 1..10 ladder training (~2-3 min on M4 Mac Mini)
-    ml/.venv/bin/python ml/train.py --hand-sizes 1 2 3 4 5 6 7 8 9 10 --timesteps 800000
+    # Full 1..10 ladder v2 training (~6 min on M4 Mac Mini)
+    ml/.venv/bin/python ml/train.py --timesteps 2000000 --save-path ml/checkpoints/oh_hell_v2.zip
 """
 
 from __future__ import annotations
@@ -54,7 +54,7 @@ def evaluate_policy(
     agent: Policy,
     opponent: Policy,
     hand_sizes: Sequence[int],
-    num_rounds: int = 300,
+    num_rounds: int = 400,
     seed: int = 10_000,
 ) -> EvalMetrics:
     """Evaluate `agent` over `num_rounds` against 3 copies of `opponent`."""
@@ -88,7 +88,7 @@ def evaluate_policy(
 
 
 class SelfPlayAndEvalCallback(BaseCallback):
-    """Snapshots weights into the self-play pool and prints readable eval metrics."""
+    """Snapshots weights into the self-play pool, logs eval metrics, and tracks best model."""
 
     def __init__(
         self,
@@ -98,6 +98,7 @@ class SelfPlayAndEvalCallback(BaseCallback):
         eval_every: int,
         eval_rounds: int,
         start_time: float,
+        best_save_path: Path,
     ) -> None:
         super().__init__()
         self.pool = pool
@@ -106,12 +107,14 @@ class SelfPlayAndEvalCallback(BaseCallback):
         self.eval_every = eval_every
         self.eval_rounds = eval_rounds
         self.start_time = start_time
+        self.best_save_path = best_save_path
+        self.best_score = -1.0
         self._next_snapshot = snapshot_every
         self._next_eval = eval_every
         self._random_opp = RandomPolicy()
         self._heuristic_opp = HeuristicPolicy()
 
-    def _log_eval(self, label: str) -> None:
+    def _log_eval(self, label: str, save_if_best: bool = True) -> None:
         det_agent = SB3PolicyWrapper(self.model, deterministic=True, clone=False)
         vs_rand = evaluate_policy(
             det_agent, self._random_opp, self.hand_sizes, self.eval_rounds, seed=1001
@@ -124,16 +127,24 @@ class SelfPlayAndEvalCallback(BaseCallback):
         )
         elapsed = time.perf_counter() - self.start_time
         fps = self.num_timesteps / max(elapsed, 1e-6)
+
+        star = ""
+        if save_if_best and vs_heur.avg_score > self.best_score:
+            self.best_score = vs_heur.avg_score
+            self.best_save_path.parent.mkdir(parents=True, exist_ok=True)
+            self.model.save(str(self.best_save_path))
+            star = " ★"
+
         print(
             f"{label:>9} | {elapsed:5.1f}s ({fps:5.0f} sps) | "
             f"vs Rand: {vs_rand.avg_score:5.2f} ({vs_rand.make_rate * 100:4.1f}%) | "
             f"vs Heur: {vs_heur.avg_score:5.2f} ({vs_heur.make_rate * 100:4.1f}%) | "
-            f"Self: {vs_self.avg_score:5.2f} ({vs_self.make_rate * 100:4.1f}%, bid {vs_self.avg_bid:.2f})",
+            f"Self: {vs_self.avg_score:5.2f} ({vs_self.make_rate * 100:4.1f}%, bid {vs_self.avg_bid:.2f}){star}",
             flush=True,
         )
 
     def _on_training_start(self) -> None:
-        self._log_eval("step 0")
+        self._log_eval("step 0", save_if_best=False)
 
     def _on_step(self) -> bool:
         if self.num_timesteps >= self._next_snapshot:
@@ -156,37 +167,38 @@ def parse_args() -> argparse.Namespace:
         default=list(range(1, 11)),
         help="Hand sizes to sample during training (default: 1..10 full ladder)",
     )
-    parser.add_argument("--timesteps", type=int, default=800_000)
+    parser.add_argument("--timesteps", type=int, default=2_000_000)
     parser.add_argument("--n-envs", type=int, default=8)
-    parser.add_argument("--snapshot-every", type=int, default=50_000)
-    parser.add_argument("--eval-every", type=int, default=100_000)
-    parser.add_argument("--eval-rounds", type=int, default=400)
+    parser.add_argument("--net-width", type=int, default=384)
+    parser.add_argument("--ent-coef", type=float, default=0.005)
+    parser.add_argument("--snapshot-every", type=int, default=100_000)
+    parser.add_argument("--eval-every", type=int, default=200_000)
+    parser.add_argument("--eval-rounds", type=int, default=500)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument(
         "--save-path",
         type=Path,
-        default=Path("ml/checkpoints/oh_hell_v1.zip"),
+        default=Path("ml/checkpoints/oh_hell_v2.zip"),
     )
     return parser.parse_args()
 
 
 def main() -> None:
     args = parse_args()
-    # Single-threaded PyTorch avoids OpenMP contention on tiny 256x256 MLPs.
+    # Single-threaded PyTorch avoids OpenMP contention on small MLPs.
     torch.set_num_threads(1)
 
     hand_sizes = tuple(args.hand_sizes)
     start_time = time.perf_counter()
 
-    # Print reference baselines first so we know what score to beat!
     heur = HeuristicPolicy()
     rand = RandomPolicy()
     heur_vs_rand = evaluate_policy(heur, rand, hand_sizes, args.eval_rounds, seed=1001)
     heur_vs_heur = evaluate_policy(heur, heur, hand_sizes, args.eval_rounds, seed=2002)
 
     print(
-        f"=== Oh Hell Self-Play Training "
-        f"(hand_sizes={hand_sizes}, steps={args.timesteps:,}, envs={args.n_envs}) ==="
+        f"=== Oh Hell v2 Self-Play Training "
+        f"(hand_sizes={hand_sizes}, steps={args.timesteps:,}, net={args.net_width}x2, envs={args.n_envs}) ==="
     )
     print(
         f"Baseline Heuristic | vs Rand: {heur_vs_rand.avg_score:5.2f} "
@@ -194,12 +206,12 @@ def main() -> None:
         f"vs Heur: {heur_vs_heur.avg_score:5.2f} ({heur_vs_heur.make_rate * 100:4.1f}%, "
         f"bid {heur_vs_heur.avg_bid:.2f})"
     )
-    print("-" * 112, flush=True)
+    print("-" * 116, flush=True)
 
-    # Pure self-play: starts from RandomPolicy until first snapshot, never sees Heuristic!
+    # 100% pure self-play: starts from RandomPolicy until first snapshot, never trains vs Heuristic!
     pool = SelfPlayOpponentPool(
-        max_snapshots=16,
-        latest_prob=0.75,
+        max_snapshots=20,
+        latest_prob=0.70,
         random_prob=0.05,
         fallback=RandomPolicy(),
     )
@@ -219,25 +231,31 @@ def main() -> None:
 
     vec_env = DummyVecEnv([make_env(i) for i in range(args.n_envs)])
 
-    # Total transitions per PPO update = n_envs * n_steps (default 8 * 512 = 4096)
-    n_steps = max(256, 4096 // args.n_envs)
+    # Total transitions per PPO update = n_envs * n_steps (default 8 * 1024 = 8,192)
+    n_steps = max(256, 8192 // args.n_envs)
 
     model = MaskablePPO(
         "MlpPolicy",
         vec_env,
-        learning_rate=linear_schedule(3e-4, 5e-5),
+        learning_rate=linear_schedule(3e-4, 3e-5),
         n_steps=n_steps,
         batch_size=512,
-        n_epochs=8,
+        n_epochs=6,
         gamma=1.0,
         gae_lambda=0.95,
-        ent_coef=0.01,
-        policy_kwargs=dict(net_arch=dict(pi=[256, 256], vf=[256, 256])),
+        ent_coef=args.ent_coef,
+        policy_kwargs=dict(
+            net_arch=dict(
+                pi=[args.net_width, args.net_width],
+                vf=[args.net_width, args.net_width],
+            )
+        ),
         device="cpu",
         seed=args.seed,
         verbose=0,
     )
 
+    best_path = args.save_path.with_name(f"{args.save_path.stem}_best{args.save_path.suffix}")
     callback = SelfPlayAndEvalCallback(
         pool=pool,
         hand_sizes=hand_sizes,
@@ -245,6 +263,7 @@ def main() -> None:
         eval_every=args.eval_every,
         eval_rounds=args.eval_rounds,
         start_time=start_time,
+        best_save_path=best_path,
     )
 
     model.learn(total_timesteps=args.timesteps, callback=callback)
@@ -252,20 +271,30 @@ def main() -> None:
     args.save_path.parent.mkdir(parents=True, exist_ok=True)
     model.save(str(args.save_path))
     elapsed = time.perf_counter() - start_time
-    print("-" * 112)
-    print(f"Saved model to {args.save_path} in {elapsed:.1f}s")
+    print("-" * 116)
+    print(
+        f"Saved final model to {args.save_path} (best vs Heur: {callback.best_score:.2f} at {best_path}) in {elapsed:.1f}s"
+    )
 
-    # Per-hand-size breakdown against Heuristic when training multiple hand sizes
+    # Evaluate the best checkpoint per hand size across the full ladder
+    eval_model = MaskablePPO.load(str(best_path if best_path.exists() else args.save_path), device="cpu")
     if len(hand_sizes) > 1:
-        det_agent = SB3PolicyWrapper(model, deterministic=True, clone=False)
-        print("\n=== Per-Hand-Size Breakdown (RL Bot vs 3 Heuristic Bots, 200 rounds each) ===")
+        det_agent = SB3PolicyWrapper(eval_model, deterministic=True, clone=False)
+        print("\n=== Per-Hand-Size Breakdown (Best v2 RL Bot vs 3 Heuristic Bots, 300 rounds each) ===")
+        rl_total = 0.0
+        h_total = 0.0
         for size in hand_sizes:
-            rl_m = evaluate_policy(det_agent, heur, (size,), num_rounds=200, seed=5000 + size)
-            h_m = evaluate_policy(heur, heur, (size,), num_rounds=200, seed=5000 + size)
+            rl_m = evaluate_policy(det_agent, heur, (size,), num_rounds=300, seed=5000 + size)
+            h_m = evaluate_policy(heur, heur, (size,), num_rounds=300, seed=5000 + size)
+            rl_total += rl_m.avg_score
+            h_total += h_m.avg_score
+            delta = rl_m.avg_score - h_m.avg_score
             print(
                 f"  {size:2d} cards | RL: {rl_m.avg_score:5.2f} ({rl_m.make_rate * 100:4.1f}%, "
-                f"bid {rl_m.avg_bid:.2f})  vs  Heuristic: {h_m.avg_score:5.2f} ({h_m.make_rate * 100:4.1f}%)"
+                f"bid {rl_m.avg_bid:.2f})  vs  Heuristic: {h_m.avg_score:5.2f} ({h_m.make_rate * 100:4.1f}%)  "
+                f"[{delta:+.2f}]"
             )
+        print(f"  10-Round Match Expected Total | RL: {rl_total:5.1f} pts  vs  Heuristic: {h_total:5.1f} pts ({rl_total - h_total:+.1f})")
 
 
 if __name__ == "__main__":

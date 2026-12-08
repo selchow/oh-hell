@@ -1,20 +1,22 @@
-"""Egocentric state vector encoder and action mask for 4-player Oh Hell (v1).
+"""v2 Egocentric + Suit-Canonical state vector encoder and action mask (4-player Oh Hell).
 
-This module defines the exact numerical contract between:
-1. The Python RL training pipeline (PyTorch / MaskablePPO)
-2. The exported ONNX model
-3. The future TypeScript client encoder in the React web app
+Key v2 upgrades over v1:
+1. Suit Canonicalization: All 4 suits are cyclically rotated so Trump is ALWAYS
+   canonical suit 0 (`canon_suit = (suit - trump_suit) % 4`) across both inputs
+   and card actions, cutting the symmetry space by 4x.
+2. Strategic Public Features: Explicit `tricks_needed`, `at_or_over_bid`,
+   `busted`, `tricks_remaining`, `table_over_under_bid`, `acting_last`,
+   current-trick winner info, and hand summary counts.
+3. Public Card-Counting Masks:
+   - `SLICE_BEATS_TRICK`: legal cards in hand that currently beat the table.
+   - `SLICE_BOSS_CARDS`: cards in hand with no higher unplayed card remaining
+     in opponents' hands (computed strictly from public dead cards + own hand).
 
-Action Space (63 discrete actions):
-    0..51  -> Play card `card_id` (2♣ .. A♠)
+Action Space (63 discrete canonical actions):
+    0..51  -> Play canonical card `canon_card` (0..12 = Trump 2..A; 13..51 = off-suits)
     52..62 -> Place bid `action - 52` (Bid 0 .. Bid 10)
 
-Observation Vector (339 float32 values, all scaled cleanly to [0.0, 1.0]):
-Always rotated egocentrically so:
-    rel 0 = Me (the acting player)
-    rel 1 = Left   ((seat + 1) % 4)
-    rel 2 = Across ((seat + 2) % 4)
-    rel 3 = Right  ((seat + 3) % 4)
+Observation Vector (463 float32 values, all cleanly bounded in [-1.0, 1.0]).
 """
 
 from __future__ import annotations
@@ -23,50 +25,99 @@ from typing import Optional
 
 import numpy as np
 
-from oh_hell.cards import NUM_CARDS, NUM_SUITS
+from oh_hell.cards import NUM_CARDS, NUM_RANKS, NUM_SUITS, Suit, rank_of, suit_of
 from oh_hell.engine import OhHellRound, Phase
 
 V1_NUM_PLAYERS = 4
 V1_MAX_HAND_SIZE = 10
 
-# Action space layout: 52 card plays + 11 bids (0..10) = 63 buttons
+# Action space layout: 52 canonical card plays + 11 bids (0..10) = 63 buttons
 NUM_CARD_ACTIONS = NUM_CARDS  # 52 (indices 0..51)
 NUM_BID_ACTIONS = V1_MAX_HAND_SIZE + 1  # 11 (indices 52..62)
 BID_ACTION_OFFSET = NUM_CARD_ACTIONS  # 52
 ACTION_SPACE_SIZE = NUM_CARD_ACTIONS + NUM_BID_ACTIONS  # 63
 
-# Observation vector slice offsets (total = 339 floats in [0.0, 1.0])
+# Observation vector slice offsets (total = 463 floats in [-1.0, 1.0])
 IDX_PHASE = 0  # 1 float: 0.0 = bidding, 1.0 = playing
 IDX_TRUMP_BROKEN = 1  # 1 float: 0.0 / 1.0
-SLICE_MY_HAND = slice(2, 54)  # 52 floats (multi-hot)
-SLICE_TRUMP_SUIT = slice(54, 58)  # 4 floats (one-hot)
-SLICE_TRUMP_CARD = slice(58, 110)  # 52 floats (one-hot)
-SLICE_PLAYED_CARDS = slice(110, 162)  # 52 floats (multi-hot, prior tricks)
-SLICE_TRICK_LEFT = slice(162, 214)  # 52 floats (one-hot, rel seat 1)
-SLICE_TRICK_ACROSS = slice(214, 266)  # 52 floats (one-hot, rel seat 2)
-SLICE_TRICK_RIGHT = slice(266, 318)  # 52 floats (one-hot, rel seat 3)
-SLICE_LEAD_SUIT = slice(318, 322)  # 4 floats (one-hot, all 0 if leading/bidding)
-SLICE_BIDS = slice(322, 326)  # 4 floats: bid / 10.0 (0.0 if not yet bid)
-SLICE_HAS_BID = slice(326, 330)  # 4 floats: 1.0 if bid locked in, else 0.0
-SLICE_TRICKS_WON = slice(330, 334)  # 4 floats: tricks_won / 10.0
-SLICE_DEALER = slice(334, 338)  # 4 floats: one-hot relative dealer seat
-IDX_HAND_SIZE = 338  # 1 float: hand_size / 10.0
+SLICE_MY_HAND = slice(2, 54)  # 52 floats (canonical multi-hot; 0..12 = Trump)
+SLICE_TRUMP_CARD = slice(54, 106)  # 52 floats (canonical one-hot; always in 0..12)
+SLICE_PLAYED_CARDS = slice(106, 158)  # 52 floats (canonical multi-hot, prior tricks)
+SLICE_TRICK_LEFT = slice(158, 210)  # 52 floats (canonical one-hot, rel seat 1)
+SLICE_TRICK_ACROSS = slice(210, 262)  # 52 floats (canonical one-hot, rel seat 2)
+SLICE_TRICK_RIGHT = slice(262, 314)  # 52 floats (canonical one-hot, rel seat 3)
+SLICE_BEATS_TRICK = slice(314, 366)  # 52 floats (legal cards that beat current trick)
+SLICE_BOSS_CARDS = slice(366, 418)  # 52 floats (cards in hand that are highest remaining in suit)
+SLICE_LEAD_SUIT = slice(418, 422)  # 4 floats (canonical one-hot; 0 = trump led)
+SLICE_BIDS = slice(422, 426)  # 4 floats: bid / 10.0 (0.0 if unbid)
+SLICE_HAS_BID = slice(426, 430)  # 4 floats: 1.0 if bid locked in
+SLICE_TRICKS_WON = slice(430, 434)  # 4 floats: tricks_won / 10.0
+SLICE_TRICKS_NEEDED = slice(434, 438)  # 4 floats: (bid - tricks_won) / 10.0 if has_bid else 0.0
+SLICE_AT_OR_OVER_BID = slice(438, 442)  # 4 floats: 1.0 if has_bid and tricks_won >= bid
+SLICE_BUSTED = slice(442, 446)  # 4 floats: 1.0 if has_bid and tricks_won > bid
+SLICE_DEALER = slice(446, 450)  # 4 floats: one-hot relative dealer seat
 
-OBS_SIZE = 339
+IDX_HAND_SIZE = 450  # hand_size / 10.0
+IDX_TRICKS_REMAINING = 451  # (hand_size - completed_tricks) / 10.0
+IDX_TABLE_OVER_UNDER = 452  # clip((sum_placed_bids - hand_size) / 10.0, -1.0, 1.0)
+IDX_TRICK_PROGRESS = 453  # len(current_trick) / 3.0
+IDX_ACTING_LAST = 454  # 1.0 if playing and len(current_trick) == 3
+IDX_WINNING_IS_TRUMP = 455  # 1.0 if current trick non-empty and winning card is trump
+IDX_WINNING_RANK = 456  # (winning_rank + 1) / 13.0 if current trick non-empty else 0.0
+IDX_MY_TRUMP_COUNT = 457  # (# trump cards in my hand) / 10.0
+IDX_MY_HIGH_TRUMPS = 458  # (# trumps with rank >= J) / 4.0
+IDX_MY_OFFSUIT_ACES = 459  # (# non-trump Aces in hand) / 3.0
+IDX_MY_OFFSUIT_KINGS = 460  # (# non-trump Kings in hand) / 3.0
+IDX_MY_VOID_SUITS = 461  # (# non-trump suits with 0 cards in hand) / 3.0
+IDX_CAN_BEAT_TRICK = 462  # 1.0 if leading or at least one legal card beats current trick
+
+OBS_SIZE = 463
 
 _TRICK_SLICES_BY_REL = (
-    None,  # rel 0 (Me) has not played yet when deciding
+    None,
     SLICE_TRICK_LEFT,
     SLICE_TRICK_ACROSS,
     SLICE_TRICK_RIGHT,
 )
 
 
-def card_to_action(card: int) -> int:
-    """Convert a card ID (0..51) to its unified action index (0..51)."""
+# ----------------------------------------------------------------------
+# Suit canonicalization helpers (Trump is always canonical suit 0)
+# ----------------------------------------------------------------------
+
+
+def canon_suit(suit: int, trump_suit: int) -> int:
+    """Rotate `suit` so `trump_suit` maps to 0."""
+    return (int(suit) - int(trump_suit)) % NUM_SUITS
+
+
+def real_suit(c_suit: int, trump_suit: int) -> Suit:
+    """Invert `canon_suit` back to the real table Suit."""
+    return Suit((int(c_suit) + int(trump_suit)) % NUM_SUITS)
+
+
+def card_to_canon(card: int, trump_suit: int) -> int:
+    """Map a real card ID (0..51) to its trump-canonical card ID (0..51)."""
+    return canon_suit(suit_of(card), trump_suit) * NUM_RANKS + rank_of(card)
+
+
+def canon_to_card(canon_card: int, trump_suit: int) -> int:
+    """Map a trump-canonical card ID (0..51) back to its real table card ID."""
+    c_suit = canon_card // NUM_RANKS
+    rank = canon_card % NUM_RANKS
+    return int(real_suit(c_suit, trump_suit)) * NUM_RANKS + rank
+
+
+# ----------------------------------------------------------------------
+# Action index conversions
+# ----------------------------------------------------------------------
+
+
+def card_to_action(card: int, trump_suit: int) -> int:
+    """Convert a real card ID (0..51) to its canonical action index (0..51)."""
     if not (0 <= card < NUM_CARDS):
         raise ValueError(f"Invalid card ID {card}")
-    return card
+    return card_to_canon(card, trump_suit)
 
 
 def bid_to_action(bid: int) -> int:
@@ -81,11 +132,11 @@ def is_bid_action(action: int) -> bool:
     return BID_ACTION_OFFSET <= action < ACTION_SPACE_SIZE
 
 
-def action_to_card(action: int) -> int:
-    """Convert a card-play action index (0..51) back to a card ID."""
+def action_to_card(action: int, trump_suit: int) -> int:
+    """Convert a canonical card-play action index (0..51) back to a real card ID."""
     if not (0 <= action < NUM_CARD_ACTIONS):
         raise ValueError(f"Action {action} is not a card-play action")
-    return action
+    return canon_to_card(action, trump_suit)
 
 
 def action_to_bid(action: int) -> int:
@@ -95,69 +146,194 @@ def action_to_bid(action: int) -> int:
     return action - BID_ACTION_OFFSET
 
 
+def _current_trick_winner_card(rnd: OhHellRound) -> Optional[int]:
+    """Return the currently winning card ID on the table, or None if trick is empty."""
+    if not rnd.current_trick or rnd.lead_suit is None:
+        return None
+
+    best_card = rnd.current_trick[0][1]
+    best_is_trump = suit_of(best_card) == rnd.trump_suit
+    best_rank = rank_of(best_card)
+
+    for _, card in rnd.current_trick[1:]:
+        s = suit_of(card)
+        r = rank_of(card)
+        is_trump = s == rnd.trump_suit
+        if is_trump:
+            if not best_is_trump or r > best_rank:
+                best_card = card
+                best_is_trump = True
+                best_rank = r
+        elif not best_is_trump and s == rnd.lead_suit and r > best_rank:
+            best_card = card
+            best_rank = r
+
+    return best_card
+
+
+def _card_beats(card: int, best_card: int, lead_suit: Suit, trump_suit: Suit) -> bool:
+    """Return True if playing `card` would beat `best_card` in the current trick."""
+    s = suit_of(card)
+    r = rank_of(card)
+    best_is_trump = suit_of(best_card) == trump_suit
+    best_rank = rank_of(best_card)
+
+    if s == trump_suit:
+        return (not best_is_trump) or (r > best_rank)
+    if not best_is_trump and s == lead_suit:
+        return r > best_rank
+    return False
+
+
+# ----------------------------------------------------------------------
+# Observation & action-mask encoders
+# ----------------------------------------------------------------------
+
+
 def encode_observation(
     rnd: OhHellRound,
     seat: Optional[int] = None,
 ) -> np.ndarray:
-    """Encode `rnd` from `seat`'s egocentric viewpoint as a float32[339] vector."""
+    """Encode `rnd` from `seat`'s egocentric, trump-canonical viewpoint (float32[463])."""
     if rnd.num_players != V1_NUM_PLAYERS:
         raise ValueError(
-            f"v1 encoder requires {V1_NUM_PLAYERS} players, got {rnd.num_players}"
+            f"v2 encoder requires {V1_NUM_PLAYERS} players, got {rnd.num_players}"
         )
     if rnd.hand_size > V1_MAX_HAND_SIZE:
         raise ValueError(
-            f"v1 encoder supports hand_size <= {V1_MAX_HAND_SIZE}, got {rnd.hand_size}"
+            f"v2 encoder supports hand_size <= {V1_MAX_HAND_SIZE}, got {rnd.hand_size}"
         )
 
     if seat is None:
         seat = rnd.current_player if rnd.current_player is not None else 0
 
+    trump_suit = rnd.trump_suit
     obs = np.zeros(OBS_SIZE, dtype=np.float32)
 
     # 1. Phase & trump-broken flags
-    obs[IDX_PHASE] = 1.0 if rnd.phase == Phase.PLAYING else 0.0
+    is_playing = rnd.phase == Phase.PLAYING
+    obs[IDX_PHASE] = 1.0 if is_playing else 0.0
     obs[IDX_TRUMP_BROKEN] = 1.0 if rnd.trump_broken else 0.0
 
-    # 2. My hand (multi-hot over 52 cards)
+    # 2. My hand (canonical multi-hot) + hand summary counters
+    my_hand = rnd.hands[seat]
     hand_start = SLICE_MY_HAND.start
-    for card in rnd.hands[seat]:
-        obs[hand_start + card] = 1.0
+    trump_count = 0
+    high_trump_count = 0
+    offsuit_aces = 0
+    offsuit_kings = 0
+    suit_counts = [0, 0, 0, 0]
 
-    # 3. Trump suit (one-hot) and exact face-up trump card (one-hot)
-    obs[SLICE_TRUMP_SUIT.start + int(rnd.trump_suit)] = 1.0
-    obs[SLICE_TRUMP_CARD.start + rnd.trump_card] = 1.0
+    for card in my_hand:
+        c_card = card_to_canon(card, trump_suit)
+        obs[hand_start + c_card] = 1.0
+        s = suit_of(card)
+        r = rank_of(card)
+        suit_counts[int(s)] += 1
+        if s == trump_suit:
+            trump_count += 1
+            if r >= 9:  # J, Q, K, A
+                high_trump_count += 1
+        else:
+            if r == 12:
+                offsuit_aces += 1
+            elif r == 11:
+                offsuit_kings += 1
 
-    # 4. Cards played in completed prior tricks (multi-hot)
+    void_non_trump = sum(
+        1 for s in range(NUM_SUITS) if s != int(trump_suit) and suit_counts[s] == 0
+    )
+
+    # 3. Exact face-up trump card (always canonical suit 0, i.e., indices 0..12)
+    obs[SLICE_TRUMP_CARD.start + card_to_canon(rnd.trump_card, trump_suit)] = 1.0
+
+    # 4. Prior completed-trick played cards (canonical multi-hot)
     played_start = SLICE_PLAYED_CARDS.start
     for card in rnd.played_cards:
-        obs[played_start + card] = 1.0
+        obs[played_start + card_to_canon(card, trump_suit)] = 1.0
 
-    # 5. Cards currently on the table in the active trick (by relative seat 1, 2, 3)
+    # 5. Current trick cards by relative seat 1..3 (canonical one-hot)
     for player, card in rnd.current_trick:
         rel = (player - seat) % V1_NUM_PLAYERS
         trick_slice = _TRICK_SLICES_BY_REL[rel]
         if trick_slice is not None:
-            obs[trick_slice.start + card] = 1.0
+            obs[trick_slice.start + card_to_canon(card, trump_suit)] = 1.0
 
-    # 6. Lead suit of current trick (all zeros if leading or bidding)
+    # 6. Public card-counting: which cards in my hand are "boss" (no higher unplayed card out)
+    known_cards = set(rnd.played_cards)
+    known_cards.add(rnd.trump_card)
+    for _, c in rnd.current_trick:
+        known_cards.add(c)
+    for c in my_hand:
+        known_cards.add(c)
+
+    boss_start = SLICE_BOSS_CARDS.start
+    for card in my_hand:
+        s = int(suit_of(card))
+        r = rank_of(card)
+        is_boss = True
+        for higher_r in range(r + 1, NUM_RANKS):
+            if (s * NUM_RANKS + higher_r) not in known_cards:
+                is_boss = False
+                break
+        if is_boss:
+            obs[boss_start + card_to_canon(card, trump_suit)] = 1.0
+
+    # 7. Current trick winner + which legal cards beat the table right now
+    best_card = _current_trick_winner_card(rnd)
+    can_beat = False
+    if is_playing:
+        if best_card is None:
+            can_beat = True  # Leading: any legal lead starts as winning card
+        else:
+            assert rnd.lead_suit is not None
+            obs[IDX_WINNING_IS_TRUMP] = 1.0 if suit_of(best_card) == trump_suit else 0.0
+            obs[IDX_WINNING_RANK] = (rank_of(best_card) + 1) / float(NUM_RANKS)
+            beats_start = SLICE_BEATS_TRICK.start
+            for card in rnd.legal_cards(seat):
+                if _card_beats(card, best_card, rnd.lead_suit, trump_suit):
+                    obs[beats_start + card_to_canon(card, trump_suit)] = 1.0
+                    can_beat = True
+
+    # 8. Lead suit (canonical one-hot)
     if rnd.lead_suit is not None:
-        obs[SLICE_LEAD_SUIT.start + int(rnd.lead_suit)] = 1.0
+        obs[SLICE_LEAD_SUIT.start + canon_suit(rnd.lead_suit, trump_suit)] = 1.0
 
-    # 7. Seat-relative bids, has-bid flags, tricks won, and dealer indicator
+    # 9. Seat-relative bids, tricks won, tricks needed, at/over bid, busted, dealer
     inv_max = 1.0 / float(V1_MAX_HAND_SIZE)
+    sum_placed_bids = 0
     for rel in range(V1_NUM_PLAYERS):
         abs_seat = (seat + rel) % V1_NUM_PLAYERS
         bid = rnd.bids[abs_seat]
+        won = rnd.tricks_won[abs_seat]
+        obs[SLICE_TRICKS_WON.start + rel] = won * inv_max
         if bid is not None:
+            sum_placed_bids += bid
             obs[SLICE_BIDS.start + rel] = bid * inv_max
             obs[SLICE_HAS_BID.start + rel] = 1.0
-        obs[SLICE_TRICKS_WON.start + rel] = rnd.tricks_won[abs_seat] * inv_max
+            obs[SLICE_TRICKS_NEEDED.start + rel] = (bid - won) * inv_max
+            if won >= bid:
+                obs[SLICE_AT_OR_OVER_BID.start + rel] = 1.0
+            if won > bid:
+                obs[SLICE_BUSTED.start + rel] = 1.0
 
     dealer_rel = (rnd.dealer - seat) % V1_NUM_PLAYERS
     obs[SLICE_DEALER.start + dealer_rel] = 1.0
 
-    # 8. Round hand size
+    # 10. Global round & hand summary scalars
     obs[IDX_HAND_SIZE] = rnd.hand_size * inv_max
+    obs[IDX_TRICKS_REMAINING] = (rnd.hand_size - len(rnd.completed_tricks)) * inv_max
+    over_under = (sum_placed_bids - rnd.hand_size) * inv_max
+    obs[IDX_TABLE_OVER_UNDER] = float(np.clip(over_under, -1.0, 1.0))
+    obs[IDX_TRICK_PROGRESS] = len(rnd.current_trick) / 3.0
+    obs[IDX_ACTING_LAST] = 1.0 if (is_playing and len(rnd.current_trick) == 3) else 0.0
+
+    obs[IDX_MY_TRUMP_COUNT] = trump_count * inv_max
+    obs[IDX_MY_HIGH_TRUMPS] = high_trump_count / 4.0
+    obs[IDX_MY_OFFSUIT_ACES] = offsuit_aces / 3.0
+    obs[IDX_MY_OFFSUIT_KINGS] = offsuit_kings / 3.0
+    obs[IDX_MY_VOID_SUITS] = void_non_trump / 3.0
+    obs[IDX_CAN_BEAT_TRICK] = 1.0 if can_beat else 0.0
 
     return obs
 
@@ -166,23 +342,24 @@ def encode_action_mask(
     rnd: OhHellRound,
     seat: Optional[int] = None,
 ) -> np.ndarray:
-    """Return a bool[63] action mask where True indicates a legal action."""
+    """Return a bool[63] canonical action mask where True indicates a legal action."""
     mask = np.zeros(ACTION_SPACE_SIZE, dtype=bool)
     if rnd.phase == Phase.BIDDING:
         for bid in rnd.legal_bids(seat):
             mask[BID_ACTION_OFFSET + bid] = True
     elif rnd.phase == Phase.PLAYING:
+        trump_suit = rnd.trump_suit
         for card in rnd.legal_cards(seat):
-            mask[card] = True
+            mask[card_to_canon(card, trump_suit)] = True
     return mask
 
 
 def apply_action(rnd: OhHellRound, action: int) -> Optional[int]:
-    """Apply a unified action index (0..62) to `rnd`.
+    """Apply a canonical unified action index (0..62) to `rnd`.
 
     Returns the trick winner if a card play completed a trick, else None.
     """
     if is_bid_action(action):
         rnd.place_bid(action_to_bid(action))
         return None
-    return rnd.play_card(action_to_card(action))
+    return rnd.play_card(action_to_card(action, rnd.trump_suit))

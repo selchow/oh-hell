@@ -64,7 +64,7 @@ class OhHellEnv(gym.Env):
         self._rng = random.Random(seed)
 
         self.observation_space = spaces.Box(
-            low=0.0,
+            low=-1.0,
             high=1.0,
             shape=(OBS_SIZE,),
             dtype=np.float32,

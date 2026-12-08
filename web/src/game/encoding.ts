@@ -1,32 +1,52 @@
 /**
- * Exact TypeScript mirror of ml/oh_hell/encoding.py.
+ * Exact TypeScript mirror of ml/oh_hell/encoding.py (v2).
+ *
+ * Suit Canonicalization: Trump is ALWAYS rotated to canonical suit 0
+ * (`canonSuit = (suit - trumpSuit + 4) % 4`) for both observations and card actions.
  * Verified bit-for-bit against parity_fixtures.json in parity.test.ts.
  */
 
-import { NUM_CARDS } from "./cards";
+import { NUM_CARDS, NUM_RANKS, NUM_SUITS, rankOf, suitOf, type SuitValue } from "./cards";
 import { getLegalBids, getLegalCards, MAX_HAND_SIZE, NUM_PLAYERS, type RoundState } from "./engine";
 
-export const NUM_CARD_ACTIONS = NUM_CARDS; // 52 (0..51)
-export const NUM_BID_ACTIONS = MAX_HAND_SIZE + 1; // 11 (52..62)
+export const NUM_CARD_ACTIONS = NUM_CARDS; // 52 (0..51 canonical cards)
+export const NUM_BID_ACTIONS = MAX_HAND_SIZE + 1; // 11 (52..62 bids 0..10)
 export const BID_ACTION_OFFSET = NUM_CARD_ACTIONS; // 52
 export const ACTION_SPACE_SIZE = NUM_CARD_ACTIONS + NUM_BID_ACTIONS; // 63
-export const OBS_SIZE = 339;
+export const OBS_SIZE = 463;
 
 const IDX_PHASE = 0;
 const IDX_TRUMP_BROKEN = 1;
 const OFFSET_MY_HAND = 2;
-const OFFSET_TRUMP_SUIT = 54;
-const OFFSET_TRUMP_CARD = 58;
-const OFFSET_PLAYED_CARDS = 110;
-const OFFSET_TRICK_LEFT = 162;
-const OFFSET_TRICK_ACROSS = 214;
-const OFFSET_TRICK_RIGHT = 266;
-const OFFSET_LEAD_SUIT = 318;
-const OFFSET_BIDS = 322;
-const OFFSET_HAS_BID = 326;
-const OFFSET_TRICKS_WON = 330;
-const OFFSET_DEALER = 334;
-const IDX_HAND_SIZE = 338;
+const OFFSET_TRUMP_CARD = 54;
+const OFFSET_PLAYED_CARDS = 106;
+const OFFSET_TRICK_LEFT = 158;
+const OFFSET_TRICK_ACROSS = 210;
+const OFFSET_TRICK_RIGHT = 262;
+const OFFSET_BEATS_TRICK = 314;
+const OFFSET_BOSS_CARDS = 366;
+const OFFSET_LEAD_SUIT = 418;
+const OFFSET_BIDS = 422;
+const OFFSET_HAS_BID = 426;
+const OFFSET_TRICKS_WON = 430;
+const OFFSET_TRICKS_NEEDED = 434;
+const OFFSET_AT_OR_OVER_BID = 438;
+const OFFSET_BUSTED = 442;
+const OFFSET_DEALER = 446;
+
+const IDX_HAND_SIZE = 450;
+const IDX_TRICKS_REMAINING = 451;
+const IDX_TABLE_OVER_UNDER = 452;
+const IDX_TRICK_PROGRESS = 453;
+const IDX_ACTING_LAST = 454;
+const IDX_WINNING_IS_TRUMP = 455;
+const IDX_WINNING_RANK = 456;
+const IDX_MY_TRUMP_COUNT = 457;
+const IDX_MY_HIGH_TRUMPS = 458;
+const IDX_MY_OFFSUIT_ACES = 459;
+const IDX_MY_OFFSUIT_KINGS = 460;
+const IDX_MY_VOID_SUITS = 461;
+const IDX_CAN_BEAT_TRICK = 462;
 
 const TRICK_OFFSETS_BY_REL: readonly (number | null)[] = [
   null,
@@ -35,59 +55,204 @@ const TRICK_OFFSETS_BY_REL: readonly (number | null)[] = [
   OFFSET_TRICK_RIGHT,
 ];
 
+export function canonSuit(suit: number, trumpSuit: SuitValue): number {
+  return (suit - trumpSuit + NUM_SUITS) % NUM_SUITS;
+}
+
+export function realSuit(cSuit: number, trumpSuit: SuitValue): SuitValue {
+  return ((cSuit + trumpSuit) % NUM_SUITS) as SuitValue;
+}
+
+export function cardToCanon(card: number, trumpSuit: SuitValue): number {
+  return canonSuit(suitOf(card), trumpSuit) * NUM_RANKS + rankOf(card);
+}
+
+export function canonToCard(canonCard: number, trumpSuit: SuitValue): number {
+  const cSuit = Math.floor(canonCard / NUM_RANKS);
+  const rank = canonCard % NUM_RANKS;
+  return realSuit(cSuit, trumpSuit) * NUM_RANKS + rank;
+}
+
+function currentTrickWinnerCard(state: RoundState): number | null {
+  if (state.currentTrick.length === 0 || state.leadSuit === null) return null;
+
+  let bestCard = state.currentTrick[0][1];
+  let bestIsTrump = suitOf(bestCard) === state.trumpSuit;
+  let bestRank = rankOf(bestCard);
+
+  for (let i = 1; i < state.currentTrick.length; i++) {
+    const card = state.currentTrick[i][1];
+    const s = suitOf(card);
+    const r = rankOf(card);
+    const isTrump = s === state.trumpSuit;
+    if (isTrump) {
+      if (!bestIsTrump || r > bestRank) {
+        bestCard = card;
+        bestIsTrump = true;
+        bestRank = r;
+      }
+    } else if (!bestIsTrump && s === state.leadSuit && r > bestRank) {
+      bestCard = card;
+      bestRank = r;
+    }
+  }
+  return bestCard;
+}
+
+function cardBeats(
+  card: number,
+  bestCard: number,
+  leadSuit: SuitValue,
+  trumpSuit: SuitValue
+): boolean {
+  const s = suitOf(card);
+  const r = rankOf(card);
+  const bestIsTrump = suitOf(bestCard) === trumpSuit;
+  const bestRank = rankOf(bestCard);
+
+  if (s === trumpSuit) {
+    return !bestIsTrump || r > bestRank;
+  }
+  if (!bestIsTrump && s === leadSuit) {
+    return r > bestRank;
+  }
+  return false;
+}
+
 export function encodeObservation(state: RoundState, seat?: number): Float32Array {
   const actor = seat ?? state.currentPlayer ?? 0;
+  const trumpSuit = state.trumpSuit;
   const obs = new Float32Array(OBS_SIZE);
 
   // 1. Phase & trump-broken flags
-  obs[IDX_PHASE] = state.phase === "playing" ? 1.0 : 0.0;
+  const isPlaying = state.phase === "playing";
+  obs[IDX_PHASE] = isPlaying ? 1.0 : 0.0;
   obs[IDX_TRUMP_BROKEN] = state.trumpBroken ? 1.0 : 0.0;
 
-  // 2. My hand (multi-hot)
-  for (const card of state.hands[actor]) {
-    obs[OFFSET_MY_HAND + card] = 1.0;
+  // 2. My hand (canonical multi-hot) + hand summary counters
+  const myHand = state.hands[actor];
+  let trumpCount = 0;
+  let highTrumpCount = 0;
+  let offsuitAces = 0;
+  let offsuitKings = 0;
+  const suitCounts = [0, 0, 0, 0];
+
+  for (const card of myHand) {
+    obs[OFFSET_MY_HAND + cardToCanon(card, trumpSuit)] = 1.0;
+    const s = suitOf(card);
+    const r = rankOf(card);
+    suitCounts[s] += 1;
+    if (s === trumpSuit) {
+      trumpCount += 1;
+      if (r >= 9) highTrumpCount += 1;
+    } else {
+      if (r === 12) offsuitAces += 1;
+      else if (r === 11) offsuitKings += 1;
+    }
   }
 
-  // 3. Trump suit & exact flipped trump card
-  obs[OFFSET_TRUMP_SUIT + state.trumpSuit] = 1.0;
-  obs[OFFSET_TRUMP_CARD + state.trumpCard] = 1.0;
+  let voidNonTrump = 0;
+  for (let s = 0; s < NUM_SUITS; s++) {
+    if (s !== trumpSuit && suitCounts[s] === 0) voidNonTrump += 1;
+  }
 
-  // 4. Cards played in completed prior tricks
+  // 3. Flipped trump card (canonical suit 0)
+  obs[OFFSET_TRUMP_CARD + cardToCanon(state.trumpCard, trumpSuit)] = 1.0;
+
+  // 4. Prior completed-trick played cards (canonical)
   for (const card of state.playedCards) {
-    obs[OFFSET_PLAYED_CARDS + card] = 1.0;
+    obs[OFFSET_PLAYED_CARDS + cardToCanon(card, trumpSuit)] = 1.0;
   }
 
-  // 5. Cards currently on the table in the active trick (by relative seat 1..3)
+  // 5. Active trick cards by relative seat 1..3 (canonical)
   for (const [player, card] of state.currentTrick) {
     const rel = (player - actor + NUM_PLAYERS) % NUM_PLAYERS;
     const offset = TRICK_OFFSETS_BY_REL[rel];
     if (offset !== null) {
-      obs[offset + card] = 1.0;
+      obs[offset + cardToCanon(card, trumpSuit)] = 1.0;
     }
   }
 
-  // 6. Lead suit of current trick
-  if (state.leadSuit !== null) {
-    obs[OFFSET_LEAD_SUIT + state.leadSuit] = 1.0;
+  // 6. Public card-counting: cards in my hand with no higher unplayed card remaining
+  const knownCards = new Set<number>(state.playedCards);
+  knownCards.add(state.trumpCard);
+  for (const [, c] of state.currentTrick) knownCards.add(c);
+  for (const c of myHand) knownCards.add(c);
+
+  for (const card of myHand) {
+    const s = suitOf(card);
+    const r = rankOf(card);
+    let isBoss = true;
+    for (let higherR = r + 1; higherR < NUM_RANKS; higherR++) {
+      if (!knownCards.has(s * NUM_RANKS + higherR)) {
+        isBoss = false;
+        break;
+      }
+    }
+    if (isBoss) {
+      obs[OFFSET_BOSS_CARDS + cardToCanon(card, trumpSuit)] = 1.0;
+    }
   }
 
-  // 7. Seat-relative bids, has-bid flags, tricks won, and dealer seat
+  // 7. Current trick winner + which legal cards beat the table right now
+  const bestCard = currentTrickWinnerCard(state);
+  let canBeat = false;
+  if (isPlaying) {
+    if (bestCard === null) {
+      canBeat = true;
+    } else if (state.leadSuit !== null) {
+      obs[IDX_WINNING_IS_TRUMP] = suitOf(bestCard) === trumpSuit ? 1.0 : 0.0;
+      obs[IDX_WINNING_RANK] = (rankOf(bestCard) + 1) / NUM_RANKS;
+      for (const card of getLegalCards(state, actor)) {
+        if (cardBeats(card, bestCard, state.leadSuit, trumpSuit)) {
+          obs[OFFSET_BEATS_TRICK + cardToCanon(card, trumpSuit)] = 1.0;
+          canBeat = true;
+        }
+      }
+    }
+  }
+
+  // 8. Lead suit (canonical)
+  if (state.leadSuit !== null) {
+    obs[OFFSET_LEAD_SUIT + canonSuit(state.leadSuit, trumpSuit)] = 1.0;
+  }
+
+  // 9. Seat-relative bids, tricks won, tricks needed, at/over bid, busted, dealer
   const invMax = 1.0 / MAX_HAND_SIZE;
+  let sumPlacedBids = 0;
   for (let rel = 0; rel < NUM_PLAYERS; rel++) {
     const absSeat = (actor + rel) % NUM_PLAYERS;
     const bid = state.bids[absSeat];
+    const won = state.tricksWon[absSeat];
+    obs[OFFSET_TRICKS_WON + rel] = won * invMax;
     if (bid !== null) {
+      sumPlacedBids += bid;
       obs[OFFSET_BIDS + rel] = bid * invMax;
       obs[OFFSET_HAS_BID + rel] = 1.0;
+      obs[OFFSET_TRICKS_NEEDED + rel] = (bid - won) * invMax;
+      if (won >= bid) obs[OFFSET_AT_OR_OVER_BID + rel] = 1.0;
+      if (won > bid) obs[OFFSET_BUSTED + rel] = 1.0;
     }
-    obs[OFFSET_TRICKS_WON + rel] = state.tricksWon[absSeat] * invMax;
   }
 
   const dealerRel = (state.dealer - actor + NUM_PLAYERS) % NUM_PLAYERS;
   obs[OFFSET_DEALER + dealerRel] = 1.0;
 
-  // 8. Hand size
+  // 10. Global round & hand summary scalars
+  const completedTricksCount = Math.floor(state.playedCards.length / NUM_PLAYERS);
   obs[IDX_HAND_SIZE] = state.handSize * invMax;
+  obs[IDX_TRICKS_REMAINING] = (state.handSize - completedTricksCount) * invMax;
+  const overUnder = (sumPlacedBids - state.handSize) * invMax;
+  obs[IDX_TABLE_OVER_UNDER] = Math.max(-1.0, Math.min(1.0, overUnder));
+  obs[IDX_TRICK_PROGRESS] = state.currentTrick.length / 3.0;
+  obs[IDX_ACTING_LAST] = isPlaying && state.currentTrick.length === 3 ? 1.0 : 0.0;
+
+  obs[IDX_MY_TRUMP_COUNT] = trumpCount * invMax;
+  obs[IDX_MY_HIGH_TRUMPS] = highTrumpCount / 4.0;
+  obs[IDX_MY_OFFSUIT_ACES] = offsuitAces / 3.0;
+  obs[IDX_MY_OFFSUIT_KINGS] = offsuitKings / 3.0;
+  obs[IDX_MY_VOID_SUITS] = voidNonTrump / 3.0;
+  obs[IDX_CAN_BEAT_TRICK] = canBeat ? 1.0 : 0.0;
 
   return obs;
 }
@@ -100,7 +265,7 @@ export function encodeActionMask(state: RoundState, seat?: number): boolean[] {
     }
   } else if (state.phase === "playing") {
     for (const card of getLegalCards(state, seat)) {
-      mask[card] = true;
+      mask[cardToCanon(card, state.trumpSuit)] = true;
     }
   }
   return mask;

@@ -13,16 +13,12 @@ from torch import nn
 from oh_hell.cards import rank_of, suit_of
 from oh_hell.encoding import (
     BID_ACTION_OFFSET,
+    IDX_PHASE,
     NUM_CARD_ACTIONS,
     SLICE_BIDS,
-    SLICE_LEAD_SUIT,
     SLICE_MY_HAND,
     SLICE_TRICKS_WON,
-    SLICE_TRUMP_SUIT,
-    IDX_HAND_SIZE,
-    IDX_PHASE,
     bid_to_action,
-    card_to_action,
 )
 
 
@@ -69,7 +65,8 @@ class HeuristicPolicy:
     ) -> int:
         legal = np.flatnonzero(action_mask)
         is_playing = obs[IDX_PHASE] > 0.5
-        trump_suit = int(np.argmax(obs[SLICE_TRUMP_SUIT]))
+        # In v2 suit-canonical space, Trump is always canonical suit 0!
+        canon_trump_suit = 0
 
         if not is_playing:
             hand_cards = np.flatnonzero(obs[SLICE_MY_HAND] > 0.5)
@@ -78,7 +75,7 @@ class HeuristicPolicy:
                 c = int(card)
                 s = int(suit_of(c))
                 r = rank_of(c)  # 0=2 .. 12=A
-                if s == trump_suit:
+                if s == canon_trump_suit:
                     if r >= 10:  # Q, K, A of trump
                         expected_tricks += 0.9
                     elif r >= 7:  # 9, 10, J of trump
@@ -93,29 +90,26 @@ class HeuristicPolicy:
 
             desired_bid = int(round(expected_tricks))
             legal_bids = [int(a) - BID_ACTION_OFFSET for a in legal]
-            # Pick legal bid closest to desired_bid
             chosen_bid = min(legal_bids, key=lambda b: abs(b - desired_bid))
             return bid_to_action(chosen_bid)
 
-        # Trick-taking phase
+        # Trick-taking phase (actions are already canonical card IDs 0..51)
         my_bid = round(float(obs[SLICE_BIDS.start]) * 10.0)
         my_tricks = round(float(obs[SLICE_TRICKS_WON.start]) * 10.0)
         need_tricks = my_tricks < my_bid
 
         legal_cards = [int(a) for a in legal if a < NUM_CARD_ACTIONS]
         if need_tricks:
-            # Prefer high trump or high card of any legal suit
             chosen = max(
                 legal_cards,
-                key=lambda c: (1 if int(suit_of(c)) == trump_suit else 0, rank_of(c)),
+                key=lambda c: (1 if int(suit_of(c)) == canon_trump_suit else 0, rank_of(c)),
             )
         else:
-            # Try to lose the trick: prefer lowest non-trump, else lowest trump
             chosen = min(
                 legal_cards,
-                key=lambda c: (1 if int(suit_of(c)) == trump_suit else 0, rank_of(c)),
+                key=lambda c: (1 if int(suit_of(c)) == canon_trump_suit else 0, rank_of(c)),
             )
-        return card_to_action(chosen)
+        return chosen
 
 
 class ActorNet(nn.Module):

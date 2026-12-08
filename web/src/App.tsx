@@ -27,7 +27,6 @@ import {
   suitOf,
   suitSymbol,
 } from "@/game/cards";
-import { BID_ACTION_OFFSET } from "@/game/encoding";
 import {
   type CompletedTrick,
   dealRound,
@@ -185,7 +184,7 @@ export default function App() {
         setLastInferenceMs(pred.latencyMs);
 
         if (round.phase === "bidding") {
-          const chosenBid = pred.bestAction - BID_ACTION_OFFSET;
+          const chosenBid = pred.bestBid ?? 0;
           const actorName = PLAYER_NAMES[seat];
           flashSeatCallout(seat, `Bid ${chosenBid}`);
           pushLog(`${actorName} bid ${chosenBid}`);
@@ -194,7 +193,7 @@ export default function App() {
             return { ...prev, round: placeBid(prev.round, chosenBid) };
           });
         } else {
-          const chosenCard = pred.bestAction;
+          const chosenCard = pred.bestCard!;
           const actorName = PLAYER_NAMES[seat];
           const brokeTrumpNow =
             !round.trumpBroken && suitOf(chosenCard) === round.trumpSuit;
@@ -431,7 +430,7 @@ export default function App() {
                   >
                     <Cpu className="h-3 w-3" />
                     {modelStatus === "ready"
-                      ? `ONNX${lastInferenceMs !== null ? ` · ${lastInferenceMs.toFixed(1)}ms` : ""}`
+                      ? `ONNX v2${lastInferenceMs !== null ? ` · ${lastInferenceMs.toFixed(1)}ms` : ""}`
                       : modelStatus === "loading"
                         ? "Loading…"
                         : "Error"}
@@ -883,15 +882,14 @@ export default function App() {
                   </div>
                   <div className="grid grid-cols-6 gap-1.5 sm:flex sm:flex-wrap sm:gap-2">
                     {legalBids.map((bid) => {
-                      const actionIdx = BID_ACTION_OFFSET + bid;
                       const prob =
                         coachEnabled && coachPrediction
-                          ? coachPrediction.probs[actionIdx]
+                          ? (coachPrediction.bidProbMap.get(bid) ?? null)
                           : null;
                       const isBest =
                         coachEnabled &&
                         coachPrediction !== null &&
-                        coachPrediction.bestAction === actionIdx;
+                        coachPrediction.bestBid === bid;
 
                       return (
                         <button
@@ -952,13 +950,13 @@ export default function App() {
                       coachPrediction &&
                       round.phase === "playing" &&
                       playable
-                        ? coachPrediction.probs[card]
+                        ? (coachPrediction.cardProbMap.get(card) ?? null)
                         : null;
                     const isBest =
                       coachEnabled &&
                       coachPrediction !== null &&
                       round.phase === "playing" &&
-                      coachPrediction.bestAction === card;
+                      coachPrediction.bestCard === card;
 
                     return (
                       <PlayingCard
