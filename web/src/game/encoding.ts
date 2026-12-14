@@ -1,5 +1,5 @@
 /**
- * Exact TypeScript mirror of ml/oh_hell/encoding.py (v2).
+ * Exact TypeScript mirror of ml/oh_hell/encoding.py (V2 and V3-A).
  *
  * Suit Canonicalization: Trump is ALWAYS rotated to canonical suit 0
  * (`canonSuit = (suit - trumpSuit + 4) % 4`) for both observations and card actions.
@@ -14,6 +14,7 @@ export const NUM_BID_ACTIONS = MAX_HAND_SIZE + 1; // 11 (52..62 bids 0..10)
 export const BID_ACTION_OFFSET = NUM_CARD_ACTIONS; // 52
 export const ACTION_SPACE_SIZE = NUM_CARD_ACTIONS + NUM_BID_ACTIONS; // 63
 export const OBS_SIZE = 463;
+export const VOID_OBS_SIZE = OBS_SIZE + (NUM_PLAYERS - 1) * NUM_SUITS;
 
 const IDX_PHASE = 0;
 const IDX_TRUMP_BROKEN = 1;
@@ -119,10 +120,10 @@ function cardBeats(
   return false;
 }
 
-export function encodeObservation(state: RoundState, seat?: number): Float32Array {
+export function encodeObservation(state: RoundState, seat?: number, includeVoids = false): Float32Array {
   const actor = seat ?? state.currentPlayer ?? 0;
   const trumpSuit = state.trumpSuit;
-  const obs = new Float32Array(OBS_SIZE);
+  const obs = new Float32Array(includeVoids ? VOID_OBS_SIZE : OBS_SIZE);
 
   // 1. Phase & trump-broken flags
   const isPlaying = state.phase === "playing";
@@ -254,6 +255,18 @@ export function encodeObservation(state: RoundState, seat?: number): Float32Arra
   obs[IDX_MY_VOID_SUITS] = voidNonTrump / 3.0;
   obs[IDX_CAN_BEAT_TRICK] = canBeat ? 1.0 : 0.0;
 
+  if (includeVoids) {
+    // A failure to follow proves a void for the rest of this round.
+    const observe = (plays: RoundState["currentTrick"], lead: SuitValue) => {
+      for (const [player, card] of plays) {
+        if (player === actor || suitOf(card) === lead) continue;
+        const row = (player - actor + NUM_PLAYERS) % NUM_PLAYERS - 1;
+        obs[OBS_SIZE + row * NUM_SUITS + canonSuit(lead, trumpSuit)] = 1;
+      }
+    };
+    for (const trick of state.completedTricks) observe(trick.plays, trick.leadSuit);
+    if (state.leadSuit !== null) observe(state.currentTrick, state.leadSuit);
+  }
   return obs;
 }
 

@@ -1,5 +1,5 @@
 /**
- * Client-side ONNX Runtime Web inference engine for Oh Hell (v2).
+ * Client-side ONNX Runtime Web inference engine for Oh Hell (V2 and V3-A).
  *
  * Loads `/models/oh_hell_v2.onnx` once in the browser and evaluates any game
  * state in <1ms on CPU WASM. Translates v2 canonical card actions seamlessly
@@ -16,6 +16,7 @@ import {
   maskedSoftmax,
   NUM_CARD_ACTIONS,
   OBS_SIZE,
+  VOID_OBS_SIZE,
 } from "@/game/encoding";
 import type { RoundState } from "@/game/engine";
 
@@ -71,13 +72,18 @@ export async function predictForState(
   seat?: number
 ): Promise<BotPrediction> {
   const session = await loadOhHellModel();
-  const obs = encodeObservation(state, seat);
+  const input = session.inputMetadata[0];
+  const width = input.isTensor ? input.shape[1] : undefined;
+  if (width !== OBS_SIZE && width !== VOID_OBS_SIZE) {
+    throw new Error(`Unsupported model observation width: ${width}`);
+  }
+  const obs = encodeObservation(state, seat, width === VOID_OBS_SIZE);
   const mask = encodeActionMask(state, seat);
   const trumpSuit = state.trumpSuit;
 
   const runInference = async (): Promise<BotPrediction> => {
     const t0 = performance.now();
-    const inputTensor = new ort.Tensor("float32", obs, [1, OBS_SIZE]);
+    const inputTensor = new ort.Tensor("float32", obs, [1, obs.length]);
     const outputs = await session.run({ obs: inputTensor });
     const logits = outputs.logits.data as Float32Array;
     const latencyMs = performance.now() - t0;

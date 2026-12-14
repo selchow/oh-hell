@@ -28,6 +28,7 @@ from sb3_contrib import MaskablePPO
 from oh_hell.encoding import (
     ACTION_SPACE_SIZE,
     OBS_SIZE,
+    VOID_OBS_SIZE,
     apply_action,
     encode_action_mask,
     encode_observation,
@@ -50,10 +51,10 @@ def export_actor_to_onnx(
     output_path: Path,
     opset_version: int = 17,
 ) -> Path:
-    """Export `ActorNet` (obs[batch, 339] -> logits[batch, 63]) to a single .onnx file."""
+    """Export `ActorNet` (obs[batch, features] -> logits[batch, 63]) to a single .onnx file."""
     actor = actor.cpu().eval()
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    dummy_obs = torch.zeros((1, OBS_SIZE), dtype=torch.float32)
+    dummy_obs = torch.zeros((1, actor.policy_net[0].in_features), dtype=torch.float32)
 
     torch.onnx.export(
         actor,
@@ -92,7 +93,7 @@ def verify_onnx_parity(
         providers=["CPUExecutionProvider"],
     )
     rng = np.random.default_rng(1234)
-    sample_obs = rng.uniform(0.0, 1.0, size=(num_samples, OBS_SIZE)).astype(np.float32)
+    sample_obs = rng.uniform(0.0, 1.0, size=(num_samples, actor.policy_net[0].in_features)).astype(np.float32)
 
     with torch.inference_mode():
         pt_logits = actor(torch.from_numpy(sample_obs)).numpy()
@@ -116,6 +117,9 @@ def generate_parity_fixtures(
         str(onnx_path),
         providers=["CPUExecutionProvider"],
     )
+    width = session.get_inputs()[0].shape[1]
+    if width not in (OBS_SIZE, VOID_OBS_SIZE):
+        raise ValueError(f"Unsupported feature count: {width}")
     rng = random.Random(seed)
     fixtures: list[dict[str, Any]] = []
 
@@ -142,7 +146,7 @@ def generate_parity_fixtures(
 
         seat = rnd.current_player
         assert seat is not None
-        obs = encode_observation(rnd, seat=seat)
+        obs = encode_observation(rnd, seat=seat, include_voids=width == VOID_OBS_SIZE)
         mask = encode_action_mask(rnd, seat=seat)
         (logits_batch,) = session.run(["logits"], {"obs": obs[None, :]})
         logits = logits_batch[0]
@@ -165,6 +169,10 @@ def generate_parity_fixtures(
                     "leadSuit": int(rnd.lead_suit) if rnd.lead_suit is not None else None,
                     "currentTrick": [[p, c] for p, c in rnd.current_trick],
                     "playedCards": list(rnd.played_cards),
+                    "completedTricks": [
+                        dict(leader=t.leader, plays=t.plays, leadSuit=int(t.lead_suit), winner=t.winner)
+                        for t in rnd.completed_tricks
+                    ],
                 },
                 "expectedObs": [round(float(x), 6) for x in obs],
                 "expectedMask": [bool(x) for x in mask],

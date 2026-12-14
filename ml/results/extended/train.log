@@ -1,0 +1,127 @@
+=== Oh Hell v3a Self-Play Training (hand_sizes=(1, 2, 3, 4, 5, 6, 7, 8, 9, 10), steps=20,000,000, net=384x2, envs=8) ===
+Baseline Heuristic | vs Rand:  5.85 (54.0%) | vs Heur:  5.40 (50.4%, bid 1.00)
+--------------------------------------------------------------------------------------------------------------------
+   step 0 |   2.4s (    0 sps) | vs Rand:  2.21 (20.6%) | vs Heur:  2.75 (26.0%) | Self:  2.20 (20.8%, bid 2.79)
+     200k |  53.2s ( 3759 sps) | vs Rand:  5.55 (51.2%) | vs Heur:  5.35 (49.4%) | Self:  5.75 (52.8%, bid 1.14) ★
+     400k | 117.6s ( 3402 sps) | vs Rand:  6.29 (57.6%) | vs Heur:  5.73 (52.8%) | Self:  6.16 (55.8%, bid 1.25) ★
+     600k | 180.5s ( 3325 sps) | vs Rand:  5.85 (53.6%) | vs Heur:  5.85 (53.8%) | Self:  6.23 (56.4%, bid 1.25) ★
+     800k | 242.7s ( 3296 sps) | vs Rand:  5.81 (53.2%) | vs Heur:  6.52 (59.2%) | Self:  6.07 (55.0%, bid 1.29) ★
+Saved milestone 1000000 to checkpoints/extended/v3a_1000000.zip
+    1000k | 304.9s ( 3280 sps) | vs Rand:  6.38 (58.4%) | vs Heur:  6.36 (58.0%) | Self:  6.04 (54.8%, bid 1.28)
+    1200k | 370.1s ( 3242 sps) | vs Rand:  5.67 (52.0%) | vs Heur:  6.10 (55.4%) | Self:  6.41 (57.8%, bid 1.32)
+    1400k | 435.3s ( 3216 sps) | vs Rand:  5.89 (53.6%) | vs Heur:  6.24 (56.8%) | Self:  6.65 (59.8%, bid 1.29)
+    1600k | 498.8s ( 3208 sps) | vs Rand:  6.32 (58.4%) | vs Heur:  6.01 (55.0%) | Self:  6.60 (59.8%, bid 1.27)
+    1800k | 562.1s ( 3202 sps) | vs Rand:  6.10 (56.0%) | vs Heur:  6.18 (56.0%) | Self:  6.47 (58.4%, bid 1.30)
+Saved milestone 2000000 to checkpoints/extended/v3a_2000000.zip
+    2000k | 626.1s ( 3194 sps) | vs Rand:  6.16 (56.4%) | vs Heur:  6.33 (57.6%) | Self:  6.58 (59.4%, bid 1.29)
+    2200k | 694.9s ( 3166 sps) | vs Rand:  6.45 (59.0%) | vs Heur:  6.10 (55.8%) | Self:  6.70 (60.4%, bid 1.29)
+    2400k | 757.9s ( 3167 sps) | vs Rand:  6.29 (57.8%) | vs Heur:  6.01 (54.8%) | Self:  7.10 (63.8%, bid 1.33)
+    2600k | 819.3s ( 3173 sps) | vs Rand:  5.73 (52.8%) | vs Heur:  6.20 (56.4%) | Self:  6.88 (61.8%, bid 1.31)
+    2800k | 879.8s ( 3183 sps) | vs Rand:  5.93 (54.6%) | vs Heur:  6.11 (55.6%) | Self:  7.16 (64.2%, bid 1.29)
+    3000k | 941.2s ( 3187 sps) | vs Rand:  6.09 (56.4%) | vs Heur:  6.43 (58.4%) | Self:  7.25 (65.2%, bid 1.29)
+    3200k | 1003.3s ( 3189 sps) | vs Rand:  6.11 (56.4%) | vs Heur:  6.24 (57.0%) | Self:  6.99 (63.0%, bid 1.27)
+    3400k | 1066.1s ( 3189 sps) | vs Rand:  6.14 (56.6%) | vs Heur:  6.64 (60.2%) | Self:  7.12 (64.0%, bid 1.33) ★
+    3600k | 1128.2s ( 3191 sps) | vs Rand:  6.26 (57.2%) | vs Heur:  6.51 (59.0%) | Self:  7.11 (64.0%, bid 1.30)
+    3800k | 1190.2s ( 3193 sps) | vs Rand:  6.04 (55.4%) | vs Heur:  6.35 (57.8%) | Self:  6.92 (62.4%, bid 1.32)
+Saved milestone 4000000 to checkpoints/extended/v3a_4000000.zip
+    4000k | 1253.1s ( 3192 sps) | vs Rand:  5.85 (53.6%) | vs Heur:  6.48 (58.8%) | Self:  7.20 (64.8%, bid 1.29)
+    4200k | 1318.4s ( 3186 sps) | vs Rand:  5.83 (53.6%) | vs Heur:  6.48 (59.2%) | Self:  7.07 (63.4%, bid 1.28)
+    4400k | 1381.4s ( 3185 sps) | vs Rand:  6.57 (59.8%) | vs Heur:  6.62 (60.2%) | Self:  7.23 (64.8%, bid 1.32)
+    4600k | 1442.1s ( 3190 sps) | vs Rand:  6.07 (55.8%) | vs Heur:  6.57 (59.6%) | Self:  7.63 (68.2%, bid 1.32)
+    4800k | 1502.2s ( 3195 sps) | vs Rand:  6.04 (55.6%) | vs Heur:  6.24 (57.0%) | Self:  7.08 (64.0%, bid 1.26)
+    5000k | 1564.7s ( 3195 sps) | vs Rand:  5.85 (53.8%) | vs Heur:  6.48 (59.0%) | Self:  7.12 (64.2%, bid 1.27)
+    5200k | 1626.7s ( 3197 sps) | vs Rand:  6.05 (55.0%) | vs Heur:  6.09 (55.4%) | Self:  7.14 (64.2%, bid 1.33)
+    5400k | 1689.6s ( 3196 sps) | vs Rand:  6.37 (58.4%) | vs Heur:  6.89 (62.4%) | Self:  6.97 (62.6%, bid 1.30) ★
+    5600k | 1751.7s ( 3197 sps) | vs Rand:  5.75 (53.4%) | vs Heur:  6.84 (62.0%) | Self:  7.23 (65.0%, bid 1.30)
+    5800k | 1814.6s ( 3196 sps) | vs Rand:  5.96 (54.4%) | vs Heur:  6.69 (60.6%) | Self:  7.16 (64.0%, bid 1.31)
+Saved milestone 6000000 to checkpoints/extended/v3a_6000000.zip
+    6000k | 1876.6s ( 3197 sps) | vs Rand:  5.94 (55.0%) | vs Heur:  6.78 (61.4%) | Self:  6.84 (61.4%, bid 1.28)
+    6200k | 1944.8s ( 3188 sps) | vs Rand:  6.25 (58.0%) | vs Heur:  6.40 (58.2%) | Self:  7.11 (63.8%, bid 1.30)
+    6400k | 2008.7s ( 3186 sps) | vs Rand:  5.51 (50.8%) | vs Heur:  6.83 (61.8%) | Self:  7.08 (63.4%, bid 1.31)
+    6600k | 2070.1s ( 3188 sps) | vs Rand:  5.56 (50.8%) | vs Heur:  6.59 (59.8%) | Self:  6.62 (59.8%, bid 1.29)
+    6800k | 2132.1s ( 3189 sps) | vs Rand:  5.85 (54.2%) | vs Heur:  6.64 (60.0%) | Self:  7.33 (65.4%, bid 1.33)
+    7000k | 2194.4s ( 3190 sps) | vs Rand:  6.09 (56.0%) | vs Heur:  6.67 (60.4%) | Self:  7.13 (63.6%, bid 1.34)
+    7200k | 2256.4s ( 3191 sps) | vs Rand:  6.12 (56.4%) | vs Heur:  6.77 (61.4%) | Self:  7.02 (62.6%, bid 1.34)
+    7400k | 2317.1s ( 3194 sps) | vs Rand:  6.11 (56.6%) | vs Heur:  6.53 (59.4%) | Self:  6.74 (60.6%, bid 1.31)
+    7600k | 2376.8s ( 3198 sps) | vs Rand:  6.27 (57.2%) | vs Heur:  6.55 (59.4%) | Self:  7.32 (65.4%, bid 1.32)
+    7800k | 2437.2s ( 3200 sps) | vs Rand:  6.50 (60.0%) | vs Heur:  6.82 (61.6%) | Self:  7.19 (64.2%, bid 1.31)
+Saved milestone 8000000 to checkpoints/extended/v3a_8000000.zip
+    8000k | 2497.6s ( 3203 sps) | vs Rand:  6.17 (57.2%) | vs Heur:  7.11 (64.2%) | Self:  7.24 (64.6%, bid 1.30) ★
+    8200k | 2562.1s ( 3201 sps) | vs Rand:  6.23 (57.8%) | vs Heur:  6.84 (62.0%) | Self:  7.05 (63.2%, bid 1.30)
+    8400k | 2623.8s ( 3201 sps) | vs Rand:  6.29 (57.8%) | vs Heur:  6.84 (61.8%) | Self:  7.33 (65.6%, bid 1.32)
+    8600k | 2682.5s ( 3206 sps) | vs Rand:  6.23 (57.2%) | vs Heur:  6.82 (61.8%) | Self:  7.14 (63.6%, bid 1.33)
+    8800k | 2741.6s ( 3210 sps) | vs Rand:  5.65 (51.8%) | vs Heur:  6.95 (62.6%) | Self:  7.48 (66.6%, bid 1.33)
+    9000k | 2804.6s ( 3209 sps) | vs Rand:  6.02 (55.8%) | vs Heur:  6.90 (62.4%) | Self:  7.39 (65.8%, bid 1.33)
+    9200k | 2868.6s ( 3207 sps) | vs Rand:  6.33 (58.2%) | vs Heur:  6.96 (62.8%) | Self:  7.41 (66.2%, bid 1.34)
+    9400k | 2931.3s ( 3207 sps) | vs Rand:  5.76 (53.2%) | vs Heur:  6.77 (61.4%) | Self:  6.87 (61.4%, bid 1.33)
+    9600k | 2993.3s ( 3207 sps) | vs Rand:  6.43 (59.6%) | vs Heur:  6.92 (62.6%) | Self:  7.24 (64.4%, bid 1.36)
+    9800k | 3056.2s ( 3207 sps) | vs Rand:  6.41 (59.0%) | vs Heur:  6.77 (61.4%) | Self:  7.42 (66.0%, bid 1.34)
+Saved milestone 10000000 to checkpoints/extended/v3a_10000000.zip
+   10000k | 3118.6s ( 3207 sps) | vs Rand:  6.01 (55.2%) | vs Heur:  6.83 (61.8%) | Self:  7.17 (64.0%, bid 1.33)
+   10200k | 3187.2s ( 3200 sps) | vs Rand:  6.28 (57.6%) | vs Heur:  7.04 (63.4%) | Self:  7.51 (67.0%, bid 1.33)
+   10400k | 3250.6s ( 3199 sps) | vs Rand:  6.12 (56.6%) | vs Heur:  6.77 (61.2%) | Self:  7.30 (65.0%, bid 1.34)
+   10600k | 3312.9s ( 3200 sps) | vs Rand:  6.50 (59.6%) | vs Heur:  6.79 (61.4%) | Self:  7.08 (63.4%, bid 1.33)
+   10800k | 3374.9s ( 3200 sps) | vs Rand:  5.85 (54.2%) | vs Heur:  7.22 (65.0%) | Self:  7.35 (65.6%, bid 1.33) ★
+   11000k | 3436.4s ( 3201 sps) | vs Rand:  6.25 (57.8%) | vs Heur:  7.13 (64.4%) | Self:  6.98 (62.4%, bid 1.32)
+   11200k | 3498.4s ( 3202 sps) | vs Rand:  6.52 (59.6%) | vs Heur:  7.01 (63.2%) | Self:  7.17 (64.0%, bid 1.34)
+   11400k | 3559.9s ( 3202 sps) | vs Rand:  6.41 (59.0%) | vs Heur:  7.20 (64.8%) | Self:  7.37 (65.6%, bid 1.34)
+   11600k | 3622.5s ( 3202 sps) | vs Rand:  6.42 (59.2%) | vs Heur:  7.16 (64.6%) | Self:  7.64 (68.0%, bid 1.34)
+   11800k | 3684.4s ( 3203 sps) | vs Rand:  6.03 (55.4%) | vs Heur:  7.18 (64.6%) | Self:  7.32 (65.2%, bid 1.34)
+   12000k | 3746.4s ( 3203 sps) | vs Rand:  6.29 (57.6%) | vs Heur:  7.44 (66.8%) | Self:  7.37 (65.6%, bid 1.32) ★
+   12200k | 3809.2s ( 3203 sps) | vs Rand:  6.52 (59.4%) | vs Heur:  7.25 (65.2%) | Self:  7.09 (63.2%, bid 1.34)
+   12400k | 3871.5s ( 3203 sps) | vs Rand:  6.31 (58.0%) | vs Heur:  7.32 (66.0%) | Self:  7.30 (65.2%, bid 1.32)
+   12600k | 3933.9s ( 3203 sps) | vs Rand:  5.92 (54.8%) | vs Heur:  7.21 (64.8%) | Self:  7.28 (65.0%, bid 1.33)
+   12800k | 3995.1s ( 3204 sps) | vs Rand:  6.23 (57.6%) | vs Heur:  7.04 (63.6%) | Self:  7.73 (68.6%, bid 1.34)
+   13000k | 4055.5s ( 3206 sps) | vs Rand:  6.59 (60.4%) | vs Heur:  7.08 (63.8%) | Self:  7.36 (65.6%, bid 1.32)
+   13200k | 4116.9s ( 3206 sps) | vs Rand:  6.47 (59.8%) | vs Heur:  7.19 (64.8%) | Self:  7.38 (65.8%, bid 1.31)
+   13400k | 4177.4s ( 3208 sps) | vs Rand:  6.56 (60.6%) | vs Heur:  7.18 (64.6%) | Self:  7.39 (65.8%, bid 1.32)
+   13600k | 4239.0s ( 3208 sps) | vs Rand:  6.55 (60.2%) | vs Heur:  7.17 (64.6%) | Self:  7.59 (67.4%, bid 1.34)
+   13800k | 4300.7s ( 3209 sps) | vs Rand:  6.34 (58.2%) | vs Heur:  7.14 (64.6%) | Self:  7.81 (69.2%, bid 1.34)
+   14000k | 4363.5s ( 3208 sps) | vs Rand:  6.47 (59.6%) | vs Heur:  7.26 (65.2%) | Self:  7.48 (66.8%, bid 1.32)
+   14200k | 4426.7s ( 3208 sps) | vs Rand:  6.39 (58.8%) | vs Heur:  7.05 (63.6%) | Self:  7.94 (70.4%, bid 1.34)
+   14400k | 4489.0s ( 3208 sps) | vs Rand:  6.81 (62.4%) | vs Heur:  7.19 (64.8%) | Self:  7.42 (66.2%, bid 1.33)
+   14600k | 4552.2s ( 3207 sps) | vs Rand:  6.29 (58.0%) | vs Heur:  7.30 (65.6%) | Self:  7.38 (65.6%, bid 1.34)
+   14800k | 4614.2s ( 3207 sps) | vs Rand:  5.91 (54.6%) | vs Heur:  7.28 (65.4%) | Self:  7.78 (69.2%, bid 1.33)
+Saved milestone 15000000 to checkpoints/extended/v3a_15000000.zip
+   15000k | 4675.2s ( 3208 sps) | vs Rand:  6.48 (59.4%) | vs Heur:  7.42 (66.4%) | Self:  7.53 (66.8%, bid 1.34)
+   15200k | 4740.6s ( 3206 sps) | vs Rand:  6.05 (56.0%) | vs Heur:  7.44 (66.8%) | Self:  7.84 (69.6%, bid 1.33)
+   15400k | 4804.1s ( 3206 sps) | vs Rand:  6.74 (62.0%) | vs Heur:  7.36 (66.2%) | Self:  7.83 (69.6%, bid 1.32)
+   15600k | 4867.8s ( 3205 sps) | vs Rand:  6.19 (57.2%) | vs Heur:  7.40 (66.2%) | Self:  7.53 (67.0%, bid 1.33)
+   15800k | 4931.4s ( 3204 sps) | vs Rand:  6.40 (59.2%) | vs Heur:  7.14 (64.2%) | Self:  7.59 (67.4%, bid 1.35)
+   16000k | 4994.5s ( 3204 sps) | vs Rand:  6.53 (59.8%) | vs Heur:  7.17 (64.4%) | Self:  7.50 (66.6%, bid 1.35)
+   16200k | 5057.3s ( 3203 sps) | vs Rand:  6.33 (58.4%) | vs Heur:  7.19 (64.8%) | Self:  7.37 (65.6%, bid 1.33)
+   16400k | 5120.3s ( 3203 sps) | vs Rand:  6.95 (64.0%) | vs Heur:  7.07 (63.8%) | Self:  7.39 (65.8%, bid 1.34)
+   16600k | 5183.8s ( 3202 sps) | vs Rand:  6.43 (59.0%) | vs Heur:  7.06 (63.6%) | Self:  7.41 (65.8%, bid 1.34)
+   16800k | 5246.4s ( 3202 sps) | vs Rand:  6.65 (61.6%) | vs Heur:  7.07 (63.8%) | Self:  7.65 (68.0%, bid 1.33)
+   17000k | 5309.3s ( 3202 sps) | vs Rand:  6.00 (55.0%) | vs Heur:  7.03 (63.4%) | Self:  7.79 (69.2%, bid 1.32)
+   17200k | 5370.3s ( 3203 sps) | vs Rand:  6.13 (56.6%) | vs Heur:  7.00 (63.2%) | Self:  7.64 (67.8%, bid 1.33)
+   17400k | 5432.5s ( 3203 sps) | vs Rand:  6.37 (58.8%) | vs Heur:  7.01 (63.2%) | Self:  7.70 (68.4%, bid 1.33)
+   17600k | 5495.2s ( 3203 sps) | vs Rand:  6.43 (59.0%) | vs Heur:  7.04 (63.2%) | Self:  7.39 (65.4%, bid 1.36)
+   17800k | 5557.8s ( 3203 sps) | vs Rand:  6.14 (56.8%) | vs Heur:  7.10 (63.8%) | Self:  7.49 (66.4%, bid 1.36)
+   18000k | 5621.0s ( 3202 sps) | vs Rand:  6.52 (60.0%) | vs Heur:  7.08 (63.6%) | Self:  7.68 (68.0%, bid 1.35)
+   18200k | 5683.4s ( 3202 sps) | vs Rand:  5.91 (54.6%) | vs Heur:  6.97 (62.8%) | Self:  7.52 (66.6%, bid 1.33)
+   18400k | 5746.3s ( 3202 sps) | vs Rand:  6.16 (56.8%) | vs Heur:  7.13 (64.2%) | Self:  7.41 (65.8%, bid 1.33)
+   18600k | 5808.4s ( 3202 sps) | vs Rand:  6.47 (59.2%) | vs Heur:  7.15 (64.4%) | Self:  7.95 (70.2%, bid 1.36)
+   18800k | 5871.0s ( 3202 sps) | vs Rand:  6.52 (60.2%) | vs Heur:  7.13 (64.2%) | Self:  7.58 (67.4%, bid 1.32)
+   19000k | 5934.0s ( 3202 sps) | vs Rand:  6.53 (60.2%) | vs Heur:  7.25 (65.0%) | Self:  7.74 (68.6%, bid 1.34)
+   19200k | 5994.9s ( 3203 sps) | vs Rand:  6.47 (59.6%) | vs Heur:  7.17 (64.4%) | Self:  7.49 (66.8%, bid 1.33)
+   19400k | 6056.5s ( 3203 sps) | vs Rand:  6.34 (58.4%) | vs Heur:  7.02 (63.0%) | Self:  7.31 (65.0%, bid 1.35)
+   19600k | 6117.7s ( 3204 sps) | vs Rand:  6.35 (58.6%) | vs Heur:  7.15 (64.2%) | Self:  7.53 (66.8%, bid 1.34)
+   19800k | 6179.0s ( 3204 sps) | vs Rand:  6.36 (58.8%) | vs Heur:  7.10 (63.8%) | Self:  7.76 (68.8%, bid 1.34)
+Saved milestone 20000000 to checkpoints/extended/v3a_20000000.zip
+   20000k | 6240.7s ( 3205 sps) | vs Rand:  6.34 (58.4%) | vs Heur:  7.02 (63.2%) | Self:  7.35 (65.2%, bid 1.33)
+--------------------------------------------------------------------------------------------------------------------
+Saved final model to checkpoints/extended/v3a.zip (best vs Heur: 7.44 at checkpoints/extended/v3a_best.zip) in 6242.3s
+
+=== Per-Hand-Size Breakdown (Best v3a RL Bot vs 3 Heuristic Bots, 300 rounds each) ===
+   1 cards | RL:  8.63 (85.0%, bid 0.18)  vs  Heuristic:  7.86 (77.7%)  [+0.77]
+   2 cards | RL:  7.80 (75.3%, bid 0.37)  vs  Heuristic:  7.09 (68.7%)  [+0.71]
+   3 cards | RL:  7.67 (73.0%, bid 0.59)  vs  Heuristic:  6.62 (63.3%)  [+1.05]
+   4 cards | RL:  7.07 (65.7%, bid 0.88)  vs  Heuristic:  5.47 (51.7%)  [+1.60]
+   5 cards | RL:  6.89 (62.3%, bid 1.17)  vs  Heuristic:  5.09 (47.3%)  [+1.80]
+   6 cards | RL:  6.63 (58.3%, bid 1.45)  vs  Heuristic:  4.72 (43.3%)  [+1.92]
+   7 cards | RL:  6.10 (52.7%, bid 1.71)  vs  Heuristic:  5.05 (45.0%)  [+1.04]
+   8 cards | RL:  5.93 (50.0%, bid 1.96)  vs  Heuristic:  4.56 (40.7%)  [+1.37]
+   9 cards | RL:  6.28 (51.7%, bid 2.23)  vs  Heuristic:  4.46 (38.3%)  [+1.82]
+  10 cards | RL:  5.51 (44.7%, bid 2.47)  vs  Heuristic:  4.76 (40.3%)  [+0.75]
+  10-Round Match Expected Total | RL:  68.5 pts  vs  Heuristic:  55.7 pts (+12.8)

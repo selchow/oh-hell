@@ -12,6 +12,7 @@ from gymnasium import spaces
 from oh_hell.encoding import (
     ACTION_SPACE_SIZE,
     OBS_SIZE,
+    VOID_OBS_SIZE,
     apply_action,
     encode_action_mask,
     encode_observation,
@@ -42,8 +43,10 @@ class OhHellEnv(gym.Env):
         config: Optional[GameConfig] = None,
         opponent_sampler: Optional[Callable[[random.Random], Policy]] = None,
         seed: Optional[int] = None,
+        include_voids: bool = False,
     ) -> None:
         super().__init__()
+        self.include_voids = include_voids
         self.config: GameConfig = config or GameConfig()
         if self.config.num_players != 4:
             raise ValueError("OhHellEnv v1 requires a 4-player GameConfig")
@@ -66,7 +69,7 @@ class OhHellEnv(gym.Env):
         self.observation_space = spaces.Box(
             low=-1.0,
             high=1.0,
-            shape=(OBS_SIZE,),
+            shape=(VOID_OBS_SIZE if include_voids else OBS_SIZE,),
             dtype=np.float32,
         )
         self.action_space = spaces.Discrete(ACTION_SPACE_SIZE)
@@ -114,7 +117,7 @@ class OhHellEnv(gym.Env):
         # Advance any opponents who act before our agent's first turn (bidding).
         self._advance_opponents()
 
-        obs = encode_observation(self.round, seat=self.agent_seat)
+        obs = encode_observation(self.round, include_voids=self.include_voids, seat=self.agent_seat)
         info = {
             "hand_size": hand_size,
             "dealer": dealer,
@@ -143,7 +146,7 @@ class OhHellEnv(gym.Env):
         self._advance_opponents()
 
         # 3. Compute observation, reward, and termination status.
-        obs = encode_observation(self.round, seat=self.agent_seat)
+        obs = encode_observation(self.round, include_voids=self.include_voids, seat=self.agent_seat)
         terminated = self.round.phase == Phase.ROUND_OVER
         reward = 0.0
         info: dict[str, Any] = {}
@@ -172,7 +175,7 @@ class OhHellEnv(gym.Env):
         ):
             seat = self.round.current_player
             assert seat is not None
-            opp_obs = encode_observation(self.round, seat=seat)
+            opp_obs = encode_observation(self.round, include_voids=self.include_voids, seat=seat)
             opp_mask = encode_action_mask(self.round, seat=seat)
             opp_action = self._opponents[seat].act(opp_obs, opp_mask, self._rng)
             apply_action(self.round, opp_action)

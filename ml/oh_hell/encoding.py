@@ -72,6 +72,7 @@ IDX_MY_VOID_SUITS = 461  # (# non-trump suits with 0 cards in hand) / 3.0
 IDX_CAN_BEAT_TRICK = 462  # 1.0 if leading or at least one legal card beats current trick
 
 OBS_SIZE = 463
+VOID_OBS_SIZE = OBS_SIZE + (V1_NUM_PLAYERS - 1) * NUM_SUITS
 
 _TRICK_SLICES_BY_REL = (
     None,
@@ -190,11 +191,32 @@ def _card_beats(card: int, best_card: int, lead_suit: Suit, trump_suit: Suit) ->
 # ----------------------------------------------------------------------
 
 
+def opponent_voids(rnd: OhHellRound, seat: int) -> np.ndarray:
+    """Public failures to follow suit, clockwise from left, trump column first.
+
+    Zero means unknown, never a claim that the opponent holds the suit.
+    """
+    flags = np.zeros((rnd.num_players - 1, NUM_SUITS), dtype=np.float32)
+
+    def observe(plays, lead):
+        for player, card in plays:
+            if player != seat and suit_of(card) != lead:
+                row = (player - seat) % rnd.num_players - 1
+                flags[row, canon_suit(lead, rnd.trump_suit)] = 1
+
+    for trick in rnd.completed_tricks:
+        observe(trick.plays, trick.lead_suit)
+    if rnd.lead_suit is not None:
+        observe(rnd.current_trick, rnd.lead_suit)
+    return flags
+
+
 def encode_observation(
     rnd: OhHellRound,
     seat: Optional[int] = None,
+    *, include_voids: bool = False,
 ) -> np.ndarray:
-    """Encode `rnd` from `seat`'s egocentric, trump-canonical viewpoint (float32[463])."""
+    """V2 features with an optional 12-value V3-A suffix."""
     if rnd.num_players != V1_NUM_PLAYERS:
         raise ValueError(
             f"v2 encoder requires {V1_NUM_PLAYERS} players, got {rnd.num_players}"
@@ -335,6 +357,8 @@ def encode_observation(
     obs[IDX_MY_VOID_SUITS] = void_non_trump / 3.0
     obs[IDX_CAN_BEAT_TRICK] = 1.0 if can_beat else 0.0
 
+    if include_voids:
+        return np.concatenate((obs, opponent_voids(rnd, seat).ravel()))
     return obs
 
 

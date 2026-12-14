@@ -1,0 +1,18 @@
+{
+  "seed": 410000,
+  "matches": 1000,
+  "sha256": {
+    "v3a": "21275828f2d2a93c0eb03317f4af38cf4fdc1b3865d8dd1df1cefd3cc5a09b46",
+    "v3a-blind": "21275828f2d2a93c0eb03317f4af38cf4fdc1b3865d8dd1df1cefd3cc5a09b46",
+    "v2": "9e66d0fc554e2cf34960e29eb7329cc1d2e47ee352529b6a30133885d09486c0"
+  },
+  "method": "On V3-A trajectories compare top legal card with and without flags when at least one flag is set and multiple cards are legal. Play the unmasked choice.",
+  "heuristic": {
+    "eligible": 20410,
+    "changed": 1640
+  },
+  "v2": {
+    "eligible": 20375,
+    "changed": 1699
+  }
+}

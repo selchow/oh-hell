@@ -1,6 +1,9 @@
-"""Self-play MaskablePPO training script for Oh Hell (v2).
+"""Self-play MaskablePPO training script for Oh Hell (V2 or V3-A).
 
 Examples:
+    # V3-A, same training budget, plus public opponent voids
+    ml/.venv/bin/python ml/train.py --include-voids
+
     # Fast 5-card smoke test
     ml/.venv/bin/python ml/train.py --hand-sizes 5 --timesteps 100000
 
@@ -56,10 +59,12 @@ def evaluate_policy(
     hand_sizes: Sequence[int],
     num_rounds: int = 400,
     seed: int = 10_000,
+    include_voids: bool = False,
 ) -> EvalMetrics:
     """Evaluate `agent` over `num_rounds` against 3 copies of `opponent`."""
     env = OhHellEnv(
         hand_sizes=hand_sizes,
+        include_voids=include_voids,
         opponent_sampler=lambda _rng: opponent,
         seed=seed,
     )
@@ -99,8 +104,12 @@ class SelfPlayAndEvalCallback(BaseCallback):
         eval_rounds: int,
         start_time: float,
         best_save_path: Path,
+        include_voids: bool,
+        milestones: dict[int, Path] | None = None,
     ) -> None:
         super().__init__()
+        self.include_voids = include_voids
+        self.milestones = dict(milestones or {})
         self.pool = pool
         self.hand_sizes = tuple(hand_sizes)
         self.snapshot_every = snapshot_every
@@ -117,13 +126,16 @@ class SelfPlayAndEvalCallback(BaseCallback):
     def _log_eval(self, label: str, save_if_best: bool = True) -> None:
         det_agent = SB3PolicyWrapper(self.model, deterministic=True, clone=False)
         vs_rand = evaluate_policy(
-            det_agent, self._random_opp, self.hand_sizes, self.eval_rounds, seed=1001
+            det_agent, self._random_opp, self.hand_sizes, self.eval_rounds, seed=1001,
+            include_voids=self.include_voids,
         )
         vs_heur = evaluate_policy(
-            det_agent, self._heuristic_opp, self.hand_sizes, self.eval_rounds, seed=2002
+            det_agent, self._heuristic_opp, self.hand_sizes, self.eval_rounds, seed=2002,
+            include_voids=self.include_voids,
         )
         vs_self = evaluate_policy(
-            det_agent, det_agent, self.hand_sizes, self.eval_rounds, seed=3003
+            det_agent, det_agent, self.hand_sizes, self.eval_rounds, seed=3003,
+            include_voids=self.include_voids,
         )
         elapsed = time.perf_counter() - self.start_time
         fps = self.num_timesteps / max(elapsed, 1e-6)
@@ -151,6 +163,16 @@ class SelfPlayAndEvalCallback(BaseCallback):
             self.pool.add_snapshot(self.model)
             self._next_snapshot += self.snapshot_every
 
+        # Save the same policy used for evaluation, before the next PPO update.
+        for step in sorted(self.milestones):
+            if step > self.num_timesteps:
+                break
+            path = self.milestones.pop(step)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with path.open("xb") as out:
+                self.model.save(out)
+            print(f"Saved milestone {self.num_timesteps} to {path}", flush=True)
+
         if self.num_timesteps >= self._next_eval:
             self._log_eval(f"{self.num_timesteps // 1000}k")
             self._next_eval += self.eval_every
@@ -167,6 +189,7 @@ def parse_args() -> argparse.Namespace:
         default=list(range(1, 11)),
         help="Hand sizes to sample during training (default: 1..10 full ladder)",
     )
+    parser.add_argument("--include-voids", action="store_true", help="Train V3-A with public opponent voids")
     parser.add_argument("--timesteps", type=int, default=2_000_000)
     parser.add_argument("--n-envs", type=int, default=8)
     parser.add_argument("--net-width", type=int, default=384)
@@ -178,9 +201,17 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--save-path",
         type=Path,
-        default=Path("ml/checkpoints/oh_hell_v2.zip"),
+        default=None,
     )
-    return parser.parse_args()
+    parser.add_argument("--milestones", type=int, nargs="+", default=[],
+                        help="Keep checkpoints at these training steps (rounded up to a vector step)")
+    args = parser.parse_args()
+    if any(t <= 0 or t > args.timesteps for t in args.milestones):
+        parser.error("Milestones must be positive and within the training budget")
+    if args.save_path is None:
+        version = "v3a" if args.include_voids else "v2"
+        args.save_path = Path(f"ml/checkpoints/oh_hell_{version}.zip")
+    return args
 
 
 def main() -> None:
@@ -188,6 +219,11 @@ def main() -> None:
     # Single-threaded PyTorch avoids OpenMP contention on small MLPs.
     torch.set_num_threads(1)
 
+    milestones = {step: args.save_path.with_name(f"{args.save_path.stem}_{step}.zip")
+                  for step in args.milestones}
+    if any(path.exists() for path in milestones.values()):
+        raise FileExistsError("Choose a new path for milestone checkpoints")
+    version = "v3a" if args.include_voids else "v2"
     hand_sizes = tuple(args.hand_sizes)
     start_time = time.perf_counter()
 
@@ -197,7 +233,7 @@ def main() -> None:
     heur_vs_heur = evaluate_policy(heur, heur, hand_sizes, args.eval_rounds, seed=2002)
 
     print(
-        f"=== Oh Hell v2 Self-Play Training "
+        f"=== Oh Hell {version} Self-Play Training "
         f"(hand_sizes={hand_sizes}, steps={args.timesteps:,}, net={args.net_width}x2, envs={args.n_envs}) ==="
     )
     print(
@@ -221,6 +257,7 @@ def main() -> None:
             return ActionMasker(
                 OhHellEnv(
                     hand_sizes=hand_sizes,
+                    include_voids=args.include_voids,
                     opponent_sampler=pool.sample_policy,
                     seed=args.seed + rank * 101,
                 ),
@@ -264,6 +301,8 @@ def main() -> None:
         eval_rounds=args.eval_rounds,
         start_time=start_time,
         best_save_path=best_path,
+        milestones=milestones,
+        include_voids=args.include_voids,
     )
 
     model.learn(total_timesteps=args.timesteps, callback=callback)
@@ -280,11 +319,12 @@ def main() -> None:
     eval_model = MaskablePPO.load(str(best_path if best_path.exists() else args.save_path), device="cpu")
     if len(hand_sizes) > 1:
         det_agent = SB3PolicyWrapper(eval_model, deterministic=True, clone=False)
-        print("\n=== Per-Hand-Size Breakdown (Best v2 RL Bot vs 3 Heuristic Bots, 300 rounds each) ===")
+        print(f"\n=== Per-Hand-Size Breakdown (Best {version} RL Bot vs 3 Heuristic Bots, 300 rounds each) ===")
         rl_total = 0.0
         h_total = 0.0
         for size in hand_sizes:
-            rl_m = evaluate_policy(det_agent, heur, (size,), num_rounds=300, seed=5000 + size)
+            rl_m = evaluate_policy(det_agent, heur, (size,), num_rounds=300, seed=5000 + size,
+                                   include_voids=args.include_voids)
             h_m = evaluate_policy(heur, heur, (size,), num_rounds=300, seed=5000 + size)
             rl_total += rl_m.avg_score
             h_total += h_m.avg_score

@@ -1,0 +1,32 @@
+[
+  {
+    "name": "Unbeatable trump",
+    "hands": [["AH"], ["2D"], ["4S"], ["7C"]],
+    "dealer": 3, "trump": "3H", "bids": [], "plays": [], "expected": 1
+  },
+  {
+    "name": "Trump king promoted by the flip",
+    "hands": [["KH"], ["2D"], ["4S"], ["7C"]],
+    "dealer": 3, "trump": "AH", "bids": [], "plays": [], "expected": 1
+  },
+  {
+    "name": "Non-leading off-suit two cannot win",
+    "hands": [["2C"], ["2D"], ["4S"], ["7C"]],
+    "dealer": 2, "trump": "3H", "bids": [0], "plays": [], "expected": 0
+  },
+  {
+    "name": "Discard to guarantee exactly one with the trump ace",
+    "simulate": true,
+    "hands": [["AH", "2S"], ["KD", "AC"], ["5D", "9C"], ["4D", "7C"]],
+    "dealer": 0, "trump": "3H", "bids": [1, 0, 0, 1],
+    "plays": ["KD", "5D", "4D"], "expected": "2S"
+  },
+  {
+    "name": "Made bid with one middle trump left",
+    "simulate": true,
+    "hands": [["8H", "7H", "3C", "5S"], ["KD", "AC", "4S", "2C"],
+              ["5D", "9C", "3S", "KH"], ["4D", "7C", "AS", "6H"]],
+    "dealer": 0, "trump": "2H", "bids": [1, 1, 1, 1],
+    "plays": ["KD", "5D", "4D", "8H"]
+  }
+]
