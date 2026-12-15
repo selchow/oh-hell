@@ -28,6 +28,8 @@ class Suit(IntEnum):
     SPADES = 3
 
 
+_CARD_SUITS = tuple(Suit(card // NUM_RANKS) for card in range(NUM_CARDS))
+
 SUIT_SYMBOLS: tuple[str, ...] = ("♣", "♦", "♥", "♠")
 SUIT_NAMES: tuple[str, ...] = ("C", "D", "H", "S")
 RANK_NAMES: tuple[str, ...] = (
@@ -74,7 +76,7 @@ def suit_of(card: int) -> Suit:
     """Return the Suit (0..3) of a card ID."""
     if not (0 <= card < NUM_CARDS):
         raise ValueError(f"Invalid card ID {card}; expected 0..{NUM_CARDS - 1}")
-    return Suit(card // NUM_RANKS)
+    return _CARD_SUITS[card]
 
 
 def rank_of(card: int) -> int:

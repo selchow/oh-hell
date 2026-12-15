@@ -1,0 +1,789 @@
+{
+  "sha256": {
+    "v3a-20m": "2021debe964f2a7e4b44eda4c3a20eeff2a4ef2d23fb8b849d8c5e2a25e76c03",
+    "checkpoints/entropy/entropy_20000000.onnx": "c29b05dc9cd93a61f7a7a8d74b37bdd4e724356d5c9a0d4d081871ab1d85d5f3",
+    "checkpoints/entropy-pairs/seed-43-fixed/model_20000000.onnx": "29f997696079f722a028abce235f7653a19ce55a6088da0b5584f14ee737b16a",
+    "checkpoints/entropy-pairs/seed-43-annealed/model_20000000.onnx": "c8c640ed49c9d209433890cba24e6790335b8b7f291c0ec96ebeebf260257659",
+    "checkpoints/entropy-pairs/seed-44-fixed/model_20000000.onnx": "14d0313c6020d99cac60918cd11575cfbe1f0fdec428b21bb9a0e31f34a6c9a6",
+    "checkpoints/entropy-pairs/seed-44-annealed/model_20000000.onnx": "6a34c2ec6e518850a84d4b6fa48349fd2bc76d0c9e49e1cb857473d07122fbc6",
+    "checkpoints/entropy-pairs/seed-45-fixed/model_20000000.onnx": "bd37421b3db53ee9936d303a7a5e29180419df71b8133c55be1b6b7ad1b2b619",
+    "checkpoints/entropy-pairs/seed-45-annealed/model_20000000.onnx": "f43e581d5c56cec8ecd4d03a26a6ee7c17c7b2405af9af39570e49f84dea86d8",
+    "checkpoints/entropy-pairs/seed-46-fixed/model_20000000.onnx": "995d957d2c4c0ab6c982e783505166bc30eb147e6fc0eb898ac2568cb05d0d78",
+    "checkpoints/entropy-pairs/seed-46-annealed/model_20000000.onnx": "c2a21f4bee234cfedeea7afe18b90a9b9483b87f8a5542b0f8f01aa16e78aed2",
+    "checkpoints/entropy/entropy_60000000.onnx": "900b7256ffeae4be155a1a3555a46602218258342b1f17b1b979a9b080bfd0fa"
+  },
+  "seed": 981000,
+  "samples": 2000,
+  "ranks": {
+    "3H": {
+      "weights": {
+        "v3a-20m": 4.839689068855007e-13,
+        "checkpoints/entropy/entropy_20000000.onnx": 0.16564700936704158,
+        "checkpoints/entropy-pairs/seed-43-fixed/model_20000000.onnx": 6.626670238850416e-13,
+        "checkpoints/entropy-pairs/seed-43-annealed/model_20000000.onnx": 4.239397752627356e-10,
+        "checkpoints/entropy-pairs/seed-44-fixed/model_20000000.onnx": 4.563383058670063e-14,
+        "checkpoints/entropy-pairs/seed-44-annealed/model_20000000.onnx": 4.8809963144953516e-14,
+        "checkpoints/entropy-pairs/seed-45-fixed/model_20000000.onnx": 2.2890430540583565e-09,
+        "checkpoints/entropy-pairs/seed-45-annealed/model_20000000.onnx": 1.0759174696021624e-13,
+        "checkpoints/entropy-pairs/seed-46-fixed/model_20000000.onnx": 9.748683740952317e-14,
+        "checkpoints/entropy-pairs/seed-46-annealed/model_20000000.onnx": 0.9889511934679712
+      },
+      "rollouts": {
+        "3♣": {
+          "preferred": false,
+          "exact": 0.6705,
+          "points": {
+            "mean": 7.3755,
+            "ci95": [
+              7.148842831006985,
+              7.602157168993014
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": -2.3925,
+            "ci95": [
+              -2.613581426749573,
+              -2.171418573250427
+            ]
+          }
+        },
+        "3♥": {
+          "preferred": true,
+          "exact": 0.888,
+          "points": {
+            "mean": 9.768,
+            "ci95": [
+              9.615924990004498,
+              9.920075009995504
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": 0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "5♠": {
+          "preferred": false,
+          "exact": 0.666,
+          "points": {
+            "mean": 7.326,
+            "ci95": [
+              7.098567404596601,
+              7.5534325954033985
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": -2.442,
+            "ci95": [
+              -2.663880532526306,
+              -2.2201194674736944
+            ]
+          }
+        }
+      }
+    },
+    "4H": {
+      "weights": {
+        "v3a-20m": 5.740160035644663e-13,
+        "checkpoints/entropy/entropy_20000000.onnx": 0.9434025824580885,
+        "checkpoints/entropy-pairs/seed-43-fixed/model_20000000.onnx": 4.787669482173013e-13,
+        "checkpoints/entropy-pairs/seed-43-annealed/model_20000000.onnx": 1.9011405786229687e-10,
+        "checkpoints/entropy-pairs/seed-44-fixed/model_20000000.onnx": 3.2705662582311225e-13,
+        "checkpoints/entropy-pairs/seed-44-annealed/model_20000000.onnx": 2.5551841222411285e-12,
+        "checkpoints/entropy-pairs/seed-45-fixed/model_20000000.onnx": 1.3838659300071533e-08,
+        "checkpoints/entropy-pairs/seed-45-annealed/model_20000000.onnx": 3.2399258830045157e-12,
+        "checkpoints/entropy-pairs/seed-46-fixed/model_20000000.onnx": 7.239883976210613e-14,
+        "checkpoints/entropy-pairs/seed-46-annealed/model_20000000.onnx": 0.9985969779796329
+      },
+      "rollouts": {
+        "3♣": {
+          "preferred": false,
+          "exact": 0.63,
+          "points": {
+            "mean": 6.93,
+            "ci95": [
+              6.697183639301477,
+              7.162816360698522
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": -2.475,
+            "ci95": [
+              -2.701885450401303,
+              -2.2481145495986974
+            ]
+          }
+        },
+        "4♥": {
+          "preferred": true,
+          "exact": 0.855,
+          "points": {
+            "mean": 9.405,
+            "ci95": [
+              9.235211051821793,
+              9.574788948178206
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": 0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "5♠": {
+          "preferred": false,
+          "exact": 0.6285,
+          "points": {
+            "mean": 6.9135,
+            "ci95": [
+              6.680490080671546,
+              7.146509919328454
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": -2.4915,
+            "ci95": [
+              -2.717781369209278,
+              -2.265218630790722
+            ]
+          }
+        }
+      }
+    },
+    "5H": {
+      "weights": {
+        "v3a-20m": 2.372673693149693e-13,
+        "checkpoints/entropy/entropy_20000000.onnx": 0.999493937887569,
+        "checkpoints/entropy-pairs/seed-43-fixed/model_20000000.onnx": 5.872119664238631e-13,
+        "checkpoints/entropy-pairs/seed-43-annealed/model_20000000.onnx": 1.073286403764384e-08,
+        "checkpoints/entropy-pairs/seed-44-fixed/model_20000000.onnx": 3.9017081590325354e-13,
+        "checkpoints/entropy-pairs/seed-44-annealed/model_20000000.onnx": 2.623698207808299e-13,
+        "checkpoints/entropy-pairs/seed-45-fixed/model_20000000.onnx": 3.0139533795837687e-07,
+        "checkpoints/entropy-pairs/seed-45-annealed/model_20000000.onnx": 1.462889074192511e-12,
+        "checkpoints/entropy-pairs/seed-46-fixed/model_20000000.onnx": 1.0551423297012483e-13,
+        "checkpoints/entropy-pairs/seed-46-annealed/model_20000000.onnx": 0.9996969718802012
+      },
+      "rollouts": {
+        "3♣": {
+          "preferred": false,
+          "exact": 0.5835,
+          "points": {
+            "mean": 6.4185,
+            "ci95": [
+              6.180777497993605,
+              6.656222502006394
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": -2.464,
+            "ci95": [
+              -2.691626773507003,
+              -2.2363732264929967
+            ]
+          }
+        },
+        "5♥": {
+          "preferred": true,
+          "exact": 0.8075,
+          "points": {
+            "mean": 8.8825,
+            "ci95": [
+              8.692379480694665,
+              9.072620519305335
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": 0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "5♠": {
+          "preferred": false,
+          "exact": 0.582,
+          "points": {
+            "mean": 6.402,
+            "ci95": [
+              6.164156113608218,
+              6.639843886391782
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": -2.4805,
+            "ci95": [
+              -2.709565554656227,
+              -2.251434445343773
+            ]
+          }
+        }
+      }
+    },
+    "6H": {
+      "weights": {
+        "v3a-20m": 4.627848198076925e-12,
+        "checkpoints/entropy/entropy_20000000.onnx": 0.9994793378165858,
+        "checkpoints/entropy-pairs/seed-43-fixed/model_20000000.onnx": 7.12357621711327e-13,
+        "checkpoints/entropy-pairs/seed-43-annealed/model_20000000.onnx": 5.041226601612882e-09,
+        "checkpoints/entropy-pairs/seed-44-fixed/model_20000000.onnx": 6.644248009194916e-13,
+        "checkpoints/entropy-pairs/seed-44-annealed/model_20000000.onnx": 9.037395198077298e-13,
+        "checkpoints/entropy-pairs/seed-45-fixed/model_20000000.onnx": 4.446866760637357e-09,
+        "checkpoints/entropy-pairs/seed-45-annealed/model_20000000.onnx": 1.4338884953238603e-11,
+        "checkpoints/entropy-pairs/seed-46-fixed/model_20000000.onnx": 1.1826046137955663e-13,
+        "checkpoints/entropy-pairs/seed-46-annealed/model_20000000.onnx": 0.9952492559564575
+      },
+      "rollouts": {
+        "3♣": {
+          "preferred": false,
+          "exact": 0.5285,
+          "points": {
+            "mean": 5.8135,
+            "ci95": [
+              5.572783586662594,
+              6.054216413337406
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": -2.3595,
+            "ci95": [
+              -2.5920114072579077,
+              -2.1269885927420926
+            ]
+          }
+        },
+        "6♥": {
+          "preferred": true,
+          "exact": 0.743,
+          "points": {
+            "mean": 8.173,
+            "ci95": [
+              7.962281178848225,
+              8.383718821151776
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": 0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "5♠": {
+          "preferred": false,
+          "exact": 0.522,
+          "points": {
+            "mean": 5.742,
+            "ci95": [
+              5.501125093400922,
+              5.982874906599078
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": -2.431,
+            "ci95": [
+              -2.6633459579878607,
+              -2.1986540420121394
+            ]
+          }
+        }
+      }
+    },
+    "7H": {
+      "weights": {
+        "v3a-20m": 2.3213657613276806e-11,
+        "checkpoints/entropy/entropy_20000000.onnx": 0.9856181229699463,
+        "checkpoints/entropy-pairs/seed-43-fixed/model_20000000.onnx": 1.1815218191578389e-11,
+        "checkpoints/entropy-pairs/seed-43-annealed/model_20000000.onnx": 6.823869741896972e-10,
+        "checkpoints/entropy-pairs/seed-44-fixed/model_20000000.onnx": 3.2862165566221965e-12,
+        "checkpoints/entropy-pairs/seed-44-annealed/model_20000000.onnx": 9.682742809003873e-12,
+        "checkpoints/entropy-pairs/seed-45-fixed/model_20000000.onnx": 1.9103719087967224e-07,
+        "checkpoints/entropy-pairs/seed-45-annealed/model_20000000.onnx": 2.2377753421745323e-10,
+        "checkpoints/entropy-pairs/seed-46-fixed/model_20000000.onnx": 1.3245743498742485e-12,
+        "checkpoints/entropy-pairs/seed-46-annealed/model_20000000.onnx": 0.9999515752956075
+      },
+      "rollouts": {
+        "3♣": {
+          "preferred": false,
+          "exact": 0.47,
+          "points": {
+            "mean": 5.17,
+            "ci95": [
+              4.929325973828838,
+              5.410674026171161
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": -2.1615,
+            "ci95": [
+              -2.389159333215663,
+              -1.9338406667843375
+            ]
+          }
+        },
+        "7♥": {
+          "preferred": true,
+          "exact": 0.6665,
+          "points": {
+            "mean": 7.3315,
+            "ci95": [
+              7.104152409668335,
+              7.558847590331665
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": 0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "5♠": {
+          "preferred": false,
+          "exact": 0.456,
+          "points": {
+            "mean": 5.016,
+            "ci95": [
+              4.7758269735867325,
+              5.256173026413268
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": -2.3155,
+            "ci95": [
+              -2.5478613448598812,
+              -2.083138655140119
+            ]
+          }
+        }
+      }
+    },
+    "9H": {
+      "weights": {
+        "v3a-20m": 6.227785159057206e-12,
+        "checkpoints/entropy/entropy_20000000.onnx": 0.9256475244615492,
+        "checkpoints/entropy-pairs/seed-43-fixed/model_20000000.onnx": 1.9850227019250538e-11,
+        "checkpoints/entropy-pairs/seed-43-annealed/model_20000000.onnx": 3.3546065348334387e-09,
+        "checkpoints/entropy-pairs/seed-44-fixed/model_20000000.onnx": 1.9433935108059887e-11,
+        "checkpoints/entropy-pairs/seed-44-annealed/model_20000000.onnx": 1.0402375839056994e-11,
+        "checkpoints/entropy-pairs/seed-45-fixed/model_20000000.onnx": 2.9498609395363297e-10,
+        "checkpoints/entropy-pairs/seed-45-annealed/model_20000000.onnx": 3.819289905159187e-10,
+        "checkpoints/entropy-pairs/seed-46-fixed/model_20000000.onnx": 2.819577442219028e-13,
+        "checkpoints/entropy-pairs/seed-46-annealed/model_20000000.onnx": 0.9968251436058692
+      },
+      "rollouts": {
+        "3♣": {
+          "preferred": false,
+          "exact": 0.4045,
+          "points": {
+            "mean": 4.4495,
+            "ci95": [
+              4.212830384431658,
+              4.686169615568341
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": -1.8205,
+            "ci95": [
+              -2.037824027687472,
+              -1.6031759723125278
+            ]
+          }
+        },
+        "9♥": {
+          "preferred": true,
+          "exact": 0.57,
+          "points": {
+            "mean": 6.27,
+            "ci95": [
+              6.0312661427293905,
+              6.508733857270609
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": 0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "5♠": {
+          "preferred": false,
+          "exact": 0.3935,
+          "points": {
+            "mean": 4.3285,
+            "ci95": [
+              4.0929244952049775,
+              4.5640755047950226
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": -1.9415,
+            "ci95": [
+              -2.16266240038911,
+              -1.7203375996108903
+            ]
+          }
+        }
+      }
+    },
+    "10H": {
+      "weights": {
+        "v3a-20m": 8.34209648817635e-12,
+        "checkpoints/entropy/entropy_20000000.onnx": 0.019611166949064087,
+        "checkpoints/entropy-pairs/seed-43-fixed/model_20000000.onnx": 1.972506835105429e-12,
+        "checkpoints/entropy-pairs/seed-43-annealed/model_20000000.onnx": 1.7027670787547232e-07,
+        "checkpoints/entropy-pairs/seed-44-fixed/model_20000000.onnx": 1.42622822223862e-12,
+        "checkpoints/entropy-pairs/seed-44-annealed/model_20000000.onnx": 3.5679322818116537e-10,
+        "checkpoints/entropy-pairs/seed-45-fixed/model_20000000.onnx": 2.2381609248641066e-09,
+        "checkpoints/entropy-pairs/seed-45-annealed/model_20000000.onnx": 6.712653999573602e-11,
+        "checkpoints/entropy-pairs/seed-46-fixed/model_20000000.onnx": 5.706805218256623e-11,
+        "checkpoints/entropy-pairs/seed-46-annealed/model_20000000.onnx": 0.9983920207184724
+      },
+      "rollouts": {
+        "3♣": {
+          "preferred": false,
+          "exact": 0.339,
+          "points": {
+            "mean": 3.729,
+            "ci95": [
+              3.500733101357845,
+              3.957266898642155
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": -1.364,
+            "ci95": [
+              -1.5728750441657349,
+              -1.1551249558342653
+            ]
+          }
+        },
+        "10♥": {
+          "preferred": true,
+          "exact": 0.463,
+          "points": {
+            "mean": 5.093,
+            "ci95": [
+              4.852552648454527,
+              5.333447351545473
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": 0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "5♠": {
+          "preferred": false,
+          "exact": 0.332,
+          "points": {
+            "mean": 3.652,
+            "ci95": [
+              3.4249091517399224,
+              3.879090848260078
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": -1.441,
+            "ci95": [
+              -1.6527579845418081,
+              -1.229242015458192
+            ]
+          }
+        }
+      }
+    },
+    "JH": {
+      "weights": {
+        "v3a-20m": 7.255137651721231e-13,
+        "checkpoints/entropy/entropy_20000000.onnx": 0.15876496370081677,
+        "checkpoints/entropy-pairs/seed-43-fixed/model_20000000.onnx": 2.19739470311124e-12,
+        "checkpoints/entropy-pairs/seed-43-annealed/model_20000000.onnx": 1.4006376493182106e-09,
+        "checkpoints/entropy-pairs/seed-44-fixed/model_20000000.onnx": 6.078781413430707e-13,
+        "checkpoints/entropy-pairs/seed-44-annealed/model_20000000.onnx": 9.806095621253873e-13,
+        "checkpoints/entropy-pairs/seed-45-fixed/model_20000000.onnx": 7.532798715338507e-10,
+        "checkpoints/entropy-pairs/seed-45-annealed/model_20000000.onnx": 5.435283760609708e-11,
+        "checkpoints/entropy-pairs/seed-46-fixed/model_20000000.onnx": 2.2883556592186812e-14,
+        "checkpoints/entropy-pairs/seed-46-annealed/model_20000000.onnx": 0.02520370776757688
+      },
+      "rollouts": {
+        "3♣": {
+          "preferred": false,
+          "exact": 0.265,
+          "points": {
+            "mean": 2.915,
+            "ci95": [
+              2.7021817018346,
+              3.1278182981654
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": -0.9405,
+            "ci95": [
+              -1.1298520937182839,
+              -0.7511479062817161
+            ]
+          }
+        },
+        "J♥": {
+          "preferred": true,
+          "exact": 0.3505,
+          "points": {
+            "mean": 3.8555,
+            "ci95": [
+              3.6254215471561246,
+              4.085578452843876
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": 0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "5♠": {
+          "preferred": false,
+          "exact": 0.2555,
+          "points": {
+            "mean": 2.8105,
+            "ci95": [
+              2.60018504146711,
+              3.0208149585328905
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": -1.045,
+            "ci95": [
+              -1.2378716602268445,
+              -0.8521283397731555
+            ]
+          }
+        }
+      }
+    },
+    "QH": {
+      "weights": {
+        "v3a-20m": 6.754051637752883e-14,
+        "checkpoints/entropy/entropy_20000000.onnx": 1.0756723380104913e-05,
+        "checkpoints/entropy-pairs/seed-43-fixed/model_20000000.onnx": 4.087432204703683e-13,
+        "checkpoints/entropy-pairs/seed-43-annealed/model_20000000.onnx": 3.990496568779193e-10,
+        "checkpoints/entropy-pairs/seed-44-fixed/model_20000000.onnx": 3.2421237435309995e-14,
+        "checkpoints/entropy-pairs/seed-44-annealed/model_20000000.onnx": 8.433420545566539e-13,
+        "checkpoints/entropy-pairs/seed-45-fixed/model_20000000.onnx": 1.5571105440954476e-12,
+        "checkpoints/entropy-pairs/seed-45-annealed/model_20000000.onnx": 3.181988380844379e-11,
+        "checkpoints/entropy-pairs/seed-46-fixed/model_20000000.onnx": 1.4164712009534364e-13,
+        "checkpoints/entropy-pairs/seed-46-annealed/model_20000000.onnx": 0.0007299351690588978
+      },
+      "rollouts": {
+        "3♣": {
+          "preferred": true,
+          "exact": 0.1755,
+          "points": {
+            "mean": 1.9305,
+            "ci95": [
+              1.747067514888728,
+              2.113932485111272
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": 0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "Q♥": {
+          "preferred": false,
+          "exact": 0.2335,
+          "points": {
+            "mean": 2.5685,
+            "ci95": [
+              2.3644944975038062,
+              2.7725055024961933
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": 0.638,
+            "ci95": [
+              0.4850254998908582,
+              0.7909745001091418
+            ]
+          }
+        },
+        "5♠": {
+          "preferred": false,
+          "exact": 0.182,
+          "points": {
+            "mean": 2.002,
+            "ci95": [
+              1.8159392765433642,
+              2.188060723456635
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": 0.0715,
+            "ci95": [
+              -0.08360431284826371,
+              0.2266043128482637
+            ]
+          }
+        }
+      }
+    },
+    "KH": {
+      "weights": {
+        "v3a-20m": 5.6688324319620957e-14,
+        "checkpoints/entropy/entropy_20000000.onnx": 0.00014475192958204273,
+        "checkpoints/entropy-pairs/seed-43-fixed/model_20000000.onnx": 1.168198784111437e-13,
+        "checkpoints/entropy-pairs/seed-43-annealed/model_20000000.onnx": 1.0109250145850245e-10,
+        "checkpoints/entropy-pairs/seed-44-fixed/model_20000000.onnx": 1.6277154357839784e-13,
+        "checkpoints/entropy-pairs/seed-44-annealed/model_20000000.onnx": 2.615256410555445e-14,
+        "checkpoints/entropy-pairs/seed-45-fixed/model_20000000.onnx": 4.268125082428527e-13,
+        "checkpoints/entropy-pairs/seed-45-annealed/model_20000000.onnx": 1.9900076972912176e-12,
+        "checkpoints/entropy-pairs/seed-46-fixed/model_20000000.onnx": 2.704800173300711e-13,
+        "checkpoints/entropy-pairs/seed-46-annealed/model_20000000.onnx": 3.137416021053152e-05
+      },
+      "rollouts": {
+        "3♣": {
+          "preferred": true,
+          "exact": 0.115,
+          "points": {
+            "mean": 1.265,
+            "ci95": [
+              1.1111622515556625,
+              1.4188377484443373
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": 0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "K♥": {
+          "preferred": false,
+          "exact": 0.126,
+          "points": {
+            "mean": 1.386,
+            "ci95": [
+              1.2259766535192147,
+              1.546023346480785
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": 0.121,
+            "ci95": [
+              0.023502721951772387,
+              0.2184972780482276
+            ]
+          }
+        },
+        "5♠": {
+          "preferred": false,
+          "exact": 0.1135,
+          "points": {
+            "mean": 1.2485,
+            "ci95": [
+              1.095539371225215,
+              1.4014606287747848
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": -0.0165,
+            "ci95": [
+              -0.13010044891283043,
+              0.09710044891283043
+            ]
+          }
+        }
+      }
+    },
+    "AH": {
+      "weights": {
+        "v3a-20m": 1.777214204331868e-14,
+        "checkpoints/entropy/entropy_20000000.onnx": 3.272644258900284e-07,
+        "checkpoints/entropy-pairs/seed-43-fixed/model_20000000.onnx": 1.8738412390963165e-13,
+        "checkpoints/entropy-pairs/seed-43-annealed/model_20000000.onnx": 2.809597537504913e-13,
+        "checkpoints/entropy-pairs/seed-44-fixed/model_20000000.onnx": 3.4755780034016873e-15,
+        "checkpoints/entropy-pairs/seed-44-annealed/model_20000000.onnx": 1.4909205600349678e-14,
+        "checkpoints/entropy-pairs/seed-45-fixed/model_20000000.onnx": 4.156325502968836e-11,
+        "checkpoints/entropy-pairs/seed-45-annealed/model_20000000.onnx": 3.954561138249913e-12,
+        "checkpoints/entropy-pairs/seed-46-fixed/model_20000000.onnx": 1.6376632682283288e-14,
+        "checkpoints/entropy-pairs/seed-46-annealed/model_20000000.onnx": 0.00033839348407357987
+      },
+      "rollouts": {
+        "3♣": {
+          "preferred": true,
+          "exact": 0.0,
+          "points": {
+            "mean": 0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": 0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "A♥": {
+          "preferred": false,
+          "exact": 0.0,
+          "points": {
+            "mean": 0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": 0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "5♠": {
+          "preferred": false,
+          "exact": 0.0,
+          "points": {
+            "mean": 0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": 0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

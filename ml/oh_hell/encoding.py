@@ -74,6 +74,17 @@ IDX_CAN_BEAT_TRICK = 462  # 1.0 if leading or at least one legal card beats curr
 OBS_SIZE = 463
 VOID_OBS_SIZE = OBS_SIZE + (V1_NUM_PLAYERS - 1) * NUM_SUITS
 
+SLICE_HIGHER = slice(VOID_OBS_SIZE, VOID_OBS_SIZE + NUM_CARDS)
+SLICE_LOWER = slice(SLICE_HIGHER.stop, SLICE_HIGHER.stop + NUM_CARDS)
+COUNT_OBS_SIZE = SLICE_LOWER.stop
+
+
+def observation_size(include_voids=False, include_counts=False):
+    if include_counts:
+        return COUNT_OBS_SIZE
+    return VOID_OBS_SIZE if include_voids else OBS_SIZE
+
+
 _TRICK_SLICES_BY_REL = (
     None,
     SLICE_TRICK_LEFT,
@@ -100,6 +111,25 @@ def real_suit(c_suit: int, trump_suit: int) -> Suit:
 def card_to_canon(card: int, trump_suit: int) -> int:
     """Map a real card ID (0..51) to its trump-canonical card ID (0..51)."""
     return canon_suit(suit_of(card), trump_suit) * NUM_RANKS + rank_of(card)
+
+
+# One lookup per card instead of recomputing the same four suit rotations.
+_CANON = tuple(
+    tuple(card_to_canon(card, trump) for card in range(NUM_CARDS))
+    for trump in range(NUM_SUITS)
+)
+_CARD_BITS = tuple(1 << card for card in range(NUM_CARDS))
+_HIGHER = tuple(
+    sum(_CARD_BITS[h] for h in range(card + 1, (card // NUM_RANKS + 1) * NUM_RANKS))
+    for card in range(NUM_CARDS)
+)
+
+
+_LOWER = tuple(
+    ((1 << (card % NUM_RANKS)) - 1) << (card - card % NUM_RANKS)
+    for card in range(NUM_CARDS)
+)
+_NORMALIZED = tuple(n / (NUM_RANKS - 1) for n in range(NUM_RANKS))
 
 
 def canon_to_card(canon_card: int, trump_suit: int) -> int:
@@ -198,6 +228,12 @@ def opponent_voids(rnd: OhHellRound, seat: int) -> np.ndarray:
     """
     flags = np.zeros((rnd.num_players - 1, NUM_SUITS), dtype=np.float32)
 
+    _fill_voids(rnd, seat, flags)
+    return flags
+
+
+def _fill_voids(rnd: OhHellRound, seat: int, flags: np.ndarray) -> None:
+    """Write public voids into a zero-initialized array or observation view."""
     def observe(plays, lead):
         for player, card in plays:
             if player != seat and suit_of(card) != lead:
@@ -208,15 +244,14 @@ def opponent_voids(rnd: OhHellRound, seat: int) -> np.ndarray:
         observe(trick.plays, trick.lead_suit)
     if rnd.lead_suit is not None:
         observe(rnd.current_trick, rnd.lead_suit)
-    return flags
 
 
 def encode_observation(
     rnd: OhHellRound,
     seat: Optional[int] = None,
-    *, include_voids: bool = False,
+    *, include_voids: bool = False, include_counts: bool = False,
 ) -> np.ndarray:
-    """V2 features with an optional 12-value V3-A suffix."""
+    """V3-B counts imply the V3-A void prefix. Unseen includes undealt cards."""
     if rnd.num_players != V1_NUM_PLAYERS:
         raise ValueError(
             f"v2 encoder requires {V1_NUM_PLAYERS} players, got {rnd.num_players}"
@@ -230,7 +265,9 @@ def encode_observation(
         seat = rnd.current_player if rnd.current_player is not None else 0
 
     trump_suit = rnd.trump_suit
-    obs = np.zeros(OBS_SIZE, dtype=np.float32)
+    obs = np.zeros(observation_size(include_voids, include_counts), dtype=np.float32)
+    canon = _CANON[trump_suit]
+    known = _CARD_BITS[rnd.trump_card]
 
     # 1. Phase & trump-broken flags
     is_playing = rnd.phase == Phase.PLAYING
@@ -247,7 +284,8 @@ def encode_observation(
     suit_counts = [0, 0, 0, 0]
 
     for card in my_hand:
-        c_card = card_to_canon(card, trump_suit)
+        known |= _CARD_BITS[card]
+        c_card = canon[card]
         obs[hand_start + c_card] = 1.0
         s = suit_of(card)
         r = rank_of(card)
@@ -267,39 +305,33 @@ def encode_observation(
     )
 
     # 3. Exact face-up trump card (always canonical suit 0, i.e., indices 0..12)
-    obs[SLICE_TRUMP_CARD.start + card_to_canon(rnd.trump_card, trump_suit)] = 1.0
+    obs[SLICE_TRUMP_CARD.start + canon[rnd.trump_card]] = 1.0
 
     # 4. Prior completed-trick played cards (canonical multi-hot)
     played_start = SLICE_PLAYED_CARDS.start
     for card in rnd.played_cards:
-        obs[played_start + card_to_canon(card, trump_suit)] = 1.0
+        known |= _CARD_BITS[card]
+        obs[played_start + canon[card]] = 1.0
 
     # 5. Current trick cards by relative seat 1..3 (canonical one-hot)
     for player, card in rnd.current_trick:
+        known |= _CARD_BITS[card]
         rel = (player - seat) % V1_NUM_PLAYERS
         trick_slice = _TRICK_SLICES_BY_REL[rel]
         if trick_slice is not None:
-            obs[trick_slice.start + card_to_canon(card, trump_suit)] = 1.0
+            obs[trick_slice.start + canon[card]] = 1.0
 
     # 6. Public card-counting: which cards in my hand are "boss" (no higher unplayed card out)
-    known_cards = set(rnd.played_cards)
-    known_cards.add(rnd.trump_card)
-    for _, c in rnd.current_trick:
-        known_cards.add(c)
-    for c in my_hand:
-        known_cards.add(c)
-
     boss_start = SLICE_BOSS_CARDS.start
     for card in my_hand:
-        s = int(suit_of(card))
-        r = rank_of(card)
-        is_boss = True
-        for higher_r in range(r + 1, NUM_RANKS):
-            if (s * NUM_RANKS + higher_r) not in known_cards:
-                is_boss = False
-                break
-        if is_boss:
-            obs[boss_start + card_to_canon(card, trump_suit)] = 1.0
+        # Every higher card of this suit must be public or in our hand.
+        higher = _HIGHER[card]
+        if include_counts:
+            index = canon[card]
+            obs[SLICE_HIGHER.start + index] = _NORMALIZED[(higher & ~known).bit_count()]
+            obs[SLICE_LOWER.start + index] = _NORMALIZED[(_LOWER[card] & ~known).bit_count()]
+        if known & higher == higher:
+            obs[boss_start + canon[card]] = 1.0
 
     # 7. Current trick winner + which legal cards beat the table right now
     best_card = _current_trick_winner_card(rnd)
@@ -314,7 +346,7 @@ def encode_observation(
             beats_start = SLICE_BEATS_TRICK.start
             for card in rnd.legal_cards(seat):
                 if _card_beats(card, best_card, rnd.lead_suit, trump_suit):
-                    obs[beats_start + card_to_canon(card, trump_suit)] = 1.0
+                    obs[beats_start + canon[card]] = 1.0
                     can_beat = True
 
     # 8. Lead suit (canonical one-hot)
@@ -346,7 +378,7 @@ def encode_observation(
     obs[IDX_HAND_SIZE] = rnd.hand_size * inv_max
     obs[IDX_TRICKS_REMAINING] = (rnd.hand_size - len(rnd.completed_tricks)) * inv_max
     over_under = (sum_placed_bids - rnd.hand_size) * inv_max
-    obs[IDX_TABLE_OVER_UNDER] = float(np.clip(over_under, -1.0, 1.0))
+    obs[IDX_TABLE_OVER_UNDER] = max(-1.0, min(1.0, over_under))
     obs[IDX_TRICK_PROGRESS] = len(rnd.current_trick) / 3.0
     obs[IDX_ACTING_LAST] = 1.0 if (is_playing and len(rnd.current_trick) == 3) else 0.0
 
@@ -357,8 +389,8 @@ def encode_observation(
     obs[IDX_MY_VOID_SUITS] = void_non_trump / 3.0
     obs[IDX_CAN_BEAT_TRICK] = 1.0 if can_beat else 0.0
 
-    if include_voids:
-        return np.concatenate((obs, opponent_voids(rnd, seat).ravel()))
+    if include_voids or include_counts:
+        _fill_voids(rnd, seat, obs[OBS_SIZE:VOID_OBS_SIZE].reshape(-1, NUM_SUITS))
     return obs
 
 
@@ -372,9 +404,9 @@ def encode_action_mask(
         for bid in rnd.legal_bids(seat):
             mask[BID_ACTION_OFFSET + bid] = True
     elif rnd.phase == Phase.PLAYING:
-        trump_suit = rnd.trump_suit
+        canon = _CANON[rnd.trump_suit]
         for card in rnd.legal_cards(seat):
-            mask[card_to_canon(card, trump_suit)] = True
+            mask[canon[card]] = True
     return mask
 
 

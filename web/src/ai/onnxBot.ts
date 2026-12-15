@@ -17,6 +17,7 @@ import {
   NUM_CARD_ACTIONS,
   OBS_SIZE,
   VOID_OBS_SIZE,
+  COUNT_OBS_SIZE,
 } from "@/game/encoding";
 import type { RoundState } from "@/game/engine";
 
@@ -74,10 +75,10 @@ export async function predictForState(
   const session = await loadOhHellModel();
   const input = session.inputMetadata[0];
   const width = input.isTensor ? input.shape[1] : undefined;
-  if (width !== OBS_SIZE && width !== VOID_OBS_SIZE) {
+  if (width !== OBS_SIZE && width !== VOID_OBS_SIZE && width !== COUNT_OBS_SIZE) {
     throw new Error(`Unsupported model observation width: ${width}`);
   }
-  const obs = encodeObservation(state, seat, width === VOID_OBS_SIZE);
+  const obs = encodeObservation(state, seat, width >= VOID_OBS_SIZE, width === COUNT_OBS_SIZE);
   const mask = encodeActionMask(state, seat);
   const trumpSuit = state.trumpSuit;
 

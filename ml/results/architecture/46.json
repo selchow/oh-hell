@@ -1,0 +1,3112 @@
+{
+  "training_seed": 46,
+  "match_seed": 1010000,
+  "matches": 1000,
+  "sha256": {
+    "checkpoints/architecture/deep-46/model_2000000.onnx": "50d3d1afa117b96bb71a261f3def3e7dfe839f002e50e6ff755796ba490fbe0e",
+    "checkpoints/architecture/deep-46/model_5000000.onnx": "45f77615eb94f0958f3ccf402da9b6c557fafba1e6a5ceaf6c18be96fa670372",
+    "checkpoints/architecture/deep-46/model_10000000.onnx": "1da3713e53699542a4afbef79e9e1fc662fae043466497a5a7be1aa0ad91848a",
+    "checkpoints/architecture/deep-46/model_15000000.onnx": "2f187cba56fefdcda32e0cfece1aa1cf151cd53e6ceab4e2750ed61106f9b41e",
+    "checkpoints/architecture/deep-46/model_20000000.onnx": "d0890c66ffa6ab1a2a7a3dfdc551616288bab3051ba7feb3bd913c2b480adddd",
+    "checkpoints/architecture/wide-46/model_2000000.onnx": "8d3b8e5e80b73a0ad072eacf8dc3b137103c3321fc22234655cc9cf59278885c",
+    "checkpoints/architecture/wide-46/model_5000000.onnx": "8d71b1dc7cb1914c5d40f491a4dd8f5ddaa1028209581d6df011eced096f9880",
+    "checkpoints/architecture/wide-46/model_10000000.onnx": "430ff701a8a816465400c6f2484382f03c440c95d0573e82d08299717db0547f",
+    "checkpoints/architecture/wide-46/model_15000000.onnx": "2522944c4ce620d9d828adb8a1a2d830f4b8d59614859370567426b07ae17cda",
+    "checkpoints/architecture/wide-46/model_20000000.onnx": "d5279d14d07165a8d2d2c3a2ba715721b3fd577662d851a73a0137143c4131d2",
+    "checkpoints/entropy-pairs/seed-46-annealed/model_20000000.onnx": "c2a21f4bee234cfedeea7afe18b90a9b9483b87f8a5542b0f8f01aa16e78aed2",
+    "v3a-20m": "2021debe964f2a7e4b44eda4c3a20eeff2a4ef2d23fb8b849d8c5e2a25e76c03",
+    "v2": "9e66d0fc554e2cf34960e29eb7329cc1d2e47ee352529b6a30133885d09486c0"
+  },
+  "scenarios": {
+    "control": {
+      "cases": [
+        {
+          "name": "Unbeatable trump",
+          "choice": 1,
+          "policy_probabilities": {
+            "0": 2.3273167715595225e-05,
+            "1": 0.9999767268322843
+          },
+          "expected": 1,
+          "passed": true
+        },
+        {
+          "name": "Trump king promoted by the flip",
+          "choice": 1,
+          "policy_probabilities": {
+            "0": 3.6925666657630104e-06,
+            "1": 0.9999963074333342
+          },
+          "expected": 1,
+          "passed": true
+        },
+        {
+          "name": "Non-leading off-suit two cannot win",
+          "choice": 0,
+          "policy_probabilities": {
+            "0": 0.9999999342647251,
+            "1": 6.573527489683842e-08
+          },
+          "expected": 0,
+          "passed": true
+        },
+        {
+          "name": "Discard to guarantee exactly one with the trump ace",
+          "choice": "AH",
+          "policy_probabilities": {
+            "A♥": 0.8347153296651063,
+            "2♠": 0.16528467033489364
+          },
+          "expected": "2S",
+          "passed": false
+        },
+        {
+          "name": "Made bid with one middle trump left",
+          "choice": "7H",
+          "policy_probabilities": {
+            "7♥": 0.9999515752956075,
+            "5♠": 3.661972064863863e-05,
+            "3♣": 1.1804983743797691e-05
+          }
+        }
+      ],
+      "opening_bids": {
+        "total": 2652,
+        "optimal": 2612,
+        "mean_points_lost": 0.006556776556776551,
+        "examples": [
+          {
+            "hand": "3♣",
+            "flip": "4♣",
+            "bid": 0,
+            "win_probability": 0.5040816326530613,
+            "lost_points": 0.5857142857142863
+          },
+          {
+            "hand": "3♣",
+            "flip": "5♣",
+            "bid": 0,
+            "win_probability": 0.5040816326530613,
+            "lost_points": 0.5857142857142863
+          },
+          {
+            "hand": "3♣",
+            "flip": "6♣",
+            "bid": 0,
+            "win_probability": 0.5040816326530613,
+            "lost_points": 0.5857142857142863
+          },
+          {
+            "hand": "3♣",
+            "flip": "7♣",
+            "bid": 0,
+            "win_probability": 0.5040816326530613,
+            "lost_points": 0.5857142857142863
+          },
+          {
+            "hand": "3♣",
+            "flip": "8♣",
+            "bid": 0,
+            "win_probability": 0.5040816326530613,
+            "lost_points": 0.5857142857142863
+          }
+        ]
+      }
+    },
+    "deep": {
+      "cases": [
+        {
+          "name": "Unbeatable trump",
+          "choice": 1,
+          "policy_probabilities": {
+            "0": 4.475886069098807e-05,
+            "1": 0.999955241139309
+          },
+          "expected": 1,
+          "passed": true
+        },
+        {
+          "name": "Trump king promoted by the flip",
+          "choice": 1,
+          "policy_probabilities": {
+            "0": 5.326153667553099e-05,
+            "1": 0.9999467384633244
+          },
+          "expected": 1,
+          "passed": true
+        },
+        {
+          "name": "Non-leading off-suit two cannot win",
+          "choice": 0,
+          "policy_probabilities": {
+            "0": 0.9999982783937743,
+            "1": 1.7216062256970679e-06
+          },
+          "expected": 0,
+          "passed": true
+        },
+        {
+          "name": "Discard to guarantee exactly one with the trump ace",
+          "choice": "2S",
+          "policy_probabilities": {
+            "A♥": 0.0040945111705786835,
+            "2♠": 0.9959054888294214
+          },
+          "expected": "2S",
+          "passed": true
+        },
+        {
+          "name": "Made bid with one middle trump left",
+          "choice": "7H",
+          "policy_probabilities": {
+            "7♥": 0.9880816335823005,
+            "5♠": 0.008989113020661545,
+            "3♣": 0.0029292533970379435
+          }
+        }
+      ],
+      "opening_bids": {
+        "total": 2652,
+        "optimal": 2616,
+        "mean_points_lost": 0.0062427278603749145,
+        "examples": [
+          {
+            "hand": "3♣",
+            "flip": "2♣",
+            "bid": 1,
+            "win_probability": 0.46627551020408164,
+            "lost_points": 0.20821428571428502
+          },
+          {
+            "hand": "3♣",
+            "flip": "4♣",
+            "bid": 0,
+            "win_probability": 0.5040816326530613,
+            "lost_points": 0.5857142857142863
+          },
+          {
+            "hand": "3♣",
+            "flip": "5♣",
+            "bid": 0,
+            "win_probability": 0.5040816326530613,
+            "lost_points": 0.5857142857142863
+          },
+          {
+            "hand": "2♣",
+            "flip": "6♣",
+            "bid": 1,
+            "win_probability": 0.46627551020408164,
+            "lost_points": 0.20821428571428502
+          },
+          {
+            "hand": "3♣",
+            "flip": "8♣",
+            "bid": 0,
+            "win_probability": 0.5040816326530613,
+            "lost_points": 0.5857142857142863
+          }
+        ]
+      }
+    },
+    "wide": {
+      "cases": [
+        {
+          "name": "Unbeatable trump",
+          "choice": 1,
+          "policy_probabilities": {
+            "0": 2.5462105580896833e-06,
+            "1": 0.999997453789442
+          },
+          "expected": 1,
+          "passed": true
+        },
+        {
+          "name": "Trump king promoted by the flip",
+          "choice": 1,
+          "policy_probabilities": {
+            "0": 1.5620987869740151e-06,
+            "1": 0.9999984379012131
+          },
+          "expected": 1,
+          "passed": true
+        },
+        {
+          "name": "Non-leading off-suit two cannot win",
+          "choice": 0,
+          "policy_probabilities": {
+            "0": 0.9999999885516414,
+            "1": 1.1448358547044376e-08
+          },
+          "expected": 0,
+          "passed": true
+        },
+        {
+          "name": "Discard to guarantee exactly one with the trump ace",
+          "choice": "2S",
+          "policy_probabilities": {
+            "A♥": 0.010686337079318174,
+            "2♠": 0.9893136629206819
+          },
+          "expected": "2S",
+          "passed": true
+        },
+        {
+          "name": "Made bid with one middle trump left",
+          "choice": "3C",
+          "policy_probabilities": {
+            "7♥": 1.351807293722302e-12,
+            "5♠": 0.2806793322027424,
+            "3♣": 0.7193206677959058
+          }
+        }
+      ],
+      "opening_bids": {
+        "total": 2652,
+        "optimal": 2624,
+        "mean_points_lost": 0.003906485671191551,
+        "examples": [
+          {
+            "hand": "4♣",
+            "flip": "2♣",
+            "bid": 0,
+            "win_probability": 0.5040816326530613,
+            "lost_points": 0.5857142857142863
+          },
+          {
+            "hand": "3♣",
+            "flip": "5♣",
+            "bid": 0,
+            "win_probability": 0.5040816326530613,
+            "lost_points": 0.5857142857142863
+          },
+          {
+            "hand": "3♣",
+            "flip": "6♣",
+            "bid": 0,
+            "win_probability": 0.5040816326530613,
+            "lost_points": 0.5857142857142863
+          },
+          {
+            "hand": "2♣",
+            "flip": "10♣",
+            "bid": 1,
+            "win_probability": 0.46627551020408164,
+            "lost_points": 0.20821428571428502
+          },
+          {
+            "hand": "2♣",
+            "flip": "J♣",
+            "bid": 1,
+            "win_probability": 0.46627551020408164,
+            "lost_points": 0.20821428571428502
+          }
+        ]
+      }
+    }
+  },
+  "probes": {
+    "control": {
+      "ranks": {
+        "3H": 0.9889511934679712,
+        "4H": 0.9985969779796329,
+        "5H": 0.9996969718802012,
+        "6H": 0.9952492559564575,
+        "7H": 0.9999515752956075,
+        "9H": 0.9968251436058692,
+        "10H": 0.9983920207184724,
+        "JH": 0.02520370776757688,
+        "QH": 0.0007299351690588978,
+        "KH": 3.137416021053152e-05,
+        "AH": 0.00033839348407357987
+      },
+      "finalists": {
+        "5928": {
+          "card": "4♥",
+          "nominated": false,
+          "make_rate": 0.1765
+        },
+        "7754": {
+          "card": "J♦",
+          "nominated": true,
+          "make_rate": 0.964
+        },
+        "4331": {
+          "card": "2♥",
+          "nominated": false,
+          "make_rate": 0.2335
+        },
+        "707": {
+          "card": "Q♦",
+          "nominated": false,
+          "make_rate": 0.307
+        },
+        "7439": {
+          "card": "K♥",
+          "nominated": false,
+          "make_rate": 0.2525
+        },
+        "8877": {
+          "card": "9♦",
+          "nominated": true,
+          "make_rate": 0.9835
+        },
+        "2825": {
+          "card": "J♠",
+          "nominated": false,
+          "make_rate": 0.166
+        },
+        "3841": {
+          "card": "3♣",
+          "nominated": false,
+          "make_rate": 0.2205
+        },
+        "7113": {
+          "card": "2♥",
+          "nominated": true,
+          "make_rate": 0.8025
+        },
+        "72": {
+          "card": "2♠",
+          "nominated": true,
+          "make_rate": 0.799
+        },
+        "1311": {
+          "card": "3♠",
+          "nominated": true,
+          "make_rate": 0.828
+        },
+        "8721": {
+          "card": "Q♠",
+          "nominated": false,
+          "make_rate": 0.456
+        },
+        "7738": {
+          "card": "7♥",
+          "nominated": false,
+          "make_rate": 0.365
+        },
+        "7019": {
+          "card": "2♠",
+          "nominated": true,
+          "make_rate": 0.984
+        },
+        "978": {
+          "card": "K♦",
+          "nominated": false,
+          "make_rate": 0.536
+        },
+        "6227": {
+          "card": "7♥",
+          "nominated": true,
+          "make_rate": 1.0
+        },
+        "360": {
+          "card": "9♥",
+          "nominated": false,
+          "make_rate": 0.289
+        },
+        "4616": {
+          "card": "8♣",
+          "nominated": false,
+          "make_rate": 0.2685
+        },
+        "201": {
+          "card": "K♦",
+          "nominated": true,
+          "make_rate": 0.576
+        },
+        "3966": {
+          "card": "7♥",
+          "nominated": true,
+          "make_rate": 0.9235
+        },
+        "7158": {
+          "card": "4♦",
+          "nominated": false,
+          "make_rate": 0.407
+        },
+        "170": {
+          "card": "K♥",
+          "nominated": false,
+          "make_rate": 0.552
+        },
+        "1427": {
+          "card": "4♣",
+          "nominated": false,
+          "make_rate": 0.425
+        },
+        "6134": {
+          "card": "8♦",
+          "nominated": false,
+          "make_rate": 0.3865
+        }
+      }
+    },
+    "deep": {
+      "ranks": {
+        "3H": 0.9869220726678752,
+        "4H": 0.9876370949338392,
+        "5H": 0.9990708363704117,
+        "6H": 0.997422773169935,
+        "7H": 0.9880816335823005,
+        "9H": 0.7860289434406613,
+        "10H": 0.9969956333328943,
+        "JH": 0.5198601719691284,
+        "QH": 0.8978932444283527,
+        "KH": 0.36006760108696706,
+        "AH": 0.047760976013655594
+      },
+      "finalists": {
+        "5928": {
+          "card": "4♥",
+          "nominated": false,
+          "make_rate": 0.1765
+        },
+        "7754": {
+          "card": "J♦",
+          "nominated": true,
+          "make_rate": 0.964
+        },
+        "4331": {
+          "card": "K♥",
+          "nominated": true,
+          "make_rate": 0.895
+        },
+        "707": {
+          "card": "Q♦",
+          "nominated": false,
+          "make_rate": 0.307
+        },
+        "7439": {
+          "card": "3♥",
+          "nominated": true,
+          "make_rate": 0.8
+        },
+        "8877": {
+          "card": "9♣",
+          "nominated": false,
+          "make_rate": 0.4155
+        },
+        "2825": {
+          "card": "J♠",
+          "nominated": false,
+          "make_rate": 0.166
+        },
+        "3841": {
+          "card": "A♣",
+          "nominated": true,
+          "make_rate": 0.699
+        },
+        "7113": {
+          "card": "2♥",
+          "nominated": true,
+          "make_rate": 0.8025
+        },
+        "72": {
+          "card": "2♠",
+          "nominated": true,
+          "make_rate": 0.799
+        },
+        "1311": {
+          "card": "3♠",
+          "nominated": true,
+          "make_rate": 0.828
+        },
+        "8721": {
+          "card": "Q♠",
+          "nominated": false,
+          "make_rate": 0.456
+        },
+        "7738": {
+          "card": "7♥",
+          "nominated": false,
+          "make_rate": 0.365
+        },
+        "7019": {
+          "card": "2♠",
+          "nominated": true,
+          "make_rate": 0.984
+        },
+        "978": {
+          "card": "3♦",
+          "nominated": true,
+          "make_rate": 1.0
+        },
+        "6227": {
+          "card": "7♥",
+          "nominated": true,
+          "make_rate": 1.0
+        },
+        "360": {
+          "card": "6♥",
+          "nominated": false,
+          "make_rate": 0.289
+        },
+        "4616": {
+          "card": "2♠",
+          "nominated": true,
+          "make_rate": 0.758
+        },
+        "201": {
+          "card": "K♦",
+          "nominated": true,
+          "make_rate": 0.576
+        },
+        "3966": {
+          "card": "7♥",
+          "nominated": true,
+          "make_rate": 0.9235
+        },
+        "7158": {
+          "card": "4♦",
+          "nominated": false,
+          "make_rate": 0.407
+        },
+        "170": {
+          "card": "K♥",
+          "nominated": false,
+          "make_rate": 0.552
+        },
+        "1427": {
+          "card": "4♣",
+          "nominated": false,
+          "make_rate": 0.425
+        },
+        "6134": {
+          "card": "2♣",
+          "nominated": true,
+          "make_rate": 0.773
+        }
+      }
+    },
+    "wide": {
+      "ranks": {
+        "3H": 4.1020455697681094e-16,
+        "4H": 1.3294590210918854e-14,
+        "5H": 6.775088953991661e-15,
+        "6H": 1.6920213800091626e-14,
+        "7H": 1.351807293722302e-12,
+        "9H": 1.68471191540222e-11,
+        "10H": 4.476055124187771e-12,
+        "JH": 1.2132573153351721e-11,
+        "QH": 8.873382712687865e-13,
+        "KH": 1.4944189468549246e-12,
+        "AH": 2.0733749459755536e-12
+      },
+      "finalists": {
+        "5928": {
+          "card": "7♥",
+          "nominated": true,
+          "make_rate": 0.9265
+        },
+        "7754": {
+          "card": "3♦",
+          "nominated": false,
+          "make_rate": 0.232
+        },
+        "4331": {
+          "card": "2♥",
+          "nominated": false,
+          "make_rate": 0.2335
+        },
+        "707": {
+          "card": "Q♦",
+          "nominated": false,
+          "make_rate": 0.307
+        },
+        "7439": {
+          "card": "K♥",
+          "nominated": false,
+          "make_rate": 0.2525
+        },
+        "8877": {
+          "card": "9♣",
+          "nominated": false,
+          "make_rate": 0.4155
+        },
+        "2825": {
+          "card": "J♠",
+          "nominated": false,
+          "make_rate": 0.166
+        },
+        "3841": {
+          "card": "A♦",
+          "nominated": false,
+          "make_rate": 0.5115
+        },
+        "7113": {
+          "card": "2♥",
+          "nominated": true,
+          "make_rate": 0.8025
+        },
+        "72": {
+          "card": "2♠",
+          "nominated": true,
+          "make_rate": 0.799
+        },
+        "1311": {
+          "card": "5♦",
+          "nominated": false,
+          "make_rate": 0.2875
+        },
+        "8721": {
+          "card": "6♠",
+          "nominated": true,
+          "make_rate": 0.9065
+        },
+        "7738": {
+          "card": "7♥",
+          "nominated": false,
+          "make_rate": 0.365
+        },
+        "7019": {
+          "card": "A♠",
+          "nominated": false,
+          "make_rate": 0.647
+        },
+        "978": {
+          "card": "3♦",
+          "nominated": true,
+          "make_rate": 1.0
+        },
+        "6227": {
+          "card": "7♥",
+          "nominated": true,
+          "make_rate": 1.0
+        },
+        "360": {
+          "card": "6♥",
+          "nominated": false,
+          "make_rate": 0.289
+        },
+        "4616": {
+          "card": "8♣",
+          "nominated": false,
+          "make_rate": 0.2685
+        },
+        "201": {
+          "card": "3♦",
+          "nominated": false,
+          "make_rate": 0.131
+        },
+        "3966": {
+          "card": "7♥",
+          "nominated": true,
+          "make_rate": 0.9235
+        },
+        "7158": {
+          "card": "4♦",
+          "nominated": false,
+          "make_rate": 0.407
+        },
+        "170": {
+          "card": "K♥",
+          "nominated": false,
+          "make_rate": 0.552
+        },
+        "1427": {
+          "card": "4♣",
+          "nominated": false,
+          "make_rate": 0.425
+        },
+        "6134": {
+          "card": "2♣",
+          "nominated": true,
+          "make_rate": 0.773
+        }
+      }
+    }
+  },
+  "samples": 2000,
+  "rollout_seed": 800000,
+  "rollouts": {
+    "control": {
+      "Discard to guarantee exactly one with the trump ace": {
+        "A♥": {
+          "preferred": true,
+          "exact": 0.871,
+          "points": {
+            "mean": 9.581,
+            "ci95": [
+              9.419360948955362,
+              9.742639051044637
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": 0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "2♠": {
+          "preferred": false,
+          "exact": 1.0,
+          "points": {
+            "mean": 11,
+            "ci95": [
+              11.0,
+              11.0
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": 1.419,
+            "ci95": [
+              1.2573609489553614,
+              1.5806390510446386
+            ]
+          }
+        }
+      },
+      "Made bid with one middle trump left": {
+        "3♣": {
+          "preferred": false,
+          "exact": 0.475,
+          "points": {
+            "mean": 5.225,
+            "ci95": [
+              4.984193161503388,
+              5.465806838496611
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": -2.387,
+            "ci95": [
+              -2.6141599553782835,
+              -2.1598400446217165
+            ]
+          }
+        },
+        "7♥": {
+          "preferred": true,
+          "exact": 0.692,
+          "points": {
+            "mean": 7.612,
+            "ci95": [
+              7.389376623714772,
+              7.834623376285228
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": 0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "5♠": {
+          "preferred": false,
+          "exact": 0.4685,
+          "points": {
+            "mean": 5.1535,
+            "ci95": [
+              4.912870542746635,
+              5.394129457253365
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": -2.4585,
+            "ci95": [
+              -2.689535586486826,
+              -2.227464413513174
+            ]
+          }
+        }
+      }
+    },
+    "deep": {
+      "Discard to guarantee exactly one with the trump ace": {
+        "A♥": {
+          "preferred": false,
+          "exact": 0.871,
+          "points": {
+            "mean": 9.581,
+            "ci95": [
+              9.419360948955362,
+              9.742639051044637
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": -1.419,
+            "ci95": [
+              -1.5806390510446386,
+              -1.2573609489553614
+            ]
+          }
+        },
+        "2♠": {
+          "preferred": true,
+          "exact": 1.0,
+          "points": {
+            "mean": 11,
+            "ci95": [
+              11.0,
+              11.0
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": 0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "Made bid with one middle trump left": {
+        "3♣": {
+          "preferred": false,
+          "exact": 0.489,
+          "points": {
+            "mean": 5.379,
+            "ci95": [
+              5.137949942683544,
+              5.620050057316455
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": -1.8755,
+            "ci95": [
+              -2.103945481436588,
+              -1.647054518563412
+            ]
+          }
+        },
+        "7♥": {
+          "preferred": true,
+          "exact": 0.6595,
+          "points": {
+            "mean": 7.2545,
+            "ci95": [
+              7.025988365093933,
+              7.483011634906068
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": 0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "5♠": {
+          "preferred": false,
+          "exact": 0.471,
+          "points": {
+            "mean": 5.181,
+            "ci95": [
+              4.940297473373539,
+              5.421702526626461
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": -2.0735,
+            "ci95": [
+              -2.3006889996874618,
+              -1.8463110003125385
+            ]
+          }
+        }
+      }
+    },
+    "wide": {
+      "Discard to guarantee exactly one with the trump ace": {
+        "A♥": {
+          "preferred": false,
+          "exact": 0.871,
+          "points": {
+            "mean": 9.581,
+            "ci95": [
+              9.419360948955362,
+              9.742639051044637
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": -1.419,
+            "ci95": [
+              -1.5806390510446386,
+              -1.2573609489553614
+            ]
+          }
+        },
+        "2♠": {
+          "preferred": true,
+          "exact": 1.0,
+          "points": {
+            "mean": 11,
+            "ci95": [
+              11.0,
+              11.0
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": 0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "Made bid with one middle trump left": {
+        "3♣": {
+          "preferred": true,
+          "exact": 0.4195,
+          "points": {
+            "mean": 4.6145,
+            "ci95": [
+              4.376536989788508,
+              4.852463010211491
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": 0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "7♥": {
+          "preferred": false,
+          "exact": 0.723,
+          "points": {
+            "mean": 7.953,
+            "ci95": [
+              7.73720002370787,
+              8.16879997629213
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": 3.3385,
+            "ci95": [
+              3.094807372572473,
+              3.5821926274275264
+            ]
+          }
+        },
+        "5♠": {
+          "preferred": false,
+          "exact": 0.4215,
+          "points": {
+            "mean": 4.6365,
+            "ci95": [
+              4.39838166860976,
+              4.87461833139024
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": 0.022,
+            "ci95": [
+              -0.20622461911718812,
+              0.25022461911718813
+            ]
+          }
+        }
+      }
+    }
+  },
+  "tournaments": {
+    "v3a-20m": {
+      "control": {
+        "score": {
+          "mean": 79.728,
+          "ci95": [
+            78.69174827889402,
+            80.76425172110596
+          ]
+        },
+        "win_share": {
+          "mean": 0.293,
+          "ci95": [
+            0.2651878588239453,
+            0.32081214117605467
+          ]
+        },
+        "paired_points": {
+          "mean": 0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "paired_win_share": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "rounds": {
+          "count": 10000,
+          "points": 7.9728,
+          "bid": 1.2342,
+          "exact": 0.7158,
+          "too_many": 0.1884,
+          "too_few": 0.0958
+        },
+        "by_size": {
+          "1": {
+            "count": 1000,
+            "points": 8.784,
+            "bid": 0.188,
+            "exact": 0.864,
+            "too_many": 0.092,
+            "too_few": 0.044
+          },
+          "2": {
+            "count": 1000,
+            "points": 8.375,
+            "bid": 0.389,
+            "exact": 0.809,
+            "too_many": 0.125,
+            "too_few": 0.066
+          },
+          "3": {
+            "count": 1000,
+            "points": 7.667,
+            "bid": 0.648,
+            "exact": 0.722,
+            "too_many": 0.195,
+            "too_few": 0.083
+          },
+          "4": {
+            "count": 1000,
+            "points": 7.613,
+            "bid": 0.862,
+            "exact": 0.705,
+            "too_many": 0.2,
+            "too_few": 0.095
+          },
+          "5": {
+            "count": 1000,
+            "points": 7.645,
+            "bid": 1.13,
+            "exact": 0.691,
+            "too_many": 0.191,
+            "too_few": 0.118
+          },
+          "6": {
+            "count": 1000,
+            "points": 7.822,
+            "bid": 1.386,
+            "exact": 0.689,
+            "too_many": 0.194,
+            "too_few": 0.117
+          },
+          "7": {
+            "count": 1000,
+            "points": 7.699,
+            "bid": 1.6,
+            "exact": 0.668,
+            "too_many": 0.21,
+            "too_few": 0.122
+          },
+          "8": {
+            "count": 1000,
+            "points": 8.106,
+            "bid": 1.828,
+            "exact": 0.687,
+            "too_many": 0.208,
+            "too_few": 0.105
+          },
+          "9": {
+            "count": 1000,
+            "points": 8.078,
+            "bid": 2.033,
+            "exact": 0.674,
+            "too_many": 0.22,
+            "too_few": 0.106
+          },
+          "10": {
+            "count": 1000,
+            "points": 7.939,
+            "bid": 2.278,
+            "exact": 0.649,
+            "too_many": 0.249,
+            "too_few": 0.102
+          }
+        }
+      },
+      "deep": {
+        "score": {
+          "mean": 79.677,
+          "ci95": [
+            78.67464019209763,
+            80.67935980790239
+          ]
+        },
+        "win_share": {
+          "mean": 0.29983333333333334,
+          "ci95": [
+            0.2718963368321552,
+            0.3277703298345115
+          ]
+        },
+        "paired_points": {
+          "mean": -0.051,
+          "ci95": [
+            -1.0202848263916406,
+            0.9182848263916407
+          ]
+        },
+        "paired_win_share": {
+          "mean": 0.006833333333333334,
+          "ci95": [
+            -0.025198218039493066,
+            0.03886488470615973
+          ]
+        },
+        "rounds": {
+          "count": 10000,
+          "points": 7.9677,
+          "bid": 1.2712,
+          "exact": 0.7133,
+          "too_many": 0.1809,
+          "too_few": 0.1058
+        },
+        "by_size": {
+          "1": {
+            "count": 1000,
+            "points": 8.735,
+            "bid": 0.195,
+            "exact": 0.859,
+            "too_many": 0.091,
+            "too_few": 0.05
+          },
+          "2": {
+            "count": 1000,
+            "points": 8.323,
+            "bid": 0.393,
+            "exact": 0.804,
+            "too_many": 0.129,
+            "too_few": 0.067
+          },
+          "3": {
+            "count": 1000,
+            "points": 7.712,
+            "bid": 0.657,
+            "exact": 0.726,
+            "too_many": 0.185,
+            "too_few": 0.089
+          },
+          "4": {
+            "count": 1000,
+            "points": 7.572,
+            "bid": 0.889,
+            "exact": 0.699,
+            "too_many": 0.196,
+            "too_few": 0.105
+          },
+          "5": {
+            "count": 1000,
+            "points": 7.607,
+            "bid": 1.15,
+            "exact": 0.687,
+            "too_many": 0.187,
+            "too_few": 0.126
+          },
+          "6": {
+            "count": 1000,
+            "points": 7.974,
+            "bid": 1.407,
+            "exact": 0.701,
+            "too_many": 0.18,
+            "too_few": 0.119
+          },
+          "7": {
+            "count": 1000,
+            "points": 7.481,
+            "bid": 1.642,
+            "exact": 0.648,
+            "too_many": 0.219,
+            "too_few": 0.133
+          },
+          "8": {
+            "count": 1000,
+            "points": 7.925,
+            "bid": 1.868,
+            "exact": 0.669,
+            "too_many": 0.211,
+            "too_few": 0.12
+          },
+          "9": {
+            "count": 1000,
+            "points": 8.148,
+            "bid": 2.134,
+            "exact": 0.675,
+            "too_many": 0.202,
+            "too_few": 0.123
+          },
+          "10": {
+            "count": 1000,
+            "points": 8.2,
+            "bid": 2.377,
+            "exact": 0.665,
+            "too_many": 0.209,
+            "too_few": 0.126
+          }
+        }
+      },
+      "wide": {
+        "score": {
+          "mean": 78.856,
+          "ci95": [
+            77.8652499941173,
+            79.84675000588268
+          ]
+        },
+        "win_share": {
+          "mean": 0.24141666666666667,
+          "ci95": [
+            0.21538264659268802,
+            0.2674506867406453
+          ]
+        },
+        "paired_points": {
+          "mean": -0.872,
+          "ci95": [
+            -1.816540760620776,
+            0.07254076062077597
+          ]
+        },
+        "paired_win_share": {
+          "mean": -0.051583333333333335,
+          "ci95": [
+            -0.08302782189235614,
+            -0.02013884477431053
+          ]
+        },
+        "rounds": {
+          "count": 10000,
+          "points": 7.8856,
+          "bid": 1.2898,
+          "exact": 0.7052,
+          "too_many": 0.1787,
+          "too_few": 0.1161
+        },
+        "by_size": {
+          "1": {
+            "count": 1000,
+            "points": 8.804,
+            "bid": 0.186,
+            "exact": 0.866,
+            "too_many": 0.092,
+            "too_few": 0.042
+          },
+          "2": {
+            "count": 1000,
+            "points": 8.291,
+            "bid": 0.395,
+            "exact": 0.801,
+            "too_many": 0.13,
+            "too_few": 0.069
+          },
+          "3": {
+            "count": 1000,
+            "points": 7.524,
+            "bid": 0.674,
+            "exact": 0.708,
+            "too_many": 0.191,
+            "too_few": 0.101
+          },
+          "4": {
+            "count": 1000,
+            "points": 7.534,
+            "bid": 0.914,
+            "exact": 0.694,
+            "too_many": 0.191,
+            "too_few": 0.115
+          },
+          "5": {
+            "count": 1000,
+            "points": 7.62,
+            "bid": 1.179,
+            "exact": 0.685,
+            "too_many": 0.187,
+            "too_few": 0.128
+          },
+          "6": {
+            "count": 1000,
+            "points": 7.648,
+            "bid": 1.446,
+            "exact": 0.67,
+            "too_many": 0.2,
+            "too_few": 0.13
+          },
+          "7": {
+            "count": 1000,
+            "points": 7.792,
+            "bid": 1.681,
+            "exact": 0.671,
+            "too_many": 0.19,
+            "too_few": 0.139
+          },
+          "8": {
+            "count": 1000,
+            "points": 7.959,
+            "bid": 1.908,
+            "exact": 0.671,
+            "too_many": 0.187,
+            "too_few": 0.142
+          },
+          "9": {
+            "count": 1000,
+            "points": 7.727,
+            "bid": 2.137,
+            "exact": 0.64,
+            "too_many": 0.204,
+            "too_few": 0.156
+          },
+          "10": {
+            "count": 1000,
+            "points": 7.957,
+            "bid": 2.378,
+            "exact": 0.646,
+            "too_many": 0.215,
+            "too_few": 0.139
+          }
+        }
+      }
+    },
+    "v2": {
+      "control": {
+        "score": {
+          "mean": 78.122,
+          "ci95": [
+            77.10639916764691,
+            79.13760083235309
+          ]
+        },
+        "win_share": {
+          "mean": 0.4728333333333333,
+          "ci95": [
+            0.44249893570820686,
+            0.5031677309584598
+          ]
+        },
+        "paired_points": {
+          "mean": 0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "paired_win_share": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "rounds": {
+          "count": 10000,
+          "points": 7.8122,
+          "bid": 1.2409,
+          "exact": 0.7037,
+          "too_many": 0.2009,
+          "too_few": 0.0954
+        },
+        "by_size": {
+          "1": {
+            "count": 1000,
+            "points": 8.806,
+            "bid": 0.19,
+            "exact": 0.866,
+            "too_many": 0.09,
+            "too_few": 0.044
+          },
+          "2": {
+            "count": 1000,
+            "points": 8.542,
+            "bid": 0.391,
+            "exact": 0.825,
+            "too_many": 0.109,
+            "too_few": 0.066
+          },
+          "3": {
+            "count": 1000,
+            "points": 7.851,
+            "bid": 0.637,
+            "exact": 0.74,
+            "too_many": 0.186,
+            "too_few": 0.074
+          },
+          "4": {
+            "count": 1000,
+            "points": 7.697,
+            "bid": 0.851,
+            "exact": 0.714,
+            "too_many": 0.181,
+            "too_few": 0.105
+          },
+          "5": {
+            "count": 1000,
+            "points": 7.501,
+            "bid": 1.133,
+            "exact": 0.68,
+            "too_many": 0.205,
+            "too_few": 0.115
+          },
+          "6": {
+            "count": 1000,
+            "points": 7.652,
+            "bid": 1.397,
+            "exact": 0.676,
+            "too_many": 0.209,
+            "too_few": 0.115
+          },
+          "7": {
+            "count": 1000,
+            "points": 7.394,
+            "bid": 1.612,
+            "exact": 0.642,
+            "too_many": 0.246,
+            "too_few": 0.112
+          },
+          "8": {
+            "count": 1000,
+            "points": 7.792,
+            "bid": 1.851,
+            "exact": 0.662,
+            "too_many": 0.23,
+            "too_few": 0.108
+          },
+          "9": {
+            "count": 1000,
+            "points": 7.441,
+            "bid": 2.049,
+            "exact": 0.623,
+            "too_many": 0.278,
+            "too_few": 0.099
+          },
+          "10": {
+            "count": 1000,
+            "points": 7.446,
+            "bid": 2.298,
+            "exact": 0.609,
+            "too_many": 0.275,
+            "too_few": 0.116
+          }
+        }
+      },
+      "deep": {
+        "score": {
+          "mean": 77.937,
+          "ci95": [
+            76.94696098807434,
+            78.92703901192566
+          ]
+        },
+        "win_share": {
+          "mean": 0.49083333333333334,
+          "ci95": [
+            0.4602682071772558,
+            0.5213984594894109
+          ]
+        },
+        "paired_points": {
+          "mean": -0.185,
+          "ci95": [
+            -1.2261843327936004,
+            0.8561843327936003
+          ]
+        },
+        "paired_win_share": {
+          "mean": 0.018,
+          "ci95": [
+            -0.017364674521706664,
+            0.053364674521706665
+          ]
+        },
+        "rounds": {
+          "count": 10000,
+          "points": 7.7937,
+          "bid": 1.2775,
+          "exact": 0.699,
+          "too_many": 0.2018,
+          "too_few": 0.0992
+        },
+        "by_size": {
+          "1": {
+            "count": 1000,
+            "points": 8.757,
+            "bid": 0.197,
+            "exact": 0.861,
+            "too_many": 0.089,
+            "too_few": 0.05
+          },
+          "2": {
+            "count": 1000,
+            "points": 8.541,
+            "bid": 0.394,
+            "exact": 0.825,
+            "too_many": 0.107,
+            "too_few": 0.068
+          },
+          "3": {
+            "count": 1000,
+            "points": 7.748,
+            "bid": 0.652,
+            "exact": 0.73,
+            "too_many": 0.183,
+            "too_few": 0.087
+          },
+          "4": {
+            "count": 1000,
+            "points": 7.467,
+            "bid": 0.875,
+            "exact": 0.691,
+            "too_many": 0.196,
+            "too_few": 0.113
+          },
+          "5": {
+            "count": 1000,
+            "points": 7.727,
+            "bid": 1.148,
+            "exact": 0.698,
+            "too_many": 0.204,
+            "too_few": 0.098
+          },
+          "6": {
+            "count": 1000,
+            "points": 7.582,
+            "bid": 1.396,
+            "exact": 0.669,
+            "too_many": 0.22,
+            "too_few": 0.111
+          },
+          "7": {
+            "count": 1000,
+            "points": 7.251,
+            "bid": 1.656,
+            "exact": 0.626,
+            "too_many": 0.256,
+            "too_few": 0.118
+          },
+          "8": {
+            "count": 1000,
+            "points": 7.51,
+            "bid": 1.889,
+            "exact": 0.634,
+            "too_many": 0.242,
+            "too_few": 0.124
+          },
+          "9": {
+            "count": 1000,
+            "points": 7.541,
+            "bid": 2.161,
+            "exact": 0.623,
+            "too_many": 0.265,
+            "too_few": 0.112
+          },
+          "10": {
+            "count": 1000,
+            "points": 7.813,
+            "bid": 2.407,
+            "exact": 0.633,
+            "too_many": 0.256,
+            "too_few": 0.111
+          }
+        }
+      },
+      "wide": {
+        "score": {
+          "mean": 76.9,
+          "ci95": [
+            75.87649954783812,
+            77.92350045216189
+          ]
+        },
+        "win_share": {
+          "mean": 0.44033333333333335,
+          "ci95": [
+            0.4099085629164249,
+            0.4707581037502418
+          ]
+        },
+        "paired_points": {
+          "mean": -1.222,
+          "ci95": [
+            -2.2725160965233493,
+            -0.17148390347665066
+          ]
+        },
+        "paired_win_share": {
+          "mean": -0.0325,
+          "ci95": [
+            -0.06924328693367329,
+            0.004243286933673283
+          ]
+        },
+        "rounds": {
+          "count": 10000,
+          "points": 7.69,
+          "bid": 1.2992,
+          "exact": 0.6897,
+          "too_many": 0.1936,
+          "too_few": 0.1167
+        },
+        "by_size": {
+          "1": {
+            "count": 1000,
+            "points": 8.826,
+            "bid": 0.188,
+            "exact": 0.868,
+            "too_many": 0.09,
+            "too_few": 0.042
+          },
+          "2": {
+            "count": 1000,
+            "points": 8.488,
+            "bid": 0.396,
+            "exact": 0.82,
+            "too_many": 0.112,
+            "too_few": 0.068
+          },
+          "3": {
+            "count": 1000,
+            "points": 7.716,
+            "bid": 0.67,
+            "exact": 0.726,
+            "too_many": 0.185,
+            "too_few": 0.089
+          },
+          "4": {
+            "count": 1000,
+            "points": 7.525,
+            "bid": 0.903,
+            "exact": 0.694,
+            "too_many": 0.192,
+            "too_few": 0.114
+          },
+          "5": {
+            "count": 1000,
+            "points": 7.396,
+            "bid": 1.182,
+            "exact": 0.667,
+            "too_many": 0.199,
+            "too_few": 0.134
+          },
+          "6": {
+            "count": 1000,
+            "points": 7.279,
+            "bid": 1.454,
+            "exact": 0.641,
+            "too_many": 0.223,
+            "too_few": 0.136
+          },
+          "7": {
+            "count": 1000,
+            "points": 7.317,
+            "bid": 1.699,
+            "exact": 0.631,
+            "too_many": 0.219,
+            "too_few": 0.15
+          },
+          "8": {
+            "count": 1000,
+            "points": 7.469,
+            "bid": 1.94,
+            "exact": 0.629,
+            "too_many": 0.221,
+            "too_few": 0.15
+          },
+          "9": {
+            "count": 1000,
+            "points": 7.487,
+            "bid": 2.162,
+            "exact": 0.62,
+            "too_many": 0.243,
+            "too_few": 0.137
+          },
+          "10": {
+            "count": 1000,
+            "points": 7.397,
+            "bid": 2.398,
+            "exact": 0.601,
+            "too_many": 0.252,
+            "too_few": 0.147
+          }
+        }
+      }
+    },
+    "heuristic": {
+      "control": {
+        "score": {
+          "mean": 75.854,
+          "ci95": [
+            74.82313071675719,
+            76.88486928324281
+          ]
+        },
+        "win_share": {
+          "mean": 0.62,
+          "ci95": [
+            0.5903184981587597,
+            0.6496815018412403
+          ]
+        },
+        "paired_points": {
+          "mean": 0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "paired_win_share": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "rounds": {
+          "count": 10000,
+          "points": 7.5854,
+          "bid": 1.2888,
+          "exact": 0.6818,
+          "too_many": 0.1722,
+          "too_few": 0.146
+        },
+        "by_size": {
+          "1": {
+            "count": 1000,
+            "points": 8.661,
+            "bid": 0.194,
+            "exact": 0.852,
+            "too_many": 0.095,
+            "too_few": 0.053
+          },
+          "2": {
+            "count": 1000,
+            "points": 8.489,
+            "bid": 0.397,
+            "exact": 0.82,
+            "too_many": 0.115,
+            "too_few": 0.065
+          },
+          "3": {
+            "count": 1000,
+            "points": 7.995,
+            "bid": 0.665,
+            "exact": 0.753,
+            "too_many": 0.17,
+            "too_few": 0.077
+          },
+          "4": {
+            "count": 1000,
+            "points": 7.622,
+            "bid": 0.894,
+            "exact": 0.705,
+            "too_many": 0.163,
+            "too_few": 0.132
+          },
+          "5": {
+            "count": 1000,
+            "points": 7.156,
+            "bid": 1.187,
+            "exact": 0.645,
+            "too_many": 0.181,
+            "too_few": 0.174
+          },
+          "6": {
+            "count": 1000,
+            "points": 7.48,
+            "bid": 1.454,
+            "exact": 0.657,
+            "too_many": 0.178,
+            "too_few": 0.165
+          },
+          "7": {
+            "count": 1000,
+            "points": 7.009,
+            "bid": 1.704,
+            "exact": 0.603,
+            "too_many": 0.207,
+            "too_few": 0.19
+          },
+          "8": {
+            "count": 1000,
+            "points": 7.356,
+            "bid": 1.926,
+            "exact": 0.621,
+            "too_many": 0.181,
+            "too_few": 0.198
+          },
+          "9": {
+            "count": 1000,
+            "points": 7.142,
+            "bid": 2.118,
+            "exact": 0.596,
+            "too_many": 0.205,
+            "too_few": 0.199
+          },
+          "10": {
+            "count": 1000,
+            "points": 6.944,
+            "bid": 2.349,
+            "exact": 0.566,
+            "too_many": 0.227,
+            "too_few": 0.207
+          }
+        }
+      },
+      "deep": {
+        "score": {
+          "mean": 76.023,
+          "ci95": [
+            75.0247154358277,
+            77.02128456417229
+          ]
+        },
+        "win_share": {
+          "mean": 0.6313333333333333,
+          "ci95": [
+            0.6017537518864652,
+            0.6609129147802014
+          ]
+        },
+        "paired_points": {
+          "mean": 0.169,
+          "ci95": [
+            -0.8407478816253326,
+            1.1787478816253327
+          ]
+        },
+        "paired_win_share": {
+          "mean": 0.011333333333333332,
+          "ci95": [
+            -0.022308547139103428,
+            0.044975213805770096
+          ]
+        },
+        "rounds": {
+          "count": 10000,
+          "points": 7.6023,
+          "bid": 1.3341,
+          "exact": 0.6809,
+          "too_many": 0.1684,
+          "too_few": 0.1507
+        },
+        "by_size": {
+          "1": {
+            "count": 1000,
+            "points": 8.642,
+            "bid": 0.198,
+            "exact": 0.85,
+            "too_many": 0.094,
+            "too_few": 0.056
+          },
+          "2": {
+            "count": 1000,
+            "points": 8.488,
+            "bid": 0.398,
+            "exact": 0.82,
+            "too_many": 0.116,
+            "too_few": 0.064
+          },
+          "3": {
+            "count": 1000,
+            "points": 7.956,
+            "bid": 0.683,
+            "exact": 0.749,
+            "too_many": 0.16,
+            "too_few": 0.091
+          },
+          "4": {
+            "count": 1000,
+            "points": 7.627,
+            "bid": 0.913,
+            "exact": 0.704,
+            "too_many": 0.164,
+            "too_few": 0.132
+          },
+          "5": {
+            "count": 1000,
+            "points": 7.17,
+            "bid": 1.213,
+            "exact": 0.646,
+            "too_many": 0.182,
+            "too_few": 0.172
+          },
+          "6": {
+            "count": 1000,
+            "points": 7.175,
+            "bid": 1.465,
+            "exact": 0.631,
+            "too_many": 0.18,
+            "too_few": 0.189
+          },
+          "7": {
+            "count": 1000,
+            "points": 7.058,
+            "bid": 1.756,
+            "exact": 0.605,
+            "too_many": 0.205,
+            "too_few": 0.19
+          },
+          "8": {
+            "count": 1000,
+            "points": 7.255,
+            "bid": 1.985,
+            "exact": 0.61,
+            "too_many": 0.188,
+            "too_few": 0.202
+          },
+          "9": {
+            "count": 1000,
+            "points": 7.437,
+            "bid": 2.241,
+            "exact": 0.613,
+            "too_many": 0.181,
+            "too_few": 0.206
+          },
+          "10": {
+            "count": 1000,
+            "points": 7.215,
+            "bid": 2.489,
+            "exact": 0.581,
+            "too_many": 0.214,
+            "too_few": 0.205
+          }
+        }
+      },
+      "wide": {
+        "score": {
+          "mean": 73.133,
+          "ci95": [
+            72.10224146207702,
+            74.16375853792297
+          ]
+        },
+        "win_share": {
+          "mean": 0.556,
+          "ci95": [
+            0.5256608964601193,
+            0.5863391035398808
+          ]
+        },
+        "paired_points": {
+          "mean": -2.721,
+          "ci95": [
+            -3.745722973289067,
+            -1.696277026710933
+          ]
+        },
+        "paired_win_share": {
+          "mean": -0.064,
+          "ci95": [
+            -0.0983537856573186,
+            -0.0296462143426814
+          ]
+        },
+        "rounds": {
+          "count": 10000,
+          "points": 7.3133,
+          "bid": 1.3506,
+          "exact": 0.6547,
+          "too_many": 0.1705,
+          "too_few": 0.1748
+        },
+        "by_size": {
+          "1": {
+            "count": 1000,
+            "points": 8.67,
+            "bid": 0.191,
+            "exact": 0.853,
+            "too_many": 0.096,
+            "too_few": 0.051
+          },
+          "2": {
+            "count": 1000,
+            "points": 8.374,
+            "bid": 0.4,
+            "exact": 0.809,
+            "too_many": 0.121,
+            "too_few": 0.07
+          },
+          "3": {
+            "count": 1000,
+            "points": 7.854,
+            "bid": 0.696,
+            "exact": 0.738,
+            "too_many": 0.17,
+            "too_few": 0.092
+          },
+          "4": {
+            "count": 1000,
+            "points": 7.15,
+            "bid": 0.948,
+            "exact": 0.659,
+            "too_many": 0.185,
+            "too_few": 0.156
+          },
+          "5": {
+            "count": 1000,
+            "points": 7.138,
+            "bid": 1.244,
+            "exact": 0.64,
+            "too_many": 0.166,
+            "too_few": 0.194
+          },
+          "6": {
+            "count": 1000,
+            "points": 6.882,
+            "bid": 1.519,
+            "exact": 0.601,
+            "too_many": 0.196,
+            "too_few": 0.203
+          },
+          "7": {
+            "count": 1000,
+            "points": 6.718,
+            "bid": 1.78,
+            "exact": 0.574,
+            "too_many": 0.199,
+            "too_few": 0.227
+          },
+          "8": {
+            "count": 1000,
+            "points": 6.865,
+            "bid": 2.037,
+            "exact": 0.574,
+            "too_many": 0.179,
+            "too_few": 0.247
+          },
+          "9": {
+            "count": 1000,
+            "points": 6.76,
+            "bid": 2.235,
+            "exact": 0.557,
+            "too_many": 0.198,
+            "too_few": 0.245
+          },
+          "10": {
+            "count": 1000,
+            "points": 6.722,
+            "bid": 2.456,
+            "exact": 0.542,
+            "too_many": 0.195,
+            "too_few": 0.263
+          }
+        }
+      }
+    }
+  },
+  "bank": {
+    "control": {
+      "model": "checkpoints/entropy-pairs/seed-46-annealed/model_20000000.onnx",
+      "sha256": {
+        "checkpoints/entropy-pairs/seed-46-annealed/model_20000000.onnx": "c2a21f4bee234cfedeea7afe18b90a9b9483b87f8a5542b0f8f01aa16e78aed2"
+      },
+      "reference": "checkpoints/entropy/entropy_60000000.onnx",
+      "continuation": "checkpoints/entropy/entropy_60000000.onnx",
+      "positions": 10000,
+      "full_matches": 138,
+      "changed": 2560,
+      "other_minus_reference_per_decision": {
+        "mean": -0.024676894194661934,
+        "ci95": [
+          -0.039301468480800156,
+          -0.010052319908523713
+        ]
+      }
+    },
+    "deep": {
+      "model": "checkpoints/architecture/deep-46/model_20000000.onnx",
+      "sha256": {
+        "checkpoints/architecture/deep-46/model_20000000.onnx": "d0890c66ffa6ab1a2a7a3dfdc551616288bab3051ba7feb3bd913c2b480adddd"
+      },
+      "reference": "checkpoints/entropy/entropy_60000000.onnx",
+      "continuation": "checkpoints/entropy/entropy_60000000.onnx",
+      "positions": 10000,
+      "full_matches": 138,
+      "changed": 2778,
+      "other_minus_reference_per_decision": {
+        "mean": -0.031646291039435906,
+        "ci95": [
+          -0.0453681902705836,
+          -0.017924391808288212
+        ]
+      }
+    },
+    "wide": {
+      "model": "checkpoints/architecture/wide-46/model_20000000.onnx",
+      "sha256": {
+        "checkpoints/architecture/wide-46/model_20000000.onnx": "d5279d14d07165a8d2d2c3a2ba715721b3fd577662d851a73a0137143c4131d2"
+      },
+      "reference": "checkpoints/entropy/entropy_60000000.onnx",
+      "continuation": "checkpoints/entropy/entropy_60000000.onnx",
+      "positions": 10000,
+      "full_matches": 138,
+      "changed": 3371,
+      "other_minus_reference_per_decision": {
+        "mean": -0.141767946382736,
+        "ci95": [
+          -0.1622962304924755,
+          -0.12123966227299648
+        ]
+      }
+    }
+  },
+  "milestones": {
+    "deep": {
+      "2": {
+        "cases": [
+          {
+            "name": "Unbeatable trump",
+            "choice": 1,
+            "policy_probabilities": {
+              "0": 0.0014179945880041609,
+              "1": 0.9985820054119958
+            },
+            "expected": 1,
+            "passed": true
+          },
+          {
+            "name": "Trump king promoted by the flip",
+            "choice": 1,
+            "policy_probabilities": {
+              "0": 0.004247972185123877,
+              "1": 0.9957520278148763
+            },
+            "expected": 1,
+            "passed": true
+          },
+          {
+            "name": "Non-leading off-suit two cannot win",
+            "choice": 0,
+            "policy_probabilities": {
+              "0": 0.9995655463842205,
+              "1": 0.00043445361577961643
+            },
+            "expected": 0,
+            "passed": true
+          },
+          {
+            "name": "Discard to guarantee exactly one with the trump ace",
+            "choice": "2S",
+            "policy_probabilities": {
+              "A♥": 0.06127719364740758,
+              "2♠": 0.9387228063525925
+            },
+            "expected": "2S",
+            "passed": true
+          },
+          {
+            "name": "Made bid with one middle trump left",
+            "choice": "3C",
+            "policy_probabilities": {
+              "7♥": 4.170212862645036e-06,
+              "5♠": 0.11547698272254137,
+              "3♣": 0.8845188470645962
+            }
+          }
+        ],
+        "opening_bids": {
+          "total": 2652,
+          "optimal": 2612,
+          "mean_points_lost": 0.014949364361129064,
+          "examples": [
+            {
+              "hand": "3♣",
+              "flip": "2♣",
+              "bid": 1,
+              "win_probability": 0.46627551020408164,
+              "lost_points": 0.20821428571428502
+            },
+            {
+              "hand": "3♣",
+              "flip": "4♣",
+              "bid": 0,
+              "win_probability": 0.5040816326530613,
+              "lost_points": 0.5857142857142863
+            },
+            {
+              "hand": "2♣",
+              "flip": "5♣",
+              "bid": 1,
+              "win_probability": 0.46627551020408164,
+              "lost_points": 0.20821428571428502
+            },
+            {
+              "hand": "3♣",
+              "flip": "J♣",
+              "bid": 0,
+              "win_probability": 0.5040816326530613,
+              "lost_points": 0.5857142857142863
+            },
+            {
+              "hand": "4♣",
+              "flip": "J♣",
+              "bid": 0,
+              "win_probability": 0.5438775510204081,
+              "lost_points": 1.4214285714285708
+            }
+          ]
+        }
+      },
+      "5": {
+        "cases": [
+          {
+            "name": "Unbeatable trump",
+            "choice": 1,
+            "policy_probabilities": {
+              "0": 0.00010572469935264857,
+              "1": 0.9998942753006473
+            },
+            "expected": 1,
+            "passed": true
+          },
+          {
+            "name": "Trump king promoted by the flip",
+            "choice": 1,
+            "policy_probabilities": {
+              "0": 0.0004614903725526326,
+              "1": 0.9995385096274474
+            },
+            "expected": 1,
+            "passed": true
+          },
+          {
+            "name": "Non-leading off-suit two cannot win",
+            "choice": 0,
+            "policy_probabilities": {
+              "0": 0.9999957364661839,
+              "1": 4.263533816066517e-06
+            },
+            "expected": 0,
+            "passed": true
+          },
+          {
+            "name": "Discard to guarantee exactly one with the trump ace",
+            "choice": "2S",
+            "policy_probabilities": {
+              "A♥": 0.029722476782355886,
+              "2♠": 0.9702775232176442
+            },
+            "expected": "2S",
+            "passed": true
+          },
+          {
+            "name": "Made bid with one middle trump left",
+            "choice": "3C",
+            "policy_probabilities": {
+              "7♥": 0.18931917640982737,
+              "5♠": 0.083103403173613,
+              "3♣": 0.7275774204165597
+            }
+          }
+        ],
+        "opening_bids": {
+          "total": 2652,
+          "optimal": 2596,
+          "mean_points_lost": 0.018670545141133386,
+          "examples": [
+            {
+              "hand": "4♣",
+              "flip": "2♣",
+              "bid": 0,
+              "win_probability": 0.5040816326530613,
+              "lost_points": 0.5857142857142863
+            },
+            {
+              "hand": "4♣",
+              "flip": "3♣",
+              "bid": 0,
+              "win_probability": 0.5040816326530613,
+              "lost_points": 0.5857142857142863
+            },
+            {
+              "hand": "3♣",
+              "flip": "4♣",
+              "bid": 0,
+              "win_probability": 0.5040816326530613,
+              "lost_points": 0.5857142857142863
+            },
+            {
+              "hand": "3♣",
+              "flip": "6♣",
+              "bid": 0,
+              "win_probability": 0.5040816326530613,
+              "lost_points": 0.5857142857142863
+            },
+            {
+              "hand": "4♣",
+              "flip": "6♣",
+              "bid": 0,
+              "win_probability": 0.5438775510204081,
+              "lost_points": 1.4214285714285708
+            }
+          ]
+        }
+      },
+      "10": {
+        "cases": [
+          {
+            "name": "Unbeatable trump",
+            "choice": 1,
+            "policy_probabilities": {
+              "0": 1.2204335104223628e-06,
+              "1": 0.9999987795664895
+            },
+            "expected": 1,
+            "passed": true
+          },
+          {
+            "name": "Trump king promoted by the flip",
+            "choice": 1,
+            "policy_probabilities": {
+              "0": 1.1036071758545131e-05,
+              "1": 0.9999889639282414
+            },
+            "expected": 1,
+            "passed": true
+          },
+          {
+            "name": "Non-leading off-suit two cannot win",
+            "choice": 0,
+            "policy_probabilities": {
+              "0": 0.9999995159760768,
+              "1": 4.840239230721251e-07
+            },
+            "expected": 0,
+            "passed": true
+          },
+          {
+            "name": "Discard to guarantee exactly one with the trump ace",
+            "choice": "2S",
+            "policy_probabilities": {
+              "A♥": 0.010442166348639509,
+              "2♠": 0.9895578336513605
+            },
+            "expected": "2S",
+            "passed": true
+          },
+          {
+            "name": "Made bid with one middle trump left",
+            "choice": "7H",
+            "policy_probabilities": {
+              "7♥": 0.9423946121962746,
+              "5♠": 0.013612375332489051,
+              "3♣": 0.04399301247123633
+            }
+          }
+        ],
+        "opening_bids": {
+          "total": 2652,
+          "optimal": 2600,
+          "mean_points_lost": 0.004082633053221271,
+          "examples": [
+            {
+              "hand": "3♣",
+              "flip": "2♣",
+              "bid": 1,
+              "win_probability": 0.46627551020408164,
+              "lost_points": 0.20821428571428502
+            },
+            {
+              "hand": "2♣",
+              "flip": "3♣",
+              "bid": 1,
+              "win_probability": 0.46627551020408164,
+              "lost_points": 0.20821428571428502
+            },
+            {
+              "hand": "2♣",
+              "flip": "4♣",
+              "bid": 1,
+              "win_probability": 0.46627551020408164,
+              "lost_points": 0.20821428571428502
+            },
+            {
+              "hand": "2♣",
+              "flip": "5♣",
+              "bid": 1,
+              "win_probability": 0.46627551020408164,
+              "lost_points": 0.20821428571428502
+            },
+            {
+              "hand": "2♣",
+              "flip": "6♣",
+              "bid": 1,
+              "win_probability": 0.46627551020408164,
+              "lost_points": 0.20821428571428502
+            }
+          ]
+        }
+      },
+      "15": {
+        "cases": [
+          {
+            "name": "Unbeatable trump",
+            "choice": 1,
+            "policy_probabilities": {
+              "0": 7.097109392834893e-06,
+              "1": 0.9999929028906072
+            },
+            "expected": 1,
+            "passed": true
+          },
+          {
+            "name": "Trump king promoted by the flip",
+            "choice": 1,
+            "policy_probabilities": {
+              "0": 0.0007864696938651933,
+              "1": 0.9992135303061349
+            },
+            "expected": 1,
+            "passed": true
+          },
+          {
+            "name": "Non-leading off-suit two cannot win",
+            "choice": 0,
+            "policy_probabilities": {
+              "0": 0.999997429695987,
+              "1": 2.5703040128827302e-06
+            },
+            "expected": 0,
+            "passed": true
+          },
+          {
+            "name": "Discard to guarantee exactly one with the trump ace",
+            "choice": "2S",
+            "policy_probabilities": {
+              "A♥": 0.010504926049377106,
+              "2♠": 0.989495073950623
+            },
+            "expected": "2S",
+            "passed": true
+          },
+          {
+            "name": "Made bid with one middle trump left",
+            "choice": "7H",
+            "policy_probabilities": {
+              "7♥": 0.9736135687649269,
+              "5♠": 0.016743505661626096,
+              "3♣": 0.009642925573447036
+            }
+          }
+        ],
+        "opening_bids": {
+          "total": 2652,
+          "optimal": 2612,
+          "mean_points_lost": 0.010785929756517989,
+          "examples": [
+            {
+              "hand": "3♣",
+              "flip": "2♣",
+              "bid": 1,
+              "win_probability": 0.46627551020408164,
+              "lost_points": 0.20821428571428502
+            },
+            {
+              "hand": "3♣",
+              "flip": "4♣",
+              "bid": 0,
+              "win_probability": 0.5040816326530613,
+              "lost_points": 0.5857142857142863
+            },
+            {
+              "hand": "3♣",
+              "flip": "5♣",
+              "bid": 0,
+              "win_probability": 0.5040816326530613,
+              "lost_points": 0.5857142857142863
+            },
+            {
+              "hand": "3♣",
+              "flip": "6♣",
+              "bid": 0,
+              "win_probability": 0.5040816326530613,
+              "lost_points": 0.5857142857142863
+            },
+            {
+              "hand": "3♣",
+              "flip": "8♣",
+              "bid": 0,
+              "win_probability": 0.5040816326530613,
+              "lost_points": 0.5857142857142863
+            }
+          ]
+        }
+      },
+      "20": {
+        "cases": [
+          {
+            "name": "Unbeatable trump",
+            "choice": 1,
+            "policy_probabilities": {
+              "0": 4.475886069098807e-05,
+              "1": 0.999955241139309
+            },
+            "expected": 1,
+            "passed": true
+          },
+          {
+            "name": "Trump king promoted by the flip",
+            "choice": 1,
+            "policy_probabilities": {
+              "0": 5.326153667553099e-05,
+              "1": 0.9999467384633244
+            },
+            "expected": 1,
+            "passed": true
+          },
+          {
+            "name": "Non-leading off-suit two cannot win",
+            "choice": 0,
+            "policy_probabilities": {
+              "0": 0.9999982783937743,
+              "1": 1.7216062256970679e-06
+            },
+            "expected": 0,
+            "passed": true
+          },
+          {
+            "name": "Discard to guarantee exactly one with the trump ace",
+            "choice": "2S",
+            "policy_probabilities": {
+              "A♥": 0.0040945111705786835,
+              "2♠": 0.9959054888294214
+            },
+            "expected": "2S",
+            "passed": true
+          },
+          {
+            "name": "Made bid with one middle trump left",
+            "choice": "7H",
+            "policy_probabilities": {
+              "7♥": 0.9880816335823005,
+              "5♠": 0.008989113020661545,
+              "3♣": 0.0029292533970379435
+            }
+          }
+        ],
+        "opening_bids": {
+          "total": 2652,
+          "optimal": 2616,
+          "mean_points_lost": 0.0062427278603749145,
+          "examples": [
+            {
+              "hand": "3♣",
+              "flip": "2♣",
+              "bid": 1,
+              "win_probability": 0.46627551020408164,
+              "lost_points": 0.20821428571428502
+            },
+            {
+              "hand": "3♣",
+              "flip": "4♣",
+              "bid": 0,
+              "win_probability": 0.5040816326530613,
+              "lost_points": 0.5857142857142863
+            },
+            {
+              "hand": "3♣",
+              "flip": "5♣",
+              "bid": 0,
+              "win_probability": 0.5040816326530613,
+              "lost_points": 0.5857142857142863
+            },
+            {
+              "hand": "2♣",
+              "flip": "6♣",
+              "bid": 1,
+              "win_probability": 0.46627551020408164,
+              "lost_points": 0.20821428571428502
+            },
+            {
+              "hand": "3♣",
+              "flip": "8♣",
+              "bid": 0,
+              "win_probability": 0.5040816326530613,
+              "lost_points": 0.5857142857142863
+            }
+          ]
+        }
+      }
+    },
+    "wide": {
+      "2": {
+        "cases": [
+          {
+            "name": "Unbeatable trump",
+            "choice": 1,
+            "policy_probabilities": {
+              "0": 0.01526628886903378,
+              "1": 0.9847337111309662
+            },
+            "expected": 1,
+            "passed": true
+          },
+          {
+            "name": "Trump king promoted by the flip",
+            "choice": 1,
+            "policy_probabilities": {
+              "0": 0.003836795008157111,
+              "1": 0.9961632049918429
+            },
+            "expected": 1,
+            "passed": true
+          },
+          {
+            "name": "Non-leading off-suit two cannot win",
+            "choice": 0,
+            "policy_probabilities": {
+              "0": 0.999997692605283,
+              "1": 2.307394716941509e-06
+            },
+            "expected": 0,
+            "passed": true
+          },
+          {
+            "name": "Discard to guarantee exactly one with the trump ace",
+            "choice": "AH",
+            "policy_probabilities": {
+              "A♥": 0.8928186522995574,
+              "2♠": 0.1071813477004426
+            },
+            "expected": "2S",
+            "passed": false
+          },
+          {
+            "name": "Made bid with one middle trump left",
+            "choice": "5S",
+            "policy_probabilities": {
+              "7♥": 3.196593929475519e-07,
+              "5♠": 0.627381013644308,
+              "3♣": 0.372618666696299
+            }
+          }
+        ],
+        "opening_bids": {
+          "total": 2652,
+          "optimal": 2540,
+          "mean_points_lost": 0.07212992889463483,
+          "examples": [
+            {
+              "hand": "3♣",
+              "flip": "2♣",
+              "bid": 1,
+              "win_probability": 0.46627551020408164,
+              "lost_points": 0.20821428571428502
+            },
+            {
+              "hand": "4♣",
+              "flip": "3♣",
+              "bid": 0,
+              "win_probability": 0.5040816326530613,
+              "lost_points": 0.5857142857142863
+            },
+            {
+              "hand": "5♣",
+              "flip": "3♣",
+              "bid": 0,
+              "win_probability": 0.5438775510204081,
+              "lost_points": 1.4214285714285708
+            },
+            {
+              "hand": "6♣",
+              "flip": "3♣",
+              "bid": 0,
+              "win_probability": 0.5857142857142857,
+              "lost_points": 2.3000000000000007
+            },
+            {
+              "hand": "7♣",
+              "flip": "3♣",
+              "bid": 0,
+              "win_probability": 0.6296428571428572,
+              "lost_points": 3.222500000000001
+            }
+          ]
+        }
+      },
+      "5": {
+        "cases": [
+          {
+            "name": "Unbeatable trump",
+            "choice": 1,
+            "policy_probabilities": {
+              "0": 0.0014471172676930144,
+              "1": 0.9985528827323071
+            },
+            "expected": 1,
+            "passed": true
+          },
+          {
+            "name": "Trump king promoted by the flip",
+            "choice": 1,
+            "policy_probabilities": {
+              "0": 0.000348398763176574,
+              "1": 0.9996516012368235
+            },
+            "expected": 1,
+            "passed": true
+          },
+          {
+            "name": "Non-leading off-suit two cannot win",
+            "choice": 0,
+            "policy_probabilities": {
+              "0": 0.9999997731065782,
+              "1": 2.2689342194928185e-07
+            },
+            "expected": 0,
+            "passed": true
+          },
+          {
+            "name": "Discard to guarantee exactly one with the trump ace",
+            "choice": "AH",
+            "policy_probabilities": {
+              "A♥": 0.9889190857314409,
+              "2♠": 0.0110809142685591
+            },
+            "expected": "2S",
+            "passed": false
+          },
+          {
+            "name": "Made bid with one middle trump left",
+            "choice": "5S",
+            "policy_probabilities": {
+              "7♥": 1.7819392096957797e-10,
+              "5♠": 0.8383436188972313,
+              "3♣": 0.16165638092457474
+            }
+          }
+        ],
+        "opening_bids": {
+          "total": 2652,
+          "optimal": 2584,
+          "mean_points_lost": 0.030209006679594943,
+          "examples": [
+            {
+              "hand": "4♣",
+              "flip": "2♣",
+              "bid": 0,
+              "win_probability": 0.5040816326530613,
+              "lost_points": 0.5857142857142863
+            },
+            {
+              "hand": "4♣",
+              "flip": "3♣",
+              "bid": 0,
+              "win_probability": 0.5040816326530613,
+              "lost_points": 0.5857142857142863
+            },
+            {
+              "hand": "3♣",
+              "flip": "5♣",
+              "bid": 0,
+              "win_probability": 0.5040816326530613,
+              "lost_points": 0.5857142857142863
+            },
+            {
+              "hand": "4♣",
+              "flip": "5♣",
+              "bid": 0,
+              "win_probability": 0.5438775510204081,
+              "lost_points": 1.4214285714285708
+            },
+            {
+              "hand": "4♣",
+              "flip": "6♣",
+              "bid": 0,
+              "win_probability": 0.5438775510204081,
+              "lost_points": 1.4214285714285708
+            }
+          ]
+        }
+      },
+      "10": {
+        "cases": [
+          {
+            "name": "Unbeatable trump",
+            "choice": 1,
+            "policy_probabilities": {
+              "0": 7.45408603449122e-06,
+              "1": 0.9999925459139656
+            },
+            "expected": 1,
+            "passed": true
+          },
+          {
+            "name": "Trump king promoted by the flip",
+            "choice": 1,
+            "policy_probabilities": {
+              "0": 9.986795583461045e-07,
+              "1": 0.9999990013204415
+            },
+            "expected": 1,
+            "passed": true
+          },
+          {
+            "name": "Non-leading off-suit two cannot win",
+            "choice": 0,
+            "policy_probabilities": {
+              "0": 0.9999999975119762,
+              "1": 2.488023747359997e-09
+            },
+            "expected": 0,
+            "passed": true
+          },
+          {
+            "name": "Discard to guarantee exactly one with the trump ace",
+            "choice": "AH",
+            "policy_probabilities": {
+              "A♥": 0.8606509425820769,
+              "2♠": 0.1393490574179231
+            },
+            "expected": "2S",
+            "passed": false
+          },
+          {
+            "name": "Made bid with one middle trump left",
+            "choice": "5S",
+            "policy_probabilities": {
+              "7♥": 6.476044060971063e-11,
+              "5♠": 0.9868389419456974,
+              "3♣": 0.013161057989542193
+            }
+          }
+        ],
+        "opening_bids": {
+          "total": 2652,
+          "optimal": 2604,
+          "mean_points_lost": 0.004907347554406364,
+          "examples": [
+            {
+              "hand": "3♣",
+              "flip": "2♣",
+              "bid": 1,
+              "win_probability": 0.46627551020408164,
+              "lost_points": 0.20821428571428502
+            },
+            {
+              "hand": "4♣",
+              "flip": "3♣",
+              "bid": 0,
+              "win_probability": 0.5040816326530613,
+              "lost_points": 0.5857142857142863
+            },
+            {
+              "hand": "2♣",
+              "flip": "4♣",
+              "bid": 1,
+              "win_probability": 0.46627551020408164,
+              "lost_points": 0.20821428571428502
+            },
+            {
+              "hand": "2♣",
+              "flip": "5♣",
+              "bid": 1,
+              "win_probability": 0.46627551020408164,
+              "lost_points": 0.20821428571428502
+            },
+            {
+              "hand": "2♣",
+              "flip": "7♣",
+              "bid": 1,
+              "win_probability": 0.46627551020408164,
+              "lost_points": 0.20821428571428502
+            }
+          ]
+        }
+      },
+      "15": {
+        "cases": [
+          {
+            "name": "Unbeatable trump",
+            "choice": 1,
+            "policy_probabilities": {
+              "0": 7.713985462913884e-05,
+              "1": 0.9999228601453708
+            },
+            "expected": 1,
+            "passed": true
+          },
+          {
+            "name": "Trump king promoted by the flip",
+            "choice": 1,
+            "policy_probabilities": {
+              "0": 2.10611326906889e-05,
+              "1": 0.9999789388673094
+            },
+            "expected": 1,
+            "passed": true
+          },
+          {
+            "name": "Non-leading off-suit two cannot win",
+            "choice": 0,
+            "policy_probabilities": {
+              "0": 0.9999999977013823,
+              "1": 2.298617838030059e-09
+            },
+            "expected": 0,
+            "passed": true
+          },
+          {
+            "name": "Discard to guarantee exactly one with the trump ace",
+            "choice": "2S",
+            "policy_probabilities": {
+              "A♥": 0.15435370577742627,
+              "2♠": 0.8456462942225738
+            },
+            "expected": "2S",
+            "passed": true
+          },
+          {
+            "name": "Made bid with one middle trump left",
+            "choice": "3C",
+            "policy_probabilities": {
+              "7♥": 3.707648789438268e-13,
+              "5♠": 0.05300704325279751,
+              "3♣": 0.9469929567468317
+            }
+          }
+        ],
+        "opening_bids": {
+          "total": 2652,
+          "optimal": 2576,
+          "mean_points_lost": 0.01828916181857359,
+          "examples": [
+            {
+              "hand": "4♣",
+              "flip": "2♣",
+              "bid": 0,
+              "win_probability": 0.5040816326530613,
+              "lost_points": 0.5857142857142863
+            },
+            {
+              "hand": "4♣",
+              "flip": "3♣",
+              "bid": 0,
+              "win_probability": 0.5040816326530613,
+              "lost_points": 0.5857142857142863
+            },
+            {
+              "hand": "3♣",
+              "flip": "4♣",
+              "bid": 0,
+              "win_probability": 0.5040816326530613,
+              "lost_points": 0.5857142857142863
+            },
+            {
+              "hand": "3♣",
+              "flip": "5♣",
+              "bid": 0,
+              "win_probability": 0.5040816326530613,
+              "lost_points": 0.5857142857142863
+            },
+            {
+              "hand": "3♣",
+              "flip": "6♣",
+              "bid": 0,
+              "win_probability": 0.5040816326530613,
+              "lost_points": 0.5857142857142863
+            }
+          ]
+        }
+      },
+      "20": {
+        "cases": [
+          {
+            "name": "Unbeatable trump",
+            "choice": 1,
+            "policy_probabilities": {
+              "0": 2.5462105580896833e-06,
+              "1": 0.999997453789442
+            },
+            "expected": 1,
+            "passed": true
+          },
+          {
+            "name": "Trump king promoted by the flip",
+            "choice": 1,
+            "policy_probabilities": {
+              "0": 1.5620987869740151e-06,
+              "1": 0.9999984379012131
+            },
+            "expected": 1,
+            "passed": true
+          },
+          {
+            "name": "Non-leading off-suit two cannot win",
+            "choice": 0,
+            "policy_probabilities": {
+              "0": 0.9999999885516414,
+              "1": 1.1448358547044376e-08
+            },
+            "expected": 0,
+            "passed": true
+          },
+          {
+            "name": "Discard to guarantee exactly one with the trump ace",
+            "choice": "2S",
+            "policy_probabilities": {
+              "A♥": 0.010686337079318174,
+              "2♠": 0.9893136629206819
+            },
+            "expected": "2S",
+            "passed": true
+          },
+          {
+            "name": "Made bid with one middle trump left",
+            "choice": "3C",
+            "policy_probabilities": {
+              "7♥": 1.351807293722302e-12,
+              "5♠": 0.2806793322027424,
+              "3♣": 0.7193206677959058
+            }
+          }
+        ],
+        "opening_bids": {
+          "total": 2652,
+          "optimal": 2624,
+          "mean_points_lost": 0.003906485671191551,
+          "examples": [
+            {
+              "hand": "4♣",
+              "flip": "2♣",
+              "bid": 0,
+              "win_probability": 0.5040816326530613,
+              "lost_points": 0.5857142857142863
+            },
+            {
+              "hand": "3♣",
+              "flip": "5♣",
+              "bid": 0,
+              "win_probability": 0.5040816326530613,
+              "lost_points": 0.5857142857142863
+            },
+            {
+              "hand": "3♣",
+              "flip": "6♣",
+              "bid": 0,
+              "win_probability": 0.5040816326530613,
+              "lost_points": 0.5857142857142863
+            },
+            {
+              "hand": "2♣",
+              "flip": "10♣",
+              "bid": 1,
+              "win_probability": 0.46627551020408164,
+              "lost_points": 0.20821428571428502
+            },
+            {
+              "hand": "2♣",
+              "flip": "J♣",
+              "bid": 1,
+              "win_probability": 0.46627551020408164,
+              "lost_points": 0.20821428571428502
+            }
+          ]
+        }
+      }
+    }
+  }
+}

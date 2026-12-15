@@ -1,0 +1,394 @@
+{
+  "seed": 800000,
+  "sha256": {
+    "checkpoints/entropy-pairs/seed-46-fixed/model_20000000.onnx": "995d957d2c4c0ab6c982e783505166bc30eb147e6fc0eb898ac2568cb05d0d78",
+    "checkpoints/entropy-pairs/seed-46-annealed/model_20000000.onnx": "c2a21f4bee234cfedeea7afe18b90a9b9483b87f8a5542b0f8f01aa16e78aed2"
+  },
+  "scenarios": {
+    "checkpoints/entropy-pairs/seed-46-fixed/model_20000000.onnx": {
+      "cases": [
+        {
+          "name": "Unbeatable trump",
+          "choice": 1,
+          "policy_probabilities": {
+            "0": 4.254114704773315e-05,
+            "1": 0.9999574588529522
+          },
+          "expected": 1,
+          "passed": true
+        },
+        {
+          "name": "Trump king promoted by the flip",
+          "choice": 1,
+          "policy_probabilities": {
+            "0": 4.834526697022738e-06,
+            "1": 0.9999951654733029
+          },
+          "expected": 1,
+          "passed": true
+        },
+        {
+          "name": "Non-leading off-suit two cannot win",
+          "choice": 0,
+          "policy_probabilities": {
+            "0": 0.9999999754218994,
+            "1": 2.4578100526746906e-08
+          },
+          "expected": 0,
+          "passed": true
+        },
+        {
+          "name": "Discard to guarantee exactly one with the trump ace",
+          "choice": "AH",
+          "policy_probabilities": {
+            "A♥": 0.5149765054138131,
+            "2♠": 0.4850234945861869
+          },
+          "expected": "2S",
+          "passed": false
+        },
+        {
+          "name": "Made bid with one middle trump left",
+          "choice": "3C",
+          "policy_probabilities": {
+            "7♥": 1.3245743498742485e-12,
+            "5♠": 0.0787367559401984,
+            "3♣": 0.921263244058477
+          }
+        }
+      ],
+      "opening_bids": {
+        "total": 2652,
+        "optimal": 2636,
+        "mean_points_lost": 0.0018255763843999116,
+        "examples": [
+          {
+            "hand": "3♣",
+            "flip": "4♣",
+            "bid": 0,
+            "win_probability": 0.5040816326530613,
+            "lost_points": 0.5857142857142863
+          },
+          {
+            "hand": "2♣",
+            "flip": "8♣",
+            "bid": 1,
+            "win_probability": 0.46627551020408164,
+            "lost_points": 0.20821428571428502
+          },
+          {
+            "hand": "2♣",
+            "flip": "10♣",
+            "bid": 1,
+            "win_probability": 0.46627551020408164,
+            "lost_points": 0.20821428571428502
+          },
+          {
+            "hand": "2♣",
+            "flip": "K♣",
+            "bid": 1,
+            "win_probability": 0.46627551020408164,
+            "lost_points": 0.20821428571428502
+          },
+          {
+            "hand": "3♦",
+            "flip": "4♦",
+            "bid": 0,
+            "win_probability": 0.5040816326530613,
+            "lost_points": 0.5857142857142863
+          }
+        ]
+      }
+    },
+    "checkpoints/entropy-pairs/seed-46-annealed/model_20000000.onnx": {
+      "cases": [
+        {
+          "name": "Unbeatable trump",
+          "choice": 1,
+          "policy_probabilities": {
+            "0": 2.3273167715595225e-05,
+            "1": 0.9999767268322843
+          },
+          "expected": 1,
+          "passed": true
+        },
+        {
+          "name": "Trump king promoted by the flip",
+          "choice": 1,
+          "policy_probabilities": {
+            "0": 3.6925666657630104e-06,
+            "1": 0.9999963074333342
+          },
+          "expected": 1,
+          "passed": true
+        },
+        {
+          "name": "Non-leading off-suit two cannot win",
+          "choice": 0,
+          "policy_probabilities": {
+            "0": 0.9999999342647251,
+            "1": 6.573527489683842e-08
+          },
+          "expected": 0,
+          "passed": true
+        },
+        {
+          "name": "Discard to guarantee exactly one with the trump ace",
+          "choice": "AH",
+          "policy_probabilities": {
+            "A♥": 0.8347153296651063,
+            "2♠": 0.16528467033489364
+          },
+          "expected": "2S",
+          "passed": false
+        },
+        {
+          "name": "Made bid with one middle trump left",
+          "choice": "7H",
+          "policy_probabilities": {
+            "7♥": 0.9999515752956075,
+            "5♠": 3.661972064863863e-05,
+            "3♣": 1.1804983743797691e-05
+          }
+        }
+      ],
+      "opening_bids": {
+        "total": 2652,
+        "optimal": 2612,
+        "mean_points_lost": 0.006556776556776551,
+        "examples": [
+          {
+            "hand": "3♣",
+            "flip": "4♣",
+            "bid": 0,
+            "win_probability": 0.5040816326530613,
+            "lost_points": 0.5857142857142863
+          },
+          {
+            "hand": "3♣",
+            "flip": "5♣",
+            "bid": 0,
+            "win_probability": 0.5040816326530613,
+            "lost_points": 0.5857142857142863
+          },
+          {
+            "hand": "3♣",
+            "flip": "6♣",
+            "bid": 0,
+            "win_probability": 0.5040816326530613,
+            "lost_points": 0.5857142857142863
+          },
+          {
+            "hand": "3♣",
+            "flip": "7♣",
+            "bid": 0,
+            "win_probability": 0.5040816326530613,
+            "lost_points": 0.5857142857142863
+          },
+          {
+            "hand": "3♣",
+            "flip": "8♣",
+            "bid": 0,
+            "win_probability": 0.5040816326530613,
+            "lost_points": 0.5857142857142863
+          }
+        ]
+      }
+    }
+  },
+  "samples": 2000,
+  "rollouts": {
+    "Discard to guarantee exactly one with the trump ace": {
+      "checkpoints/entropy-pairs/seed-46-fixed/model_20000000.onnx": {
+        "A♥": {
+          "preferred": true,
+          "exact": 0.871,
+          "points": {
+            "mean": 9.581,
+            "ci95": [
+              9.419360948955362,
+              9.742639051044637
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": 0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "2♠": {
+          "preferred": false,
+          "exact": 1.0,
+          "points": {
+            "mean": 11,
+            "ci95": [
+              11.0,
+              11.0
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": 1.419,
+            "ci95": [
+              1.2573609489553614,
+              1.5806390510446386
+            ]
+          }
+        }
+      },
+      "checkpoints/entropy-pairs/seed-46-annealed/model_20000000.onnx": {
+        "A♥": {
+          "preferred": true,
+          "exact": 0.871,
+          "points": {
+            "mean": 9.581,
+            "ci95": [
+              9.419360948955362,
+              9.742639051044637
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": 0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "2♠": {
+          "preferred": false,
+          "exact": 1.0,
+          "points": {
+            "mean": 11,
+            "ci95": [
+              11.0,
+              11.0
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": 1.419,
+            "ci95": [
+              1.2573609489553614,
+              1.5806390510446386
+            ]
+          }
+        }
+      }
+    },
+    "Made bid with one middle trump left": {
+      "checkpoints/entropy-pairs/seed-46-fixed/model_20000000.onnx": {
+        "3♣": {
+          "preferred": true,
+          "exact": 0.428,
+          "points": {
+            "mean": 4.708,
+            "ci95": [
+              4.469404494559499,
+              4.946595505440501
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": 0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "7♥": {
+          "preferred": false,
+          "exact": 0.7015,
+          "points": {
+            "mean": 7.7165,
+            "ci95": [
+              7.495837586044504,
+              7.9371624139554955
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": 3.0085,
+            "ci95": [
+              2.767055355038696,
+              3.2499446449613045
+            ]
+          }
+        },
+        "5♠": {
+          "preferred": false,
+          "exact": 0.429,
+          "points": {
+            "mean": 4.719,
+            "ci95": [
+              4.480334821465464,
+              4.957665178534537
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": 0.011,
+            "ci95": [
+              -0.21102877645022947,
+              0.23302877645022949
+            ]
+          }
+        }
+      },
+      "checkpoints/entropy-pairs/seed-46-annealed/model_20000000.onnx": {
+        "3♣": {
+          "preferred": false,
+          "exact": 0.475,
+          "points": {
+            "mean": 5.225,
+            "ci95": [
+              4.984193161503388,
+              5.465806838496611
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": -2.387,
+            "ci95": [
+              -2.6141599553782835,
+              -2.1598400446217165
+            ]
+          }
+        },
+        "7♥": {
+          "preferred": true,
+          "exact": 0.692,
+          "points": {
+            "mean": 7.612,
+            "ci95": [
+              7.389376623714772,
+              7.834623376285228
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": 0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "5♠": {
+          "preferred": false,
+          "exact": 0.4685,
+          "points": {
+            "mean": 5.1535,
+            "ci95": [
+              4.912870542746635,
+              5.394129457253365
+            ]
+          },
+          "gain_vs_preferred": {
+            "mean": -2.4585,
+            "ci95": [
+              -2.689535586486826,
+              -2.227464413513174
+            ]
+          }
+        }
+      }
+    }
+  }
+}

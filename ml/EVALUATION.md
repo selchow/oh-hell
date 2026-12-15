@@ -153,3 +153,159 @@ All three named exports have SHA-256 checks. Future experiments can use
 the 20M model as both a paired reference and an opponent, retaining the
 other lineups to check whether gains transfer. Use new filenames for
 candidate exports and fresh deal seeds for confirmation.
+
+## Independent CPU trainers
+
+From ml/, repeat the [parallel benchmark](results/parallel.jsonl) with a new filename.
+
+```sh
+.venv/bin/python benchmark_parallel.py --jobs 1 2 4 6 8 8 6 4 2 1 --output results/parallel-repeat.jsonl
+```
+
+Each trainer uses the V3-A configuration with fixed entropy, a separate seed
+starting at 42 and a separate temporary checkpoint directory. Snapshots every
+8,192 steps allow self-play immediately after the first batch. Workers wait
+for one another after that warmup. The next ten full batches include rollout
+and update time. Throughput divides total steps by time from first start to
+last finish, including stragglers. This excludes startup, periodic evaluations
+and final serialization. Compare policy hashes only within the same seed
+and batch count. Two short passes do not establish sustained throughput.
+
+| Jobs | First pass steps/s | Return pass steps/s | Mean total steps/s | Relative to one |
+|---:|---:|---:|---:|---:|
+| 1 | 3,982 | 4,253 | 4,118 | 1.00× |
+| 2 | 7,015 | 7,359 | 7,187 | 1.75× |
+| 4 | 11,552 | 11,466 | 11,509 | 2.80× |
+| 6 | 13,098 | 13,020 | 13,059 | 3.17× |
+| 8 | 13,862 | 13,950 | 13,906 | 3.38× |
+
+To train the proposed eight new models, use a fresh output directory.
+
+```sh
+.venv/bin/python train_pairs.py --jobs 8 --seeds 43 44 45 46 --steps 20000000 --output checkpoints/entropy-pairs
+```
+
+Each seed gets fixed entropy 0.005 and linear 0.020 to 0.005 through the
+first half of the run. Both use the regular snapshot interval, learning rate
+schedule and training evaluations. The launcher records a plan, per-run logs
+and checkpoints, and exit codes. For the paired study use model_20000000.zip
+from each directory, before the pending PPO update, consistent with seed 42.
+Export and tournament evaluation are separate from this training command.
+
+## Finding costly card choices
+
+From ml/ with the training environment active, use a new directory. A fresh
+checkout can replace the local 60M path with `v3a-20m`. To compare policies
+on identical positions, use `compare_bank.py` or pass a previous
+`--bank results/discovery60/bank.json` to discover.py. Choose a fresh seed
+when validating new hypotheses.
+
+```sh
+python discover.py --model checkpoints/entropy/entropy_60000000.onnx --output results/new-study
+python recheck_discovery.py results/new-study --continuation v3a-20m --output results/new-study/recheck.json
+python discovery_report.py results/new-study
+python compare_bank.py results/new-study --model v3a-20m --output results/new-study/v3a-20m.json
+```
+
+Open the standalone index.html in the output directory. For a quick check
+use `--positions 50 --shortlist 10 --finalists 3 --samples 8 16 100`.
+The [first study](results/discovery60/README.md) describes the assumptions.
+
+The bank stores full initial hands strictly for legal replay. Each retained
+decision has multiple legal moves and 2–4 cards remaining. The generator
+takes consecutive eligible decisions across all seats in greedy self-play
+without conditioning on success. Screening, refinement and confirmation
+use independent RNG streams keyed by seed, stage and position. Unseen
+cards are uniform over legal allocations including stock, accounting for
+voids and forced early trump leads. Every legal move faces the same deals.
+The selected policy continues in every seat unless --continuation is set.
+No inference from bid or play likelihood. Outcome is exact round bid.
+
+The top 200 gaps on 32 samples get 256 fresh samples. Nominate a single
+challenger per position from refinement and test the 24 largest gains on
+2,000 fresh samples each. Use one-sided exact paired sign tests on
+discordant makes with Bonferroni adjustment over finalists. Point intervals
+are approximate, unadjusted and describe deal uncertainty. Screening gaps
+are selection-biased. Never interpret the shortlist as an error rate.
+
+For fast model comparisons, compare_bank.py scores each alternative policy's
+first choice using saved screening outcomes for all positions. It averages
+the paired change per decision within each match, then weights matches
+equally, dropping the last potentially partial match. Positive favors the
+new policy. The interval uses match means. This measures one move with
+fixed continuation on the source model's distribution. Do not sum the
+changes into a match prediction. Keep disjoint deals for confirmation.
+
+## V3-B higher and lower card counts
+
+Use `--include-counts` for the 579-input policy, which includes all 475 V3-A
+values. Slots 475–526 count unseen higher cards of the same suit. Slots
+527–578 count unseen lower cards. Both blocks use the canonical action
+index, divide by 12, and leave unheld cards zero. Exclude the flip, the
+actor's hand, completed tricks and the current trick. Stock is unseen.
+Old model widths and the V2 browser default stay unchanged.
+
+The local study uses `train_counts.py` then `evaluate_counts.py` from ml/.
+These scripts require unused checkpoints/v3b and results/v3b directories.
+Preserve these directories and use distinct names for future studies.
+Compare seeds 43–46 against the corresponding annealed V3-A 20M control
+from the entropy study. Training settings match, including the 384 × 384
+hidden layers. The wider input adds 79,872 trainable parameters across
+actor and critic and changes initialization. Use the 20M milestone
+before the pending PPO update. Intermediate milestones track puzzle
+choices, not general strength.
+
+Use 990000–990999 for paired matches against each lineup. Primary outcome
+is mean match score vs three frozen V3-A 20M opponents, averaged over
+training seeds. Also check V2, heuristics, win shares, exact bid rates,
+opening bids, the 7♥ rank sweep, 2♠ and the 10,000 recorded decisions.
+The masked model zeros only the 104 new fields. Masking tests inference
+sensitivity and may put the model in unfamiliar states. The 24 selected
+decisions are exploratory. Their gains use the saved 60M continuation.
+
+Run `python report_counts.py` to verify the local hashes and regenerate the
+[seed-level results](results/v3b/README.md). Nondefault architectures use
+`--net-depth` and `--net-width` for both policy and value networks. The
+defaults remain two layers of 384. Use a fresh explicit save path per seed.
+
+## V3-A architecture comparison
+
+Run `.venv/bin/python train_architecture.py` followed by
+`.venv/bin/python evaluate_architecture.py` from ml/ with fresh output paths.
+The training plan checks saved annealed control arguments and model hashes.
+Use seeds 43–46, 475 inputs, entropy 0.02 to 0.005 by 10M, 20M total per
+model and four concurrent trainers. Compare 3×384 and 2×512 separately to
+the existing 2×384 models. Parameter counts and initialization vary.
+
+Primary measure is mean paired points against three frozen V3-A 20M bots.
+Each lineup uses match seeds 1010000–1010999 and rotating seats. V2 and
+heuristic lineups, win shares, saved decision bank, rank probes and puzzles
+are secondary. Report both contrasts with approximate individual 95% t
+intervals over four seeds, conditional on deals. Check 2/5/10/15/20M puzzle
+choices for retention in new networks. Controls have only 20M available.
+
+## Depth sweep
+
+From ml/ on a fresh checkout with training dependencies installed, run
+
+```sh
+.venv/bin/python train_architecture.py --depth-study
+.venv/bin/python evaluate_architecture.py --depth-study
+```
+
+Run evaluation after all trainers exit successfully. These commands reserve
+checkpoints/depth and results/depth respectively and refuse existing paths.
+The local background job already chains both commands. Each seed 47–50 gets
+2, 3, 4 and 5 layers of width 384 in both networks, V3-A observations, entropy
+0.020 to 0.005 by 10M, 20M steps. Save 2/5/10/15/20M for puzzle trajectories.
+
+Use d2 first in every tournament so paired differences share that reference.
+Primary replication is d3 minus d2 mean points against frozen V3-A 20M.
+Compare d4 and d5 against d2 and subtract the same seed's d3 difference
+for exploratory comparisons with d3. All models use the same rotating seats
+and deals 1020000–1020999 per lineup. Report individual approximate 95%
+t intervals across four training seeds. No multiplicity correction.
+Secondary outcomes include V2 and heuristic opponents, win shares, the
+10k bank with fixed continuation, rank probes and puzzle rollouts (2,000
+samples, seed 800000). Record cost from per-run logs. Use new deals before
+promoting a model selected on these results.

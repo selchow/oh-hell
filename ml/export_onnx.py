@@ -28,7 +28,7 @@ from sb3_contrib import MaskablePPO
 from oh_hell.encoding import (
     ACTION_SPACE_SIZE,
     OBS_SIZE,
-    VOID_OBS_SIZE,
+    VOID_OBS_SIZE, COUNT_OBS_SIZE,
     apply_action,
     encode_action_mask,
     encode_observation,
@@ -118,7 +118,7 @@ def generate_parity_fixtures(
         providers=["CPUExecutionProvider"],
     )
     width = session.get_inputs()[0].shape[1]
-    if width not in (OBS_SIZE, VOID_OBS_SIZE):
+    if width not in (OBS_SIZE, VOID_OBS_SIZE, COUNT_OBS_SIZE):
         raise ValueError(f"Unsupported feature count: {width}")
     rng = random.Random(seed)
     fixtures: list[dict[str, Any]] = []
@@ -146,7 +146,7 @@ def generate_parity_fixtures(
 
         seat = rnd.current_player
         assert seat is not None
-        obs = encode_observation(rnd, seat=seat, include_voids=width == VOID_OBS_SIZE)
+        obs = encode_observation(rnd, seat=seat, include_voids=width >= VOID_OBS_SIZE, include_counts=width == COUNT_OBS_SIZE)
         mask = encode_action_mask(rnd, seat=seat)
         (logits_batch,) = session.run(["logits"], {"obs": obs[None, :]})
         logits = logits_batch[0]

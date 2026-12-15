@@ -16,14 +16,14 @@ from export_onnx import (
     masked_softmax,
     verify_onnx_parity,
 )
-from oh_hell.encoding import ACTION_SPACE_SIZE, OBS_SIZE, VOID_OBS_SIZE
+from oh_hell.encoding import ACTION_SPACE_SIZE, OBS_SIZE, VOID_OBS_SIZE, COUNT_OBS_SIZE
 from oh_hell.env import OhHellEnv
 from oh_hell.policies import extract_actor_net
 
 
-@pytest.mark.parametrize("width", [OBS_SIZE, VOID_OBS_SIZE])
+@pytest.mark.parametrize("width", [OBS_SIZE, VOID_OBS_SIZE, COUNT_OBS_SIZE])
 def test_onnx_export_and_parity(tmp_path: Path, width: int) -> None:
-    env = ActionMasker(OhHellEnv(hand_sizes=(5,), seed=0, include_voids=width == VOID_OBS_SIZE), lambda e: e.action_masks())
+    env = ActionMasker(OhHellEnv(hand_sizes=(5,), seed=0, include_voids=width >= VOID_OBS_SIZE, include_counts=width == COUNT_OBS_SIZE), lambda e: e.action_masks())
     model = MaskablePPO(
         "MlpPolicy",
         env,

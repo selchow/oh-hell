@@ -1,5 +1,5 @@
 /**
- * Exact TypeScript mirror of ml/oh_hell/encoding.py (V2 and V3-A).
+ * Exact TypeScript mirror of ml/oh_hell/encoding.py (V2, V3-A and V3-B).
  *
  * Suit Canonicalization: Trump is ALWAYS rotated to canonical suit 0
  * (`canonSuit = (suit - trumpSuit + 4) % 4`) for both observations and card actions.
@@ -15,6 +15,8 @@ export const BID_ACTION_OFFSET = NUM_CARD_ACTIONS; // 52
 export const ACTION_SPACE_SIZE = NUM_CARD_ACTIONS + NUM_BID_ACTIONS; // 63
 export const OBS_SIZE = 463;
 export const VOID_OBS_SIZE = OBS_SIZE + (NUM_PLAYERS - 1) * NUM_SUITS;
+
+export const COUNT_OBS_SIZE = VOID_OBS_SIZE + 2 * NUM_CARDS;
 
 const IDX_PHASE = 0;
 const IDX_TRUMP_BROKEN = 1;
@@ -120,10 +122,10 @@ function cardBeats(
   return false;
 }
 
-export function encodeObservation(state: RoundState, seat?: number, includeVoids = false): Float32Array {
+export function encodeObservation(state: RoundState, seat?: number, includeVoids = false, includeCounts = false): Float32Array {
   const actor = seat ?? state.currentPlayer ?? 0;
   const trumpSuit = state.trumpSuit;
-  const obs = new Float32Array(includeVoids ? VOID_OBS_SIZE : OBS_SIZE);
+  const obs = new Float32Array(includeCounts ? COUNT_OBS_SIZE : includeVoids ? VOID_OBS_SIZE : OBS_SIZE);
 
   // 1. Phase & trump-broken flags
   const isPlaying = state.phase === "playing";
@@ -183,15 +185,19 @@ export function encodeObservation(state: RoundState, seat?: number, includeVoids
   for (const card of myHand) {
     const s = suitOf(card);
     const r = rankOf(card);
-    let isBoss = true;
-    for (let higherR = r + 1; higherR < NUM_RANKS; higherR++) {
-      if (!knownCards.has(s * NUM_RANKS + higherR)) {
-        isBoss = false;
-        break;
-      }
+    const index = cardToCanon(card, trumpSuit);
+    let higher = 0;
+    for (let rank = r + 1; rank < NUM_RANKS; rank++) {
+      if (!knownCards.has(s * NUM_RANKS + rank)) higher++;
     }
-    if (isBoss) {
-      obs[OFFSET_BOSS_CARDS + cardToCanon(card, trumpSuit)] = 1.0;
+    if (higher === 0) obs[OFFSET_BOSS_CARDS + index] = 1;
+    if (includeCounts) {
+      let lower = 0;
+      for (let rank = 0; rank < r; rank++) {
+        if (!knownCards.has(s * NUM_RANKS + rank)) lower++;
+      }
+      obs[VOID_OBS_SIZE + index] = higher / (NUM_RANKS - 1);
+      obs[VOID_OBS_SIZE + NUM_CARDS + index] = lower / (NUM_RANKS - 1);
     }
   }
 
@@ -255,7 +261,7 @@ export function encodeObservation(state: RoundState, seat?: number, includeVoids
   obs[IDX_MY_VOID_SUITS] = voidNonTrump / 3.0;
   obs[IDX_CAN_BEAT_TRICK] = canBeat ? 1.0 : 0.0;
 
-  if (includeVoids) {
+  if (includeVoids || includeCounts) {
     // A failure to follow proves a void for the rest of this round.
     const observe = (plays: RoundState["currentTrick"], lead: SuitValue) => {
       for (const [player, card] of plays) {

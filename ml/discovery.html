@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oh Hell · Decision review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ee;color:#193d35;font:15px/1.5 system-ui,sans-serif}header{padding:30px max(4%,calc((100% - 1160px)/2));background:#103e35;color:#fff}h1,h2{font:normal 38px Georgia;margin:6px 0}h2{font-size:28px}header small{color:#bce4ce;letter-spacing:.14em}main{max-width:1200px;margin:auto;padding:22px}section,aside{min-width:0}article{background:white;border:1px solid #d9ddd4;padding:20px;border-radius:14px;margin-bottom:14px}p{margin:8px 0}nav{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px;align-items:center}select,button,input{font:inherit;padding:8px 12px;background:white;border:1px solid #cbd4cb;border-radius:8px;color:inherit}button,select{cursor:pointer}input{width:112px}.grid{display:grid;grid-template-columns:265px 1fr;gap:24px}aside{max-height:85vh;overflow:auto}button{display:block;width:100%;text-align:left;margin-bottom:6px}button:hover{border-color:#197758}button.active{background:#145446;color:white}button.active small{color:#c2e9de}small,.muted{color:#516d64}strong{color:#087853}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{padding:8px;border-bottom:1px solid #e5eae5;text-align:right}td:first-child,th:first-child{text-align:left}th{font-size:13px;font-weight:600}.red{color:#b3343f}.card{display:inline-block;padding:4px 9px;margin:3px;background:#fff;border-radius:6px;border:1px solid #ccd7cd;font:bold 20px Georgia}.label{font-size:12px;font-weight:650;text-transform:uppercase;letter-spacing:.06em}.green{background:#e7f7ef}summary{cursor:pointer;font-weight:600}details{margin:12px 0}.push{float:right}.scroll{overflow:auto}a{color:inherit}header p{color:#d3e7de}#num{margin-left:auto} @media(max-width:750px){.grid{display:block}aside{display:flex;max-height:none;margin-bottom:14px}button{min-width:196px;margin-right:6px}article,main{padding:12px}td,th{padding:6px}h1{font-size:32px}body{font-size:14px}}
+</style>
+<header><small>OH HELL &nbsp; / &nbsp; MODEL EVALUATION</small><h1>Decision review</h1><p id="intro"></p></header>
+<main><nav><label>Filter <select id="filter"><option value="">All finalists</option></select></label>
+<label>Rank by <select id="sort"><option value="gain">Point gain</option><option value="weight">Model confidence</option><option value="gap">Make-rate gain</option></select></label>
+<input id="search" aria-label="Position ID" placeholder="Find ID"><span id="num"></span></nav>
+<div class="grid"><aside id="list"></aside><section><div id="detail"></div>
+<article><details><summary>How to read this study</summary>
+<p id="method"></p><p>The model sees only its own hand and public information. Every move is forced on the same simulated deals. Remaining cards are uniform among legal allocations. Prior bids and choices are not weighted by likelihood. Success means making the bid exactly, independent of match standings.</p>
+<p>Confirmation tests the one alternative nominated before the final simulations. It uses a one-sided paired sign test with Bonferroni correction across finalists at 5%. The displayed 95% point intervals are unadjusted. The shortlist is selected for large effects and cannot estimate how often mistakes occur.</p>
+<p>MODEL_NAME chose the moves. FOLLOW_NAME plays every seat after the forced card. A second continuation, when shown, changes all seats after the first move.</p></details></article>
+</section></div></main>
+<script>
+const data=/*DATA*/;
+const $=id=>document.getElementById(id),pct=x=>(x*100).toFixed(2)+'%',fmt=x=>(x>=0?'+':'')+x.toFixed(2);
+const card=x=>'<span class="card '+(/[♥♦]/.test(x)?'red':'')+'">'+x+'</span>';
+const label=(s,r)=>s===r.seat?'You':'Seat '+(s+1);
+const line=(plays,r)=>plays.map(([s,c])=>'<small>'+label(s,r)+'</small>'+card(c)).join(' ');
+const interval=g=>fmt(g.mean)+' pts ['+g.ci95.map(fmt).join(', ')+']';
+$('intro').textContent='MODEL_NAME · '+data.positions.toLocaleString('en-US')+' positions · '+data.rows.filter(r=>r.confirmed).length+' of '+data.rows.length+' finalists confirmed';
+$('method').textContent='Each position was screened on '+data.samples[0]+' deals. The top '+data.shortlist+' were tested on '+data.samples[1]+' new deals each. Finalists used '+data.samples[2]+' independent deals each.';
+for(const tag of new Set(data.rows.flatMap(r=>r.tags))) $('filter').add(new Option(tag,tag));
+function detail(r){
+ if(!r){$('detail').innerHTML='<article>No matching positions. Try another filter.</article>';return}
+ const [a,b]=r.moves;
+ $('detail').innerHTML=`<article><span class="label">Position #${r.id} · ${r.count}-card round · ${r.confirmed?'Confirmed':'Inconclusive'}</span>
+ <h2>${r.old} or ${r.new}?</h2><p>You bid <b>${r.bids[r.seat]}</b> and have taken <b>${r.won[r.seat]}</b>. ${r.current.length?'It’s your turn.':'You lead.'}</p>
+ <p>Trump flip ${card(r.flip)} <small>${r.broken?'Broken':'Unbroken'}</small></p><p>Your hand ${r.hand.map(card).join('')}</p>
+ <p>On the table &nbsp; ${line(r.current,r)||'No cards yet'}</p>
+ <details><summary>Seats, bids and trick history</summary><table><tr><th>Seat</th><th>Bid</th><th>Taken</th></tr>${r.bids.map((v,i)=>`<tr><td>${label(i,r)} ${i===r.dealer?' · dealer':''}</td><td>${v}</td><td>${r.won[i]}</td></tr>`).join('')}</table>
+ ${r.history.map(([p,w],i)=>'<p>'+(i+1)+'. '+line(p,r)+' → '+label(w,r)+'</p>').join('')||'<p>First trick</p>'}</details></article>
+ <article><span class="label">Estimated change in round points</span><h2>${interval(r.gain)}</h2>
+ <p>Playing ${r.new} instead of ${r.old} changed the make rate by ${fmt((b.exact-a.exact)*100)} percentage points.</p>
+ <div class="scroll"><table><tr><th>Legal play</th><th>Policy weight</th><th>Bid made</th>${r.other?'<th>Bid made · recheck</th>':''}</tr>
+ ${r.moves.map((m,i)=>`<tr class="${i===1?'green':''}"><td>${card(m.card)}<small>${['Model','Alternative'][i]||''}</small></td><td>${m.weight<.00005?'&lt;0.01%':pct(m.weight)}</td><td>${pct(m.exact)}</td>${r.other?'<td>'+pct(m.other)+'</td>':''}</tr>`).join('')}</table></div>
+ <p class="muted">Of ${data.samples[2]} paired deals, ${r.wins} favored ${r.new}, ${r.losses} favored ${r.old} and ${data.samples[2]-r.wins-r.losses} tied.</p>
+ ${r.other?'<p><b>'+ (r.tags.includes('Both policies')?'Also confirmed':'Policy sensitive')+'</b> · With '+data.check+' continuing on '+data.checkSamples+' fresh deals, the difference was '+interval(r.other)+'.</p>':''}</article>`;
+}
+function show(id){
+ const score=r=>({gain:r.gain.mean,weight:r.moves[0].weight,gap:r.moves[1].exact-r.moves[0].exact})[$('sort').value];
+ const rows=data.rows.filter(r=>(!$('filter').value||r.tags.includes($('filter').value))&&String(r.id).includes($('search').value.replace('#','').trim())).sort((a,b)=>score(b)-score(a));
+ const current=rows.find(r=>r.id===id)||rows[0];
+ $('num').textContent=rows.length+' positions';$('list').replaceChildren();
+ for(const r of rows){const btn=document.createElement('button'); btn.className=r===current?'active':'';
+ btn.innerHTML='<small>#'+r.id+'</small><b class="push">'+fmt(r.gain.mean)+' pts</b><br>'+r.old+' → '+r.new+' · '+r.hand.length+' cards';
+ btn.onclick=()=>{history.replaceState(null,'','#'+r.id);show(r.id)};
+ $('list').append(btn)}
+ detail(current)
+}
+for(const key of ['sort','filter','search']) $(key).oninput=()=>show();
+show(Number(location.hash.slice(1)||-1));
+</script></html>

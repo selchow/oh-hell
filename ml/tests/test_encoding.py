@@ -226,3 +226,27 @@ def test_playing_beats_trick_acting_last_and_busted_flags() -> None:
     assert obs2[SLICE_TRICKS_NEEDED][0] == pytest.approx(-0.1)  # bid 0 - won 1 = -1
     assert obs2[SLICE_AT_OR_OVER_BID][0] == 1.0
     assert obs2[SLICE_BUSTED][0] == 1.0
+
+
+def test_boss_mask_matches_visible_higher_cards_throughout_play():
+    import random
+    from oh_hell.engine import Phase
+
+    rng = random.Random(1201)
+    for size in range(1, 11):
+        rnd = OhHellRound(hand_size=size, dealer=size % 4, rng=rng)
+        while rnd.phase != Phase.ROUND_OVER:
+            hand = rnd.hands[rnd.current_player]
+            known = set(hand) | set(rnd.played_cards) | {rnd.trump_card}
+            known.update(c for _, c in rnd.current_trick)
+            expected = set()
+            for card in hand:
+                higher = range(card + 1, (suit_of(card) + 1) * 13)
+                if all(other in known for other in higher):
+                    expected.add(card_to_canon(card, rnd.trump_suit))
+            obs = encode_observation(rnd, include_voids=True)
+            assert set(np.flatnonzero(obs[SLICE_BOSS_CARDS])) == expected
+            if rnd.phase == Phase.BIDDING:
+                rnd.place_bid(rng.choice(rnd.legal_bids()))
+            else:
+                rnd.play_card(rng.choice(rnd.legal_cards()))

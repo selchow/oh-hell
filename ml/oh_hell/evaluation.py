@@ -11,7 +11,7 @@ import numpy as np
 
 from oh_hell import OhHellMatch, OhHellRound, Phase
 from oh_hell.encoding import (
-    OBS_SIZE, VOID_OBS_SIZE, action_to_bid, action_to_card, encode_action_mask, encode_observation,
+    OBS_SIZE, VOID_OBS_SIZE, COUNT_OBS_SIZE, action_to_bid, action_to_card, encode_action_mask, encode_observation,
 )
 
 
@@ -56,7 +56,7 @@ class OnnxPolicy:
         self.session = ort.InferenceSession(str(path), options, providers=["CPUExecutionProvider"])
 
         self.width = self.session.get_inputs()[0].shape[1]
-        if self.width not in (OBS_SIZE, VOID_OBS_SIZE):
+        if self.width not in (OBS_SIZE, VOID_OBS_SIZE, COUNT_OBS_SIZE):
             raise ValueError(f"Unsupported feature count: {self.width}")
 
     def logits(self, obs, mask):
@@ -70,16 +70,22 @@ class OnnxPolicy:
 
 
 class OnnxAgent(V2Agent):
-    def __init__(self, policy, *, hide_voids=False):
+    def __init__(self, policy, *, hide_voids=False, hide_counts=False):
         super().__init__(policy)
         self.hide_voids = hide_voids
-        if hide_voids and policy.width != VOID_OBS_SIZE:
-            raise ValueError("Can only hide void flags on a V3-A model")
+        self.hide_counts = hide_counts
+        if hide_counts and policy.width != COUNT_OBS_SIZE:
+            raise ValueError("Can only hide rank counts on a V3-B model")
+        if hide_voids and policy.width < VOID_OBS_SIZE:
+            raise ValueError("Can only hide void flags on a model with void flags")
 
     def observation(self, view):
-        obs = encode_observation(view, include_voids=self.policy.width == VOID_OBS_SIZE)
+        obs = encode_observation(view, include_voids=self.policy.width >= VOID_OBS_SIZE,
+                                 include_counts=self.policy.width == COUNT_OBS_SIZE)
         if self.hide_voids:
-            obs[OBS_SIZE:] = 0
+            obs[OBS_SIZE:VOID_OBS_SIZE] = 0
+        if self.hide_counts:
+            obs[VOID_OBS_SIZE:] = 0
         return obs
 
     def probabilities(self, view):

@@ -44,11 +44,12 @@ class EvalMetrics:
     avg_bid: float
 
 
-def linear_schedule(initial_lr: float, final_lr: float) -> Callable[[float], float]:
+def linear_schedule(initial_lr: float, final_lr: float, decay_fraction: float = 1.0) -> Callable[[float], float]:
     """SB3 learning-rate schedule: `progress_remaining` goes linearly from 1.0 -> 0.0."""
 
     def schedule(progress_remaining: float) -> float:
-        return final_lr + progress_remaining * (initial_lr - final_lr)
+        remaining = max(0.0, 1.0 - (1.0 - progress_remaining) / decay_fraction)
+        return final_lr + remaining * (initial_lr - final_lr)
 
     return schedule
 
@@ -60,11 +61,13 @@ def evaluate_policy(
     num_rounds: int = 400,
     seed: int = 10_000,
     include_voids: bool = False,
+    include_counts: bool = False,
 ) -> EvalMetrics:
     """Evaluate `agent` over `num_rounds` against 3 copies of `opponent`."""
     env = OhHellEnv(
         hand_sizes=hand_sizes,
         include_voids=include_voids,
+        include_counts=include_counts,
         opponent_sampler=lambda _rng: opponent,
         seed=seed,
     )
@@ -106,9 +109,13 @@ class SelfPlayAndEvalCallback(BaseCallback):
         best_save_path: Path,
         include_voids: bool,
         milestones: dict[int, Path] | None = None,
+        include_counts: bool = False,
+        entropy_schedule: Callable[[int], float] | None = None,
     ) -> None:
         super().__init__()
         self.include_voids = include_voids
+        self.include_counts = include_counts
+        self.entropy_schedule = entropy_schedule
         self.milestones = dict(milestones or {})
         self.pool = pool
         self.hand_sizes = tuple(hand_sizes)
@@ -127,15 +134,15 @@ class SelfPlayAndEvalCallback(BaseCallback):
         det_agent = SB3PolicyWrapper(self.model, deterministic=True, clone=False)
         vs_rand = evaluate_policy(
             det_agent, self._random_opp, self.hand_sizes, self.eval_rounds, seed=1001,
-            include_voids=self.include_voids,
+            include_voids=self.include_voids, include_counts=self.include_counts,
         )
         vs_heur = evaluate_policy(
             det_agent, self._heuristic_opp, self.hand_sizes, self.eval_rounds, seed=2002,
-            include_voids=self.include_voids,
+            include_voids=self.include_voids, include_counts=self.include_counts,
         )
         vs_self = evaluate_policy(
             det_agent, det_agent, self.hand_sizes, self.eval_rounds, seed=3003,
-            include_voids=self.include_voids,
+            include_voids=self.include_voids, include_counts=self.include_counts,
         )
         elapsed = time.perf_counter() - self.start_time
         fps = self.num_timesteps / max(elapsed, 1e-6)
@@ -158,6 +165,11 @@ class SelfPlayAndEvalCallback(BaseCallback):
     def _on_training_start(self) -> None:
         self._log_eval("step 0", save_if_best=False)
 
+    def _on_rollout_end(self) -> None:
+        # PPO uses ent_coef during the update immediately after this callback.
+        if self.entropy_schedule is not None:
+            self.model.ent_coef = self.entropy_schedule(self.num_timesteps)
+
     def _on_step(self) -> bool:
         if self.num_timesteps >= self._next_snapshot:
             self.pool.add_snapshot(self.model)
@@ -171,6 +183,8 @@ class SelfPlayAndEvalCallback(BaseCallback):
             path.parent.mkdir(parents=True, exist_ok=True)
             with path.open("xb") as out:
                 self.model.save(out)
+            if self.entropy_schedule is not None:
+                print(f"Learning rate {self.model.policy.optimizer.param_groups[0]['lr']}, entropy {self.model.ent_coef}")
             print(f"Saved milestone {self.num_timesteps} to {path}", flush=True)
 
         if self.num_timesteps >= self._next_eval:
@@ -180,7 +194,7 @@ class SelfPlayAndEvalCallback(BaseCallback):
         return True
 
 
-def parse_args() -> argparse.Namespace:
+def parse_args(argv=None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Train Oh Hell MaskablePPO bot via self-play")
     parser.add_argument(
         "--hand-sizes",
@@ -190,10 +204,16 @@ def parse_args() -> argparse.Namespace:
         help="Hand sizes to sample during training (default: 1..10 full ladder)",
     )
     parser.add_argument("--include-voids", action="store_true", help="Train V3-A with public opponent voids")
+    parser.add_argument("--include-counts", action="store_true",
+                        help="Train V3-B with voids and per-card unseen higher/lower counts")
     parser.add_argument("--timesteps", type=int, default=2_000_000)
     parser.add_argument("--n-envs", type=int, default=8)
     parser.add_argument("--net-width", type=int, default=384)
+    parser.add_argument("--net-depth", type=int, default=2, help="Hidden layers per policy/value network")
     parser.add_argument("--ent-coef", type=float, default=0.005)
+    parser.add_argument("--initial-entropy", type=float, help="Initial coefficient, annealed to --ent-coef")
+    parser.add_argument("--entropy-decay-steps", type=int)
+    parser.add_argument("--lr-decay-steps", type=int, help="Hold final learning rate after this step")
     parser.add_argument("--snapshot-every", type=int, default=100_000)
     parser.add_argument("--eval-every", type=int, default=200_000)
     parser.add_argument("--eval-rounds", type=int, default=500)
@@ -205,17 +225,26 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--milestones", type=int, nargs="+", default=[],
                         help="Keep checkpoints at these training steps (rounded up to a vector step)")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
+    if args.net_width <= 0 or args.net_depth <= 0:
+        parser.error("Network width and depth must be positive")
+    if (args.initial_entropy is None) != (args.entropy_decay_steps is None):
+        parser.error("Specify both --initial-entropy and --entropy-decay-steps together")
+    for steps in (args.entropy_decay_steps, args.lr_decay_steps):
+        if steps is not None and not 0 < steps <= args.timesteps:
+            parser.error("Decay steps must be positive and within the training budget")
     if any(t <= 0 or t > args.timesteps for t in args.milestones):
         parser.error("Milestones must be positive and within the training budget")
+    if args.include_counts:
+        args.include_voids = True
+    args.version = "v3b" if args.include_counts else ("v3a" if args.include_voids else "v2")
     if args.save_path is None:
-        version = "v3a" if args.include_voids else "v2"
-        args.save_path = Path(f"ml/checkpoints/oh_hell_{version}.zip")
+        suffix = "" if (args.net_depth, args.net_width) == (2, 384) else f"_{args.net_depth}x{args.net_width}"
+        args.save_path = Path(f"ml/checkpoints/oh_hell_{args.version}{suffix}.zip")
     return args
 
 
-def main() -> None:
-    args = parse_args()
+def train(args: argparse.Namespace, model_class=MaskablePPO) -> MaskablePPO:
     # Single-threaded PyTorch avoids OpenMP contention on small MLPs.
     torch.set_num_threads(1)
 
@@ -223,7 +252,7 @@ def main() -> None:
                   for step in args.milestones}
     if any(path.exists() for path in milestones.values()):
         raise FileExistsError("Choose a new path for milestone checkpoints")
-    version = "v3a" if args.include_voids else "v2"
+    version = args.version
     hand_sizes = tuple(args.hand_sizes)
     start_time = time.perf_counter()
 
@@ -234,7 +263,7 @@ def main() -> None:
 
     print(
         f"=== Oh Hell {version} Self-Play Training "
-        f"(hand_sizes={hand_sizes}, steps={args.timesteps:,}, net={args.net_width}x2, envs={args.n_envs}) ==="
+        f"(hand_sizes={hand_sizes}, steps={args.timesteps:,}, net={args.net_width}x{args.net_depth}, envs={args.n_envs}) ==="
     )
     print(
         f"Baseline Heuristic | vs Rand: {heur_vs_rand.avg_score:5.2f} "
@@ -257,7 +286,7 @@ def main() -> None:
             return ActionMasker(
                 OhHellEnv(
                     hand_sizes=hand_sizes,
-                    include_voids=args.include_voids,
+                    include_voids=args.include_voids, include_counts=args.include_counts,
                     opponent_sampler=pool.sample_policy,
                     seed=args.seed + rank * 101,
                 ),
@@ -271,10 +300,19 @@ def main() -> None:
     # Total transitions per PPO update = n_envs * n_steps (default 8 * 1024 = 8,192)
     n_steps = max(256, 8192 // args.n_envs)
 
-    model = MaskablePPO(
+    lr_steps = args.lr_decay_steps or args.timesteps
+    entropy_schedule = None
+    if args.initial_entropy is not None:
+        decay = linear_schedule(args.initial_entropy, args.ent_coef)
+        def entropy_schedule(step):
+            return decay(1 - step / args.entropy_decay_steps)
+        print(f"Entropy {args.initial_entropy} to {args.ent_coef} over {args.entropy_decay_steps} steps")
+    print(f"LR decay over {lr_steps} steps")
+
+    model = model_class(
         "MlpPolicy",
         vec_env,
-        learning_rate=linear_schedule(3e-4, 3e-5),
+        learning_rate=linear_schedule(3e-4, 3e-5, lr_steps / args.timesteps),
         n_steps=n_steps,
         batch_size=512,
         n_epochs=6,
@@ -283,8 +321,8 @@ def main() -> None:
         ent_coef=args.ent_coef,
         policy_kwargs=dict(
             net_arch=dict(
-                pi=[args.net_width, args.net_width],
-                vf=[args.net_width, args.net_width],
+                pi=[args.net_width] * args.net_depth,
+                vf=[args.net_width] * args.net_depth,
             )
         ),
         device="cpu",
@@ -302,7 +340,8 @@ def main() -> None:
         start_time=start_time,
         best_save_path=best_path,
         milestones=milestones,
-        include_voids=args.include_voids,
+        entropy_schedule=entropy_schedule,
+        include_voids=args.include_voids, include_counts=args.include_counts,
     )
 
     model.learn(total_timesteps=args.timesteps, callback=callback)
@@ -315,6 +354,16 @@ def main() -> None:
         f"Saved final model to {args.save_path} (best vs Heur: {callback.best_score:.2f} at {best_path}) in {elapsed:.1f}s"
     )
 
+    return model
+
+
+def main() -> None:
+    args = parse_args()
+    train(args)
+    hand_sizes = tuple(args.hand_sizes)
+    version = args.version
+    heur = HeuristicPolicy()
+    best_path = args.save_path.with_name(f"{args.save_path.stem}_best{args.save_path.suffix}")
     # Evaluate the best checkpoint per hand size across the full ladder
     eval_model = MaskablePPO.load(str(best_path if best_path.exists() else args.save_path), device="cpu")
     if len(hand_sizes) > 1:
@@ -324,7 +373,7 @@ def main() -> None:
         h_total = 0.0
         for size in hand_sizes:
             rl_m = evaluate_policy(det_agent, heur, (size,), num_rounds=300, seed=5000 + size,
-                                   include_voids=args.include_voids)
+                                   include_voids=args.include_voids, include_counts=args.include_counts)
             h_m = evaluate_policy(heur, heur, (size,), num_rounds=300, seed=5000 + size)
             rl_total += rl_m.avg_score
             h_total += h_m.avg_score
