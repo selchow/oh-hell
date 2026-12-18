@@ -6,7 +6,11 @@ Updated 2026-12-15. This is a curated handoff from the cloud conversation. Appen
 
 ## Current state
 
-The matched entropy and V3-B count experiments are complete. V3-B showed no clear strength gain. The architecture study is complete. Depth looks promising, especially on the 7♥ lead. A fresh 2–5 layer sweep is running. Review the 3 vs 2 replication first, then deeper alternatives and cost. Test varied hands before promotion. Annealing is promising but inconclusive across seeds. The local 50M and 60M checkpoints lead on match points with very similar results. V3-A 20M remains the published benchmark. V2 remains the frozen baseline and browser default. The new model uses 12 extra inputs for known opponent voids. The original 2M phase swap found a bidding advantage against V2 only. Longer training substantially improved card play. See the experiment log below. The patch was applied locally to clean base beba9c43ecdb6008e420ed9a5d0c9035221784da. The separate cloud 200k ONNX model reproduced all five recorded scenario choices locally. Use v3a-20m for the frozen 20M benchmark and v3a-20m-blind for its masked control. The v3a alias remains the original 2M model.
+The matched entropy and V3-B count experiments are complete. V3-B showed no clear strength gain. The architecture study is complete. Depth looks promising, especially on the 7♥ lead. A fresh 2–5 layer sweep is running. Review the 3 vs 2 replication first, then deeper alternatives and cost. Test varied hands before promotion. Annealing is promising but inconclusive across seeds. The local 50M and 60M checkpoints lead on match points with very similar results. V3-A 20M remains the published benchmark. V2 remains the frozen baseline. The mobile-first web app uses V3-A 20M by default. The new model uses 12 extra inputs for known opponent voids. The original 2M phase swap found a bidding advantage against V2 only. Longer training substantially improved card play. See the experiment log below. The patch was applied locally to clean base beba9c43ecdb6008e420ed9a5d0c9035221784da. The separate cloud 200k ONNX model reproduced all five recorded scenario choices locally. Use v3a-20m for the frozen 20M benchmark and v3a-20m-blind for its masked control. The v3a alias remains the original 2M model.
+
+## Web app
+
+The main web entry uses the fanned hand, on-device Coach, local resume and recent scores. Player count and rules are fixed. Keep hints labeled as model preferences. Defer game review and bid success estimates until hidden-hand simulation is available.
 
 ## How we work
 
