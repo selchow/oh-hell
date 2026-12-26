@@ -1,0 +1,371 @@
+{
+  "sha256": {
+    "checkpoints/multicore/workers4-55/model_20000000.onnx": "fe7ed6e1138844d8f44ddfd04da3ab16294ddb5b3b348f48b420afbd43789076",
+    "checkpoints/multicore/workers4-56/model_20000000.onnx": "d70ec26fbe615cd7b07d449f02e58581601fca5a82c9e6c272a861fb802ce7b9",
+    "checkpoints/multicore/workers4-57/model_20000000.onnx": "5e5791e87692b06fb0ae38a3fa38ecb51848ddcd8614a7f75f2eba45815d9645",
+    "checkpoints/multicore/workers4-58/model_20000000.onnx": "083873d75da829f1857c1900318db186589508c04d4248483284969cf395d82c",
+    "checkpoints/v4-narrow-restart/w96/55/model_20000000.onnx": "868de83f642f4298d3e990abbb92c67b778d3f3ad22611a995aa29f08423780c",
+    "checkpoints/v4-narrow-restart/w96/56/model_20000000.onnx": "433c76961a5bb8ba2006e4dbfca5749f7975660b9fcbacef3e49535e79b202ea",
+    "checkpoints/v4-narrow-confirm/w96/57/model_20000000.onnx": "9aa0f2e76298f15f74a4d89ac1adc4a5e15f2be2197b5bff0fdbaf2c1c711be6",
+    "checkpoints/v4-narrow-confirm/w96/58/model_20000000.onnx": "fb67cf0b5ea7d468657be9625917dcc440cae7a463fd3c3dc1482d4e2d7508a2",
+    "v3a-20m": "2021debe964f2a7e4b44eda4c3a20eeff2a4ef2d23fb8b849d8c5e2a25e76c03",
+    "checkpoints/depth60/d3-63/model_60000000.onnx": "2d1346625e356cd7e2ef1c2e944c1717a147777433692fa38327e5476b4edafd",
+    "checkpoints/depth60/d3-64/model_60000000.onnx": "3fbe2702385e6819997255945da7fdb146d5c658869276f9e9eb7f1b3eebefc6"
+  },
+  "legacy": [
+    {
+      "Original 55": 28,
+      "Original 56": 28,
+      "Original 57": 28,
+      "Original 58": 28,
+      "V4.8 55": 28,
+      "V4.8 56": 31,
+      "V4.8 57": 28,
+      "V4.8 58": 28,
+      "Averaged 64": 28
+    },
+    {
+      "Original 55": 22,
+      "Original 56": 22,
+      "Original 57": 22,
+      "Original 58": 22,
+      "V4.8 55": 22,
+      "V4.8 56": 22,
+      "V4.8 57": 22,
+      "V4.8 58": 22,
+      "Averaged 64": 22
+    },
+    {
+      "Original 55": 37,
+      "Original 56": 37,
+      "Original 57": 26,
+      "Original 58": 26,
+      "V4.8 55": 26,
+      "V4.8 56": 26,
+      "V4.8 57": 26,
+      "V4.8 58": 26,
+      "Averaged 64": 37
+    },
+    {
+      "Original 55": 23,
+      "Original 56": 23,
+      "Original 57": 23,
+      "Original 58": 23,
+      "V4.8 55": 23,
+      "V4.8 56": 13,
+      "V4.8 57": 23,
+      "V4.8 58": 13,
+      "Averaged 64": 23
+    },
+    {
+      "Original 55": 27,
+      "Original 56": 27,
+      "Original 57": 37,
+      "Original 58": 27,
+      "V4.8 55": 27,
+      "V4.8 56": 27,
+      "V4.8 57": 30,
+      "V4.8 58": 37,
+      "Averaged 64": 27
+    },
+    {
+      "Original 55": 7,
+      "Original 56": 5,
+      "Original 57": 5,
+      "Original 58": 20,
+      "V4.8 55": 20,
+      "V4.8 56": 20,
+      "V4.8 57": 20,
+      "V4.8 58": 20,
+      "Averaged 64": 20
+    },
+    {
+      "Original 55": 44,
+      "Original 56": 48,
+      "Original 57": 48,
+      "Original 58": 48,
+      "V4.8 55": 48,
+      "V4.8 56": 48,
+      "V4.8 57": 48,
+      "V4.8 58": 48,
+      "Averaged 64": 48
+    },
+    {
+      "Original 55": 25,
+      "Original 56": 12,
+      "Original 57": 1,
+      "Original 58": 1,
+      "V4.8 55": 25,
+      "V4.8 56": 25,
+      "V4.8 57": 25,
+      "V4.8 58": 25,
+      "Averaged 64": 25
+    },
+    {
+      "Original 55": 35,
+      "Original 56": 26,
+      "Original 57": 26,
+      "Original 58": 26,
+      "V4.8 55": 26,
+      "V4.8 56": 26,
+      "V4.8 57": 35,
+      "V4.8 58": 26,
+      "Averaged 64": 26
+    },
+    {
+      "Original 55": 39,
+      "Original 56": 16,
+      "Original 57": 39,
+      "Original 58": 16,
+      "V4.8 55": 39,
+      "V4.8 56": 39,
+      "V4.8 57": 39,
+      "V4.8 58": 16,
+      "Averaged 64": 16
+    },
+    {
+      "Original 55": 16,
+      "Original 56": 16,
+      "Original 57": 40,
+      "Original 58": 16,
+      "V4.8 55": 40,
+      "V4.8 56": 40,
+      "V4.8 57": 40,
+      "V4.8 58": 16,
+      "Averaged 64": 16
+    },
+    {
+      "Original 55": 43,
+      "Original 56": 49,
+      "Original 57": 49,
+      "Original 58": 43,
+      "V4.8 55": 43,
+      "V4.8 56": 49,
+      "V4.8 57": 43,
+      "V4.8 58": 43,
+      "Averaged 64": 49
+    },
+    {
+      "Original 55": 31,
+      "Original 56": 14,
+      "Original 57": 14,
+      "Original 58": 27,
+      "V4.8 55": 14,
+      "V4.8 56": 14,
+      "V4.8 57": 14,
+      "V4.8 58": 3,
+      "Averaged 64": 31
+    },
+    {
+      "Original 55": 39,
+      "Original 56": 51,
+      "Original 57": 39,
+      "Original 58": 39,
+      "V4.8 55": 39,
+      "V4.8 56": 39,
+      "V4.8 57": 39,
+      "V4.8 58": 39,
+      "Averaged 64": 39
+    },
+    {
+      "Original 55": 14,
+      "Original 56": 14,
+      "Original 57": 14,
+      "Original 58": 14,
+      "V4.8 55": 24,
+      "V4.8 56": 14,
+      "V4.8 57": 25,
+      "V4.8 58": 24,
+      "Averaged 64": 14
+    },
+    {
+      "Original 55": 31,
+      "Original 56": 31,
+      "Original 57": 31,
+      "Original 58": 31,
+      "V4.8 55": 31,
+      "V4.8 56": 31,
+      "V4.8 57": 31,
+      "V4.8 58": 31,
+      "Averaged 64": 31
+    },
+    {
+      "Original 55": 30,
+      "Original 56": 30,
+      "Original 57": 33,
+      "Original 58": 30,
+      "V4.8 55": 30,
+      "V4.8 56": 30,
+      "V4.8 57": 30,
+      "V4.8 58": 30,
+      "Averaged 64": 30
+    },
+    {
+      "Original 55": 6,
+      "Original 56": 6,
+      "Original 57": 6,
+      "Original 58": 6,
+      "V4.8 55": 6,
+      "V4.8 56": 6,
+      "V4.8 57": 6,
+      "V4.8 58": 6,
+      "Averaged 64": 6
+    },
+    {
+      "Original 55": 24,
+      "Original 56": 24,
+      "Original 57": 24,
+      "Original 58": 14,
+      "V4.8 55": 24,
+      "V4.8 56": 24,
+      "V4.8 57": 24,
+      "V4.8 58": 24,
+      "Averaged 64": 24
+    },
+    {
+      "Original 55": 31,
+      "Original 56": 31,
+      "Original 57": 31,
+      "Original 58": 42,
+      "V4.8 55": 31,
+      "V4.8 56": 42,
+      "V4.8 57": 31,
+      "V4.8 58": 31,
+      "Averaged 64": 31
+    },
+    {
+      "Original 55": 15,
+      "Original 56": 15,
+      "Original 57": 15,
+      "Original 58": 15,
+      "V4.8 55": 15,
+      "V4.8 56": 15,
+      "V4.8 57": 12,
+      "V4.8 58": 15,
+      "Averaged 64": 15
+    },
+    {
+      "Original 55": 45,
+      "Original 56": 45,
+      "Original 57": 31,
+      "Original 58": 37,
+      "V4.8 55": 45,
+      "V4.8 56": 45,
+      "V4.8 57": 45,
+      "V4.8 58": 45,
+      "Averaged 64": 37
+    },
+    {
+      "Original 55": 2,
+      "Original 56": 32,
+      "Original 57": 2,
+      "Original 58": 2,
+      "V4.8 55": 2,
+      "V4.8 56": 2,
+      "V4.8 57": 32,
+      "V4.8 58": 2,
+      "Averaged 64": 2
+    },
+    {
+      "Original 55": 19,
+      "Original 56": 0,
+      "Original 57": 0,
+      "Original 58": 0,
+      "V4.8 55": 0,
+      "V4.8 56": 19,
+      "V4.8 57": 19,
+      "V4.8 58": 0,
+      "Averaged 64": 19
+    }
+  ],
+  "fresh": {
+    "17": {
+      "Original 55": 12,
+      "Original 56": 12,
+      "Original 57": 7,
+      "Original 58": 7,
+      "V4.8 55": 7,
+      "V4.8 56": 7,
+      "V4.8 57": 7,
+      "V4.8 58": 7,
+      "Averaged 64": 7
+    },
+    "373": {
+      "Original 55": 0,
+      "Original 56": 9,
+      "Original 57": 9,
+      "Original 58": 9,
+      "V4.8 55": 9,
+      "V4.8 56": 9,
+      "V4.8 57": 9,
+      "V4.8 58": 9,
+      "Averaged 64": 9
+    },
+    "82": {
+      "Original 55": 0,
+      "Original 56": 0,
+      "Original 57": 6,
+      "Original 58": 0,
+      "V4.8 55": 0,
+      "V4.8 56": 6,
+      "V4.8 57": 6,
+      "V4.8 58": 6,
+      "Averaged 64": 0
+    },
+    "410": {
+      "Original 55": 49,
+      "Original 56": 49,
+      "Original 57": 49,
+      "Original 58": 49,
+      "V4.8 55": 49,
+      "V4.8 56": 49,
+      "V4.8 57": 49,
+      "V4.8 58": 35,
+      "Averaged 64": 49
+    },
+    "596": {
+      "Original 55": 7,
+      "Original 56": 7,
+      "Original 57": 7,
+      "Original 58": 7,
+      "V4.8 55": 50,
+      "V4.8 56": 7,
+      "V4.8 57": 7,
+      "V4.8 58": 7,
+      "Averaged 64": 7
+    },
+    "628": {
+      "Original 55": 33,
+      "Original 56": 32,
+      "Original 57": 32,
+      "Original 58": 32,
+      "V4.8 55": 32,
+      "V4.8 56": 32,
+      "V4.8 57": 32,
+      "V4.8 58": 32,
+      "Averaged 64": 32
+    },
+    "1146": {
+      "Original 55": 25,
+      "Original 56": 25,
+      "Original 57": 47,
+      "Original 58": 25,
+      "V4.8 55": 47,
+      "V4.8 56": 47,
+      "V4.8 57": 47,
+      "V4.8 58": 47,
+      "Averaged 64": 47
+    },
+    "992": {
+      "Original 55": 50,
+      "Original 56": 50,
+      "Original 57": 50,
+      "Original 58": 50,
+      "V4.8 55": 38,
+      "V4.8 56": 38,
+      "V4.8 57": 38,
+      "V4.8 58": 38,
+      "Averaged 64": 50
+    }
+  }
+}

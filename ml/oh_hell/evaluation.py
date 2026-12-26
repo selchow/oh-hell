@@ -11,7 +11,7 @@ import numpy as np
 
 from oh_hell import OhHellMatch, OhHellRound, Phase
 from oh_hell.encoding import (
-    OBS_SIZE, VOID_OBS_SIZE, COUNT_OBS_SIZE, action_to_bid, action_to_card, encode_action_mask, encode_observation,
+    OBS_SIZE, VOID_OBS_SIZE, COUNT_OBS_SIZE, HISTORY_OBS_SIZE, action_to_bid, action_to_card, encode_action_mask, encode_observation,
 )
 
 
@@ -56,7 +56,7 @@ class OnnxPolicy:
         self.session = ort.InferenceSession(str(path), options, providers=["CPUExecutionProvider"])
 
         self.width = self.session.get_inputs()[0].shape[1]
-        if self.width not in (OBS_SIZE, VOID_OBS_SIZE, COUNT_OBS_SIZE):
+        if self.width not in (OBS_SIZE, VOID_OBS_SIZE, COUNT_OBS_SIZE, HISTORY_OBS_SIZE):
             raise ValueError(f"Unsupported feature count: {self.width}")
 
     def logits(self, obs, mask):
@@ -70,10 +70,13 @@ class OnnxPolicy:
 
 
 class OnnxAgent(V2Agent):
-    def __init__(self, policy, *, hide_voids=False, hide_counts=False):
+    def __init__(self, policy, *, hide_voids=False, hide_counts=False, hide_history=False):
         super().__init__(policy)
         self.hide_voids = hide_voids
         self.hide_counts = hide_counts
+        self.hide_history = hide_history
+        if hide_history and policy.width != HISTORY_OBS_SIZE:
+            raise ValueError("Can only hide history on a history model")
         if hide_counts and policy.width != COUNT_OBS_SIZE:
             raise ValueError("Can only hide rank counts on a V3-B model")
         if hide_voids and policy.width < VOID_OBS_SIZE:
@@ -81,10 +84,11 @@ class OnnxAgent(V2Agent):
 
     def observation(self, view):
         obs = encode_observation(view, include_voids=self.policy.width >= VOID_OBS_SIZE,
-                                 include_counts=self.policy.width == COUNT_OBS_SIZE)
+                                 include_counts=self.policy.width == COUNT_OBS_SIZE,
+                                 include_history=self.policy.width == HISTORY_OBS_SIZE)
         if self.hide_voids:
             obs[OBS_SIZE:VOID_OBS_SIZE] = 0
-        if self.hide_counts:
+        if self.hide_counts or self.hide_history:
             obs[VOID_OBS_SIZE:] = 0
         return obs
 
@@ -108,24 +112,35 @@ class Result:
 
 
 def play(candidate: Agent, opponent: Agent, seed: int, seat: int) -> Result:
+    agents = [opponent] * 4
+    agents[seat] = candidate
+    return play_table(agents, seed)[seat]
+
+
+def play_table(agents, seed: int) -> tuple[Result, ...]:
+    """Play a full match with a specified agent per seat and return all results."""
+    if len(agents) != 4:
+        raise ValueError("Expected four seats")
     match = OhHellMatch(rng=random.Random(seed))
     # Opponent randomness cannot change subsequent deals or another seat's RNG.
     streams = [random.Random(f"{seed}/{i}") for i in range(4)]
-    rounds = []
+    rounds = [[] for _ in agents]
     while not match.is_over:
         rnd = match.current_round
         while rnd.phase != Phase.ROUND_OVER:
             player = rnd.current_player
-            agent = candidate if player == seat else opponent
+            agent = agents[player]
             choice = agent.choose(perspective(rnd), streams[player])
             if rnd.phase == Phase.BIDDING:
                 rnd.place_bid(choice)
             else:
                 rnd.play_card(choice)
-        rounds.append((rnd.hand_size, rnd.bids[seat], rnd.tricks_won[seat], rnd.round_scores[seat]))
+        for seat, history in enumerate(rounds):
+            history.append((rnd.hand_size, rnd.bids[seat], rnd.tricks_won[seat], rnd.round_scores[seat]))
         match.advance_round()
     winners = match.winners()
-    return Result(match.total_scores[seat], int(seat in winners) / len(winners), tuple(rounds))
+    return tuple(Result(match.total_scores[i], int(i in winners) / len(winners), tuple(history))
+                 for i, history in enumerate(rounds))
 
 
 def round_stats(rows):

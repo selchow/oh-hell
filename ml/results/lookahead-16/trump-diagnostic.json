@@ -1,0 +1,28 @@
+[
+  {
+    "case": "Made bid with one middle trump left",
+    "seed": 63,
+    "samples": 1024,
+    "rng": 1270400,
+    "opponent": "v3a-20m",
+    "averaged_choice": "7♥",
+    "makes": {
+      "3♣": 480,
+      "7♥": 709,
+      "5♠": 459
+    }
+  },
+  {
+    "case": "Made bid with one middle trump left",
+    "seed": 64,
+    "samples": 1024,
+    "rng": 1270400,
+    "opponent": "v3a-20m",
+    "averaged_choice": "7♥",
+    "makes": {
+      "3♣": 480,
+      "7♥": 709,
+      "5♠": 459
+    }
+  }
+]

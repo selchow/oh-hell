@@ -3,6 +3,7 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
+from report_metrics import outcome_table
 from statistics import mean
 import subprocess
 import sys
@@ -22,14 +23,15 @@ MATCH_SEED = 1_010_000
 OPPONENTS = ("v3a-20m", "v2", "heuristic")
 
 
-def study(seed, paths, hashes, cases, matches=1000, samples=2000, match_seed=MATCH_SEED):
+def study(seed, paths, hashes, cases, matches=1000, samples=2000, match_seed=MATCH_SEED, *, tournament_only=None):
     agents = {key: load(str(path), hashes) for key, path in paths.items()}
     report = dict(training_seed=seed, match_seed=match_seed, matches=matches,
                   sha256=hashes, scenarios=evaluate(agents, cases, 800000),
                   probes={k: diagnostics(a, cases) for k, a in agents.items()},
                   samples=samples, rollout_seed=800000, rollouts={}, tournaments={}, bank={})
+    lineup = {**agents, **(tournament_only or {})}
     for name in OPPONENTS:
-        report["tournaments"][name] = tournament(agents, load(name, hashes), matches, match_seed)
+        report["tournaments"][name] = tournament(lineup, load(name, hashes), matches, match_seed)
         print(f"{seed} finished {name}", flush=True)
     for key, agent in agents.items():
         report["rollouts"][key] = {
@@ -84,6 +86,7 @@ def summary(reports, depth=False):
         scores = [f'{mean(t[k]["score"]["mean"] for t in tables):.2f}' for k in keys]
         gaps = [interval([t[k]["paired_points"]["mean"] for t in tables]) for k in keys[1:]]
         lines.append("| " + " | ".join([opp, *scores, *gaps]) + " |")
+    lines += outcome_table(reports, dict(zip(keys, labels)))
     lines += ["", "## Middle trump / ace discard", "",
               "| Seed | Network | 2M | 5M | 10M | 15M | 20M |", "|---|---|---|---|---|---|---|"]
     for r in reports:

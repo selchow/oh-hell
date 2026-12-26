@@ -44,10 +44,12 @@ class OhHellEnv(gym.Env):
         seed: Optional[int] = None,
         include_voids: bool = False,
         include_counts: bool = False,
+        include_history: bool = False,
     ) -> None:
         super().__init__()
-        self.include_voids = include_voids or include_counts
+        self.include_voids = include_voids or include_counts or include_history
         self.include_counts = include_counts
+        self.include_history = include_history
         self.config: GameConfig = config or GameConfig()
         if self.config.num_players != 4:
             raise ValueError("OhHellEnv v1 requires a 4-player GameConfig")
@@ -70,7 +72,7 @@ class OhHellEnv(gym.Env):
         self.observation_space = spaces.Box(
             low=-1.0,
             high=1.0,
-            shape=(observation_size(include_voids, include_counts),),
+            shape=(observation_size(include_voids, include_counts, include_history),),
             dtype=np.float32,
         )
         self.action_space = spaces.Discrete(ACTION_SPACE_SIZE)
@@ -118,7 +120,7 @@ class OhHellEnv(gym.Env):
         # Advance any opponents who act before our agent's first turn (bidding).
         self._advance_opponents()
 
-        obs = encode_observation(self.round, include_voids=self.include_voids, include_counts=self.include_counts, seat=self.agent_seat)
+        obs = encode_observation(self.round, include_voids=self.include_voids, include_counts=self.include_counts, include_history=self.include_history, seat=self.agent_seat)
         info = {
             "hand_size": hand_size,
             "dealer": dealer,
@@ -130,6 +132,12 @@ class OhHellEnv(gym.Env):
         self,
         action: int,
     ) -> tuple[np.ndarray, float, bool, bool, dict[str, Any]]:
+        self.begin_step(action)
+        self._advance_opponents()
+        return self.finish_step()
+
+    def begin_step(self, action: int) -> None:
+        """Apply the learner move before scheduling any opponents."""
         if self.round is None:
             raise RuntimeError("Call reset() before step()")
         if self.round.phase == Phase.ROUND_OVER:
@@ -143,11 +151,11 @@ class OhHellEnv(gym.Env):
         # 1. Apply the learning agent's chosen action.
         apply_action(self.round, int(action))
 
-        # 2. Let opponents play until it is our turn again or the round ends.
-        self._advance_opponents()
-
-        # 3. Compute observation, reward, and termination status.
-        obs = encode_observation(self.round, include_voids=self.include_voids, include_counts=self.include_counts, seat=self.agent_seat)
+    def finish_step(self) -> tuple[np.ndarray, float, bool, bool, dict[str, Any]]:
+        """Read the next learner position or terminal outcome."""
+        assert self.round is not None
+        assert self.round.phase == Phase.ROUND_OVER or self.round.current_player == self.agent_seat
+        obs = encode_observation(self.round, include_voids=self.include_voids, include_counts=self.include_counts, include_history=self.include_history, seat=self.agent_seat)
         terminated = self.round.phase == Phase.ROUND_OVER
         reward = 0.0
         info: dict[str, Any] = {}
@@ -168,7 +176,8 @@ class OhHellEnv(gym.Env):
 
         return obs, reward, terminated, False, info
 
-    def _advance_opponents(self) -> None:
+    def _advance_opponents(self, pending=None) -> None:
+        """Stop at the learner, terminal state or one queued snapshot decision."""
         assert self.round is not None
         while (
             self.round.phase != Phase.ROUND_OVER
@@ -176,7 +185,20 @@ class OhHellEnv(gym.Env):
         ):
             seat = self.round.current_player
             assert seat is not None
-            opp_obs = encode_observation(self.round, include_voids=self.include_voids, include_counts=self.include_counts, seat=seat)
+            opponent = self._opponents[seat]
             opp_mask = encode_action_mask(self.round, seat=seat)
-            opp_action = self._opponents[seat].act(opp_obs, opp_mask, self._rng)
+            # Only snapshot policies opt in. Other policies may use their
+            # observation or maintain state even on a forced turn.
+            forced = getattr(opponent, "forced_action", None)
+            if forced is not None and np.count_nonzero(opp_mask) == 1:
+                opp_action = forced(opp_mask)
+            else:
+                opp_obs = encode_observation(
+                    self.round, include_voids=self.include_voids,
+                    include_counts=self.include_counts, include_history=self.include_history, seat=seat,
+                )
+                if pending is not None and hasattr(opponent, "act_batch"):
+                    pending.setdefault(opponent, []).append((self, opp_obs, opp_mask))
+                    return
+                opp_action = opponent.act(opp_obs, opp_mask, self._rng)
             apply_action(self.round, opp_action)

@@ -1,5 +1,6 @@
 """Summarize the four prespecified seed pairs after evaluate_counts.py."""
 from pathlib import Path
+from report_metrics import outcome_table
 import hashlib
 import json
 from statistics import mean, stdev
@@ -37,10 +38,7 @@ def main():
         a,b,m = scores
         lines.append(f"| {opp} | {mean(a):.2f} | {mean(b):.2f} | {mean(m):.2f} | "
                      f"{interval([y-x for x,y in zip(a,b)])} | {interval([x-y for x,y in zip(b,m)])} |")
-    lines += ["", "## Win shares", "", "| Three opponents | V3-A | V3-B | V3-B masked |", "|---|---:|---:|---:|"]
-    for opp in ("v3a-20m", "v2", "heuristic"):
-        shares = [mean(r["tournaments"][opp][k]["win_share"]["mean"] for r in reports) for k in keys]
-        lines.append(f"| {opp} | {shares[0]:.2%} | {shares[1]:.2%} | {shares[2]:.2%} |")
+    lines += outcome_table(reports, dict(zip(keys, ["V3-A", "V3-B", "V3-B masked"])))
     lines += ["", "Masked means only the 104 extra inputs were set to zero at inference. This tests sensitivity to removing a trained input under an unusual observation. The matched control tests whether adding it improves learning.", "",
               "## Paired results by seed", "",
               "| Seed | Δ vs V3-A bots | Δ vs V2 bots | Δ vs heuristic bots | 7♥ puzzle | Ace puzzle | Optimal openings / 2,652 |",

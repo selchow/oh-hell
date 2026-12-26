@@ -71,13 +71,7 @@ def run(item):
     return code
 
 
-if __name__ == "__main__":
-    import argparse
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--depth-study", action="store_true")
-    depth = parser.parse_args().depth_study
-    root, output = (DEPTH_ROOT, DEPTH_OUTPUT) if depth else (ROOT, OUTPUT)
-    jobs = plan(depth)
+def run_batch(root, output, jobs):
     if output.exists():
         sys.exit("Results already exist")
     root.mkdir()
@@ -87,3 +81,13 @@ if __name__ == "__main__":
     (root / "exit-codes.json").write_text(json.dumps(codes))
     if any(codes.values()):
         sys.exit("Check individual training logs")
+
+
+if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--depth-study", action="store_true")
+    depth = parser.parse_args().depth_study
+    root, output = (DEPTH_ROOT, DEPTH_OUTPUT) if depth else (ROOT, OUTPUT)
+    jobs = plan(depth)
+    run_batch(root, output, jobs)

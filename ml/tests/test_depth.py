@@ -27,7 +27,12 @@ def test_fresh_matched_depth_plan():
 def test_depth_summary_and_historical_report():
     folder = Path(__file__).resolve().parents[1] / "results/architecture"
     reports = [json.loads((folder / f"{seed}.json").read_text()) for seed in training.SEEDS]
-    assert evaluation.summary(reports) == (folder / "README.md").read_text()
+    # Preserve the historical report verbatim outside the added outcomes section.
+    current = evaluation.summary(reports)
+    before, added = current.split("\n## Final match outcomes\n")
+    metrics, after = added.split("\n## Middle trump / ace discard")
+    assert "| Points per match | Win share | Bid accuracy |" in metrics
+    assert before + "\n## Middle trump / ace discard" + after == (folder / "README.md").read_text()
     for r in reports:
         for t in r["tournaments"].values():
             t.update(d2=t["control"], d3=t["deep"], d4=t["wide"], d5=t["control"])

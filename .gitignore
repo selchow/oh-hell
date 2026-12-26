@@ -24,3 +24,7 @@ web/public/ort/
 .DS_Store
 .vscode/
 .idea/
+
+# Local experiment launch logs
+ml/results/*.log
+ml/results/*.err

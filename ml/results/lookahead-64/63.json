@@ -1,0 +1,379 @@
+{
+  "training_seed": 63,
+  "match_seed": 1270000,
+  "matches": 400,
+  "sha256": {
+    "checkpoints/depth60/d3-63/model_60000000.onnx": "2d1346625e356cd7e2ef1c2e944c1717a147777433692fa38327e5476b4edafd",
+    "v3a-20m": "2021debe964f2a7e4b44eda4c3a20eeff2a4ef2d23fb8b849d8c5e2a25e76c03"
+  },
+  "seconds": 100.60580133300391,
+  "samples": 64,
+  "max_cards": 3,
+  "searches": 4815,
+  "changes": 634,
+  "search_seconds": 87.22418337859563,
+  "tournaments": {
+    "v3a-20m": {
+      "averaged": {
+        "score": {
+          "mean": 82.5825,
+          "ci95": [
+            80.99954832265573,
+            84.16545167734427
+          ]
+        },
+        "win_share": {
+          "mean": 0.3625,
+          "ci95": [
+            0.31597246617852204,
+            0.40902753382147794
+          ]
+        },
+        "paired_points": {
+          "mean": 0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "paired_win_share": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "rounds": {
+          "count": 4000,
+          "points": 8.25825,
+          "bid": 1.315,
+          "exact": 0.73425,
+          "too_many": 0.16225,
+          "too_few": 0.1035
+        },
+        "by_size": {
+          "1": {
+            "count": 400,
+            "points": 8.94,
+            "bid": 0.175,
+            "exact": 0.88,
+            "too_many": 0.085,
+            "too_few": 0.035
+          },
+          "2": {
+            "count": 400,
+            "points": 8.59,
+            "bid": 0.4,
+            "exact": 0.8275,
+            "too_many": 0.1275,
+            "too_few": 0.045
+          },
+          "3": {
+            "count": 400,
+            "points": 7.375,
+            "bid": 0.6225,
+            "exact": 0.7,
+            "too_many": 0.185,
+            "too_few": 0.115
+          },
+          "4": {
+            "count": 400,
+            "points": 7.26,
+            "bid": 0.9925,
+            "exact": 0.6625,
+            "too_many": 0.22,
+            "too_few": 0.1175
+          },
+          "5": {
+            "count": 400,
+            "points": 8.0825,
+            "bid": 1.165,
+            "exact": 0.7275,
+            "too_many": 0.1575,
+            "too_few": 0.115
+          },
+          "6": {
+            "count": 400,
+            "points": 8.0875,
+            "bid": 1.51,
+            "exact": 0.705,
+            "too_many": 0.175,
+            "too_few": 0.12
+          },
+          "7": {
+            "count": 400,
+            "points": 8.345,
+            "bid": 1.73,
+            "exact": 0.7125,
+            "too_many": 0.165,
+            "too_few": 0.1225
+          },
+          "8": {
+            "count": 400,
+            "points": 8.485,
+            "bid": 1.8825,
+            "exact": 0.715,
+            "too_many": 0.1725,
+            "too_few": 0.1125
+          },
+          "9": {
+            "count": 400,
+            "points": 8.67,
+            "bid": 2.1675,
+            "exact": 0.7125,
+            "too_many": 0.135,
+            "too_few": 0.1525
+          },
+          "10": {
+            "count": 400,
+            "points": 8.7475,
+            "bid": 2.505,
+            "exact": 0.7,
+            "too_many": 0.2,
+            "too_few": 0.1
+          }
+        }
+      },
+      "simulation": {
+        "score": {
+          "mean": 83.0175,
+          "ci95": [
+            81.43646846947118,
+            84.59853153052882
+          ]
+        },
+        "win_share": {
+          "mean": 0.37625,
+          "ci95": [
+            0.3292881561190177,
+            0.42321184388098226
+          ]
+        },
+        "paired_points": {
+          "mean": 0.435,
+          "ci95": [
+            -0.15806059156140012,
+            1.0280605915614
+          ]
+        },
+        "paired_win_share": {
+          "mean": 0.01375,
+          "ci95": [
+            -0.01012145491270113,
+            0.03762145491270113
+          ]
+        },
+        "rounds": {
+          "count": 4000,
+          "points": 8.30175,
+          "bid": 1.315,
+          "exact": 0.73775,
+          "too_many": 0.15975,
+          "too_few": 0.1025
+        },
+        "by_size": {
+          "1": {
+            "count": 400,
+            "points": 8.94,
+            "bid": 0.175,
+            "exact": 0.88,
+            "too_many": 0.085,
+            "too_few": 0.035
+          },
+          "2": {
+            "count": 400,
+            "points": 8.4525,
+            "bid": 0.4,
+            "exact": 0.815,
+            "too_many": 0.1425,
+            "too_few": 0.0425
+          },
+          "3": {
+            "count": 400,
+            "points": 7.4025,
+            "bid": 0.6225,
+            "exact": 0.7025,
+            "too_many": 0.19,
+            "too_few": 0.1075
+          },
+          "4": {
+            "count": 400,
+            "points": 7.4175,
+            "bid": 0.9925,
+            "exact": 0.6775,
+            "too_many": 0.2125,
+            "too_few": 0.11
+          },
+          "5": {
+            "count": 400,
+            "points": 8.1025,
+            "bid": 1.165,
+            "exact": 0.73,
+            "too_many": 0.15,
+            "too_few": 0.12
+          },
+          "6": {
+            "count": 400,
+            "points": 8.0975,
+            "bid": 1.51,
+            "exact": 0.705,
+            "too_many": 0.1725,
+            "too_few": 0.1225
+          },
+          "7": {
+            "count": 400,
+            "points": 8.38,
+            "bid": 1.73,
+            "exact": 0.715,
+            "too_many": 0.1575,
+            "too_few": 0.1275
+          },
+          "8": {
+            "count": 400,
+            "points": 8.5175,
+            "bid": 1.8825,
+            "exact": 0.7175,
+            "too_many": 0.1625,
+            "too_few": 0.12
+          },
+          "9": {
+            "count": 400,
+            "points": 8.8275,
+            "bid": 2.1675,
+            "exact": 0.725,
+            "too_many": 0.1275,
+            "too_few": 0.1475
+          },
+          "10": {
+            "count": 400,
+            "points": 8.88,
+            "bid": 2.505,
+            "exact": 0.71,
+            "too_many": 0.1975,
+            "too_few": 0.0925
+          }
+        }
+      },
+      "original": {
+        "score": {
+          "mean": 81.105,
+          "ci95": [
+            79.50609929496501,
+            82.703900705035
+          ]
+        },
+        "win_share": {
+          "mean": 0.3625,
+          "ci95": [
+            0.31571451529643657,
+            0.4092854847035634
+          ]
+        },
+        "paired_points": {
+          "mean": -1.4775,
+          "ci95": [
+            -2.6739717881440255,
+            -0.2810282118559748
+          ]
+        },
+        "paired_win_share": {
+          "mean": 0.0,
+          "ci95": [
+            -0.0449654838386301,
+            0.0449654838386301
+          ]
+        },
+        "rounds": {
+          "count": 4000,
+          "points": 8.1105,
+          "bid": 1.3165,
+          "exact": 0.72225,
+          "too_many": 0.16625,
+          "too_few": 0.1115
+        },
+        "by_size": {
+          "1": {
+            "count": 400,
+            "points": 8.94,
+            "bid": 0.175,
+            "exact": 0.88,
+            "too_many": 0.085,
+            "too_few": 0.035
+          },
+          "2": {
+            "count": 400,
+            "points": 8.56,
+            "bid": 0.395,
+            "exact": 0.825,
+            "too_many": 0.13,
+            "too_few": 0.045
+          },
+          "3": {
+            "count": 400,
+            "points": 7.4275,
+            "bid": 0.6325,
+            "exact": 0.705,
+            "too_many": 0.175,
+            "too_few": 0.12
+          },
+          "4": {
+            "count": 400,
+            "points": 7.05,
+            "bid": 1.0125,
+            "exact": 0.6425,
+            "too_many": 0.2225,
+            "too_few": 0.135
+          },
+          "5": {
+            "count": 400,
+            "points": 7.9725,
+            "bid": 1.165,
+            "exact": 0.7175,
+            "too_many": 0.1475,
+            "too_few": 0.135
+          },
+          "6": {
+            "count": 400,
+            "points": 7.8225,
+            "bid": 1.505,
+            "exact": 0.685,
+            "too_many": 0.175,
+            "too_few": 0.14
+          },
+          "7": {
+            "count": 400,
+            "points": 8.565,
+            "bid": 1.71,
+            "exact": 0.7325,
+            "too_many": 0.16,
+            "too_few": 0.1075
+          },
+          "8": {
+            "count": 400,
+            "points": 8.4025,
+            "bid": 1.8975,
+            "exact": 0.7075,
+            "too_many": 0.1725,
+            "too_few": 0.12
+          },
+          "9": {
+            "count": 400,
+            "points": 8.1,
+            "bid": 2.1625,
+            "exact": 0.6675,
+            "too_many": 0.17,
+            "too_few": 0.1625
+          },
+          "10": {
+            "count": 400,
+            "points": 8.265,
+            "bid": 2.51,
+            "exact": 0.66,
+            "too_many": 0.225,
+            "too_few": 0.115
+          }
+        }
+      }
+    }
+  }
+}

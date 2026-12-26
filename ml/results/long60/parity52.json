@@ -1,0 +1,62 @@
+{
+  "checkpoints/long60/plain3-52/model_2000000.onnx": {
+    "batch_max": 3.814697265625e-06
+  },
+  "checkpoints/long60/residual5-52/model_2000000.onnx": {
+    "batch_max": 4.76837158203125e-06
+  },
+  "checkpoints/long60/plain3-52/model_5000000.onnx": {
+    "batch_max": 7.62939453125e-06
+  },
+  "checkpoints/long60/residual5-52/model_5000000.onnx": {
+    "batch_max": 5.245208740234375e-06
+  },
+  "checkpoints/long60/plain3-52/model_10000000.onnx": {
+    "batch_max": 7.62939453125e-06
+  },
+  "checkpoints/long60/residual5-52/model_10000000.onnx": {
+    "batch_max": 8.58306884765625e-06
+  },
+  "checkpoints/long60/plain3-52/model_15000000.onnx": {
+    "batch_max": 5.7220458984375e-06
+  },
+  "checkpoints/long60/residual5-52/model_15000000.onnx": {
+    "batch_max": 1.0728836059570312e-05
+  },
+  "checkpoints/long60/plain3-52/model_20000000.onnx": {
+    "batch_max": 7.62939453125e-06
+  },
+  "checkpoints/long60/residual5-52/model_20000000.onnx": {
+    "batch_warning": "PyTorch vs ONNX Runtime mismatch: max_diff=1.62e-05 > atol=1.00e-05",
+    "single_max": 1.4662742614746094e-05,
+    "legal_actions_matched": 2048,
+    "max_prob_gap": 3.2782554626464844e-06
+  },
+  "checkpoints/long60/plain3-52/model_30000000.onnx": {
+    "batch_max": 7.62939453125e-06
+  },
+  "checkpoints/long60/residual5-52/model_30000000.onnx": {
+    "batch_warning": "PyTorch vs ONNX Runtime mismatch: max_diff=1.45e-05 > atol=1.00e-05",
+    "single_max": 1.6689300537109375e-05,
+    "legal_actions_matched": 2048,
+    "max_prob_gap": 4.6193599700927734e-06
+  },
+  "checkpoints/long60/plain3-52/model_40000000.onnx": {
+    "batch_max": 6.9141387939453125e-06
+  },
+  "checkpoints/long60/residual5-52/model_40000000.onnx": {
+    "batch_max": 1.1444091796875e-05
+  },
+  "checkpoints/long60/plain3-52/model_50000000.onnx": {
+    "batch_max": 1.1444091796875e-05
+  },
+  "checkpoints/long60/residual5-52/model_50000000.onnx": {
+    "batch_max": 1.3828277587890625e-05
+  },
+  "checkpoints/long60/plain3-52/model_60000000.onnx": {
+    "batch_max": 1.1444091796875e-05
+  },
+  "checkpoints/long60/residual5-52/model_60000000.onnx": {
+    "batch_max": 1.1444091796875e-05
+  }
+}

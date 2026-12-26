@@ -2,23 +2,40 @@
 
 [Experiment log](EXPERIMENT_LOG.md) · [Project context](PROJECT_CONTEXT.md) · [Evaluation methods](ml/EVALUATION.md)
 
-**Current priority · Choose a strong baseline architecture.** Every feature, reward and training comparison depends on it. Keep V3-A 20M as the frozen benchmark and V2 as the browser default while we investigate.
+**Active · [Card scorer width](ml/train_v4_scorer.py).** Compare 128, 384 and 512 with the frozen V4.8 scorer of 256. Keep strategy at 96. Confirm promising widths on additional seeds. Consider a separate scorer depth experiment with comparable parameter counts and a narrower suit encoder test. Keep the suit-averaged original as the strength benchmark.
 
-## Running · How much depth helps?
+**Simulation · [Search depth complete](ml/results/search-depth-64/README.md).** No clear gain at 64 samples. Replay changed moves with independent samples and compare small versus large estimated advantages before testing selective overrides on fresh deals. Keep Deep Coach separate.
 
-The [first architecture study](ml/results/architecture/README.md) gave us a reason to replicate. All four three-layer policies chose the 7♥ lead, but the average score gain against V3-A was small and uncertain. One explanation is that depth helps combine bid, trick and trump information. Another is that the policies learned a broad preference for shedding trump that fails in other hands.
+**Evaluation · [Modern panel](ml/EVALUATION.md#modern-opponent-panel).** Include the stronger, mixed and direct tables in architecture comparisons. Review the queued scorer panel when it finishes. Refresh tactical sources as models evolve. Reserve fresh deals and unused opponent lineups for promotion before changing training opponents.
 
-- **Design.** Train 2, 3, 4 and 5 hidden layers in both policy and value networks, each 384 units wide. Use fresh seeds 47–50, 475 V3-A inputs, the same annealed entropy schedule and 20M steps each. Keep rollouts out of training.
-- **Cost.** 16 runs, 320M steps, four concurrent trainers, 80 checkpoint exports and 48,000 evaluation matches. Budget roughly half a day on the current Mac, subject to deeper networks' throughput. Equal steps can cost different amounts of time.
-- **Primary question.** Does the three-layer gain in mean match points against three frozen V3-A bots replicate against a freshly trained two-layer baseline? Compare four and five layers to both two and three. Treat the search for the best depth as exploratory.
-- **Checks.** Examine paired differences by training seed, win share, other opponents, the decision bank and puzzle retention at five milestones. Record wall time. [Protocol and commands](ml/EVALUATION.md#depth-sweep).
-- **Decision.** Favor the smallest model with reproducible gains across seeds and acceptable training and inference costs. If estimates overlap materially, spend the next budget on fresh pairs for the closest contenders. Keep an independent set of deals for confirmation before promotion.
+## Research process and next experiments
+
+1. **Inspect learning alongside strength.** [Training diagnostics](ml/EVALUATION.md#training-diagnostics) are available for new runs. Track exploration by phase and hand size, critic quality, policy changes and gradient clipping. Investigate changes near tactical regressions before attributing them to a particular cause.
+2. **Separate bidding and playing.** Cross the original and V4 bidders with both card players on identical deals. Also assign the same legal bids, then perturb by one where legal. Compare exact bids, points and over/under rates by hand size. Check for strategies that depend on the model's own bidder before adding a bidding layer.
+3. **Finish architecture screening.** Test scorer width, then consider scorer depth at similar parameter counts, narrower suit encoders and two versus three strategy layers. Keep the other components fixed.
+4. **Tune PPO on a stable baseline.** Start with learning rate and epoch count. Then vary final entropy, batch size and GAE lambda separately. Track policy movement and throughput. Before adding diverse self-play opponents, reserve independent opponents and deals for evaluation.
+5. **Compare learning curves.** Take two or three finalists to longer budgets. Report both equal steps and equal elapsed time on comparable hardware loads. Keep schedules explicit. Check whether a slower learner overtakes the screening winner.
+6. **Improve hidden-hand estimates.** Test whether weighting legal samples by observed bids and voluntary plays improves prediction on unseen games. Recheck tactical conclusions across multiple continuation policies before using search to override moves.
+7. **Study human play when available.** Offer opt-in local game review and replay positions where people and models disagree. Keep personal histories out of Git. Use small samples to find cases for investigation.
+
+### Model selection
+
+Screen on two matched training seeds and confirm promising changes on additional seeds. Freeze finalists before evaluating on fresh deals and unused opponent combinations. Keep the strongest established player distinct from the current research baseline. Record cost, uncertainty, failure cases and decisions in the experiment log. The heuristic star in the training log is a progress marker. Use fixed milestones for study comparisons.
+
+## Prior studies and training setup
+
+The [60M study](ml/results/long60/README.md) favored plain three over residual five on both seeds at all five measured budgets against V3-A. Plain three took about 23% less elapsed time. Keep it as the working architecture. Before promoting a model compare with the older two-layer 60M on the same deals.
+
+- [Short profile](ml/results/rollout-profile.jsonl) found opponent decisions took 40% of measured time. [Forced opponent shortcut](ml/results/forced.jsonl) enabled after matching final weights in two short runs. [32 environments](ml/results/env-count/README.md) saved 12.4% training time with no observed average strength loss across four seed pairs. Use 32 explicitly for future speed experiments. Keep eight for historical controls. [Snapshot batching](ml/results/batched/README.md) saved only 1.2% in concurrent runs and had inconclusive score changes. Pause opponent batching.
+- [Multicore screen](ml/results/multicore.jsonl) favored four workers on both seeds. [Full pool](ml/results/multicore-full.jsonl) compared four against in-process simulation. [Matched 20M study](ml/results/multicore/README.md) saved 14.3% wall time without a clear score change. Recommend 32 games and four workers for isolated runs. Keep serial defaults for reproduction. Concurrent trainers need separate benchmarking.
+- [Plain depth at 60M](ml/results/depth60/comparison.md) favored three layers for overall strength and time. Five learned the two puzzles earlier. The subsequent [opponent history study](ml/results/history-restart1/README.md) kept the 475-input baseline.
+- A lower-cost diagnostic is swapping frozen two- and five-layer bidders and card players to isolate where the long-round deficit arises. Keep independent deals for confirmation before promotion.
 
 ## Order of work
 
 | Priority | Question and proposed experiment | Dependency and rough cost |
 |---|---|---|
-| 1 · Architecture | Finish the depth sweep. If deeper plain networks plateau or regress, test residual connections at a matched depth. Consider a shared per-card encoder if rank and suit generalization remains weak. | Depth results first. A two-arm replication with four seeds costs 160M steps at today's budget. |
+| 1 · Architecture | Plain three selected after the 60M comparison. Consider a shared per-card encoder if rank and suit generalization remains weak. | A two-arm replication with four seeds costs 160M steps at today's budget. |
 | 2 · Training efficiency | Profile game simulation, observations, policy inference and PPO updates separately. Compare batching or parallel environments with the current single-run speed. Consider compiled code for a measured bottleneck. | Benchmark the chosen network. Start with short runs and verify legality, policy parity where applicable, and learning curves before a full study. |
 | 3 · Richer information | Does remembering who played each card beat the current played-card set? Add public player attribution first, then test ordered history, opponent modeling, hidden-card inference and lookahead separately. | Stable architecture and an information-leakage test. Budget one matched comparison per change. Measure extra inference time for search. |
 | 4 · Customizable rules | Can one policy play both the current game and a variant restricting the dealer's bid? Pass the rule explicitly and mask illegal bids. Evaluate each variant separately against specialist policies. | Specify the restriction and test engine, replay and browser parity first. Budget a mixed-rule policy and two specialists per seed. |
@@ -33,3 +50,22 @@ The [first architecture study](ml/results/architecture/README.md) gave us a reas
 **Engineering.** Track steps per second for one run and total throughput for a batch separately. Speed up evaluation, preserve reproducible seeds and hashes, and keep Python, ONNX and browser choices aligned. Coach Mode can eventually show simulated outcomes alongside policy preferences.
 
 When a study closes, add its result and uncertainty to the [experiment log](EXPERIMENT_LOG.md), retain raw evidence, and update the active question here.
+
+
+### Future rule variants and depth
+
+The engine supports dealer_hook and must_break_trump. The current observation
+tracks whether trump has broken but lacks both rule settings. Test a shared
+policy with explicit flags and legal action masks on all four combinations.
+Compare depths on the same mix of rules and deals, then compare with specialists
+per variant. Include decisions with identical legal actions where an upcoming
+restriction changes the value of a play. This separates strategic adaptation
+from merely avoiding illegal actions. More depth helping is a hypothesis.
+
+### Reporting and match objectives
+
+Show points per match, win share and bid accuracy together by opponent lineup. Keep the current round score policy as the baseline. A future test could compare it with a standings-aware policy on identical deals, especially late rounds where maximizing expected points and winning may favor different plays. Measure any tradeoff before changing the objective.
+
+### Suit symmetry and shared encoding
+
+[Suit swap diagnostic](ml/results/suit-swap-20m-detail.json) found label sensitivity. [Six-way averaging](ml/results/suit-average-60m/README.md) improved both frozen models against V3-A. V4 tests a shared suit encoder with symmetric pooling and a shared card scorer. Compare against both original and averaged inference at matched budgets. No architecture change adopted.

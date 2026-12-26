@@ -1,0 +1,111 @@
+{
+  "sha256": {
+    "checkpoints/v4-narrow-restart/w96/55/model_20000000.onnx": "868de83f642f4298d3e990abbb92c67b778d3f3ad22611a995aa29f08423780c"
+  },
+  "examples": [
+    {
+      "position": {
+        "name": "Made bid with one middle trump left",
+        "simulate": true,
+        "hands": [
+          [
+            "8H",
+            "7H",
+            "3C",
+            "5S"
+          ],
+          [
+            "KD",
+            "AC",
+            "4S",
+            "2C"
+          ],
+          [
+            "5D",
+            "9C",
+            "3S",
+            "KH"
+          ],
+          [
+            "4D",
+            "7C",
+            "AS",
+            "6H"
+          ]
+        ],
+        "dealer": 0,
+        "trump": "2H",
+        "bids": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "plays": [
+          "KD",
+          "5D",
+          "4D",
+          "8H"
+        ]
+      },
+      "seat": 0,
+      "policy_weights": {
+        "7♥": 0.8743831381495473,
+        "5♠": 0.015501386253071396,
+        "3♣": 0.11011547559738143
+      }
+    },
+    {
+      "position": {
+        "name": "Made bid with one middle trump left",
+        "simulate": true,
+        "hands": [
+          [
+            "8H",
+            "7H",
+            "3C",
+            "5S"
+          ],
+          [
+            "KD",
+            "AC",
+            "4S",
+            "2C"
+          ],
+          [
+            "5D",
+            "9C",
+            "3S",
+            "KH"
+          ],
+          [
+            "4D",
+            "7C",
+            "AS",
+            "6H"
+          ]
+        ],
+        "dealer": 0,
+        "trump": "2H",
+        "bids": [
+          1,
+          1,
+          1,
+          2
+        ],
+        "plays": [
+          "KD",
+          "5D",
+          "4D",
+          "8H"
+        ]
+      },
+      "seat": 0,
+      "policy_weights": {
+        "7♥": 0.0024354439461314868,
+        "5♠": 0.009732647557789938,
+        "3♣": 0.9878319084960786
+      }
+    }
+  ]
+}

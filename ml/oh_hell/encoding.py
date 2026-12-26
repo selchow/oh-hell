@@ -77,9 +77,14 @@ VOID_OBS_SIZE = OBS_SIZE + (V1_NUM_PLAYERS - 1) * NUM_SUITS
 SLICE_HIGHER = slice(VOID_OBS_SIZE, VOID_OBS_SIZE + NUM_CARDS)
 SLICE_LOWER = slice(SLICE_HIGHER.stop, SLICE_HIGHER.stop + NUM_CARDS)
 COUNT_OBS_SIZE = SLICE_LOWER.stop
+HISTORY_OBS_SIZE = VOID_OBS_SIZE + (V1_NUM_PLAYERS - 1) * NUM_CARDS
 
 
-def observation_size(include_voids=False, include_counts=False):
+def observation_size(include_voids=False, include_counts=False, include_history=False):
+    if include_history:
+        if include_counts:
+            raise ValueError("History and counts are separate experiments")
+        return HISTORY_OBS_SIZE
     if include_counts:
         return COUNT_OBS_SIZE
     return VOID_OBS_SIZE if include_voids else OBS_SIZE
@@ -249,9 +254,9 @@ def _fill_voids(rnd: OhHellRound, seat: int, flags: np.ndarray) -> None:
 def encode_observation(
     rnd: OhHellRound,
     seat: Optional[int] = None,
-    *, include_voids: bool = False, include_counts: bool = False,
+    *, include_voids: bool = False, include_counts: bool = False, include_history: bool = False,
 ) -> np.ndarray:
-    """V3-B counts imply the V3-A void prefix. Unseen includes undealt cards."""
+    """Both counts and opponent history extend the V3-A void prefix."""
     if rnd.num_players != V1_NUM_PLAYERS:
         raise ValueError(
             f"v2 encoder requires {V1_NUM_PLAYERS} players, got {rnd.num_players}"
@@ -265,7 +270,7 @@ def encode_observation(
         seat = rnd.current_player if rnd.current_player is not None else 0
 
     trump_suit = rnd.trump_suit
-    obs = np.zeros(observation_size(include_voids, include_counts), dtype=np.float32)
+    obs = np.zeros(observation_size(include_voids, include_counts, include_history), dtype=np.float32)
     canon = _CANON[trump_suit]
     known = _CARD_BITS[rnd.trump_card]
 
@@ -312,6 +317,15 @@ def encode_observation(
     for card in rnd.played_cards:
         known |= _CARD_BITS[card]
         obs[played_start + canon[card]] = 1.0
+
+    # The existing played set includes our cards too. Only add the three
+    # opponents, in the same relative seat order as the current trick.
+    if include_history:
+        for trick in rnd.completed_tricks:
+            for player, card in trick.plays:
+                relative = (player - seat) % V1_NUM_PLAYERS
+                if relative:
+                    obs[VOID_OBS_SIZE + (relative - 1) * NUM_CARDS + canon[card]] = 1.0
 
     # 5. Current trick cards by relative seat 1..3 (canonical one-hot)
     for player, card in rnd.current_trick:
@@ -389,7 +403,7 @@ def encode_observation(
     obs[IDX_MY_VOID_SUITS] = void_non_trump / 3.0
     obs[IDX_CAN_BEAT_TRICK] = 1.0 if can_beat else 0.0
 
-    if include_voids or include_counts:
+    if include_voids or include_counts or include_history:
         _fill_voids(rnd, seat, obs[OBS_SIZE:VOID_OBS_SIZE].reshape(-1, NUM_SUITS))
     return obs
 

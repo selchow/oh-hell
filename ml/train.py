@@ -28,6 +28,8 @@ from stable_baselines3.common.callbacks import BaseCallback
 from stable_baselines3.common.vec_env import DummyVecEnv
 
 from oh_hell.env import OhHellEnv
+from oh_hell.residual import ResidualPolicy
+from oh_hell.suit_policy import SuitPolicy
 from oh_hell.policies import (
     HeuristicPolicy,
     Policy,
@@ -62,12 +64,14 @@ def evaluate_policy(
     seed: int = 10_000,
     include_voids: bool = False,
     include_counts: bool = False,
+    include_history: bool = False,
 ) -> EvalMetrics:
     """Evaluate `agent` over `num_rounds` against 3 copies of `opponent`."""
     env = OhHellEnv(
         hand_sizes=hand_sizes,
         include_voids=include_voids,
         include_counts=include_counts,
+        include_history=include_history,
         opponent_sampler=lambda _rng: opponent,
         seed=seed,
     )
@@ -110,14 +114,19 @@ class SelfPlayAndEvalCallback(BaseCallback):
         include_voids: bool,
         milestones: dict[int, Path] | None = None,
         include_counts: bool = False,
+        include_history: bool = False,
         entropy_schedule: Callable[[int], float] | None = None,
+        publish_snapshot: Callable[[SB3PolicyWrapper, int], None] | None = None,
     ) -> None:
         super().__init__()
         self.include_voids = include_voids
         self.include_counts = include_counts
+        self.include_history = include_history
+        self.diagnostics = None
         self.entropy_schedule = entropy_schedule
         self.milestones = dict(milestones or {})
         self.pool = pool
+        self.publish_snapshot = publish_snapshot
         self.hand_sizes = tuple(hand_sizes)
         self.snapshot_every = snapshot_every
         self.eval_every = eval_every
@@ -134,15 +143,15 @@ class SelfPlayAndEvalCallback(BaseCallback):
         det_agent = SB3PolicyWrapper(self.model, deterministic=True, clone=False)
         vs_rand = evaluate_policy(
             det_agent, self._random_opp, self.hand_sizes, self.eval_rounds, seed=1001,
-            include_voids=self.include_voids, include_counts=self.include_counts,
+            include_voids=self.include_voids, include_counts=self.include_counts, include_history=self.include_history,
         )
         vs_heur = evaluate_policy(
             det_agent, self._heuristic_opp, self.hand_sizes, self.eval_rounds, seed=2002,
-            include_voids=self.include_voids, include_counts=self.include_counts,
+            include_voids=self.include_voids, include_counts=self.include_counts, include_history=self.include_history,
         )
         vs_self = evaluate_policy(
             det_agent, det_agent, self.hand_sizes, self.eval_rounds, seed=3003,
-            include_voids=self.include_voids, include_counts=self.include_counts,
+            include_voids=self.include_voids, include_counts=self.include_counts, include_history=self.include_history,
         )
         elapsed = time.perf_counter() - self.start_time
         fps = self.num_timesteps / max(elapsed, 1e-6)
@@ -165,14 +174,25 @@ class SelfPlayAndEvalCallback(BaseCallback):
     def _on_training_start(self) -> None:
         self._log_eval("step 0", save_if_best=False)
 
+    def _on_rollout_start(self) -> None:
+        if self.diagnostics:
+            self.diagnostics.after_update(self.model)
+
+    def _on_training_end(self) -> None:
+        self._on_rollout_start()
+
     def _on_rollout_end(self) -> None:
         # PPO uses ent_coef during the update immediately after this callback.
         if self.entropy_schedule is not None:
             self.model.ent_coef = self.entropy_schedule(self.num_timesteps)
+        if self.diagnostics:
+            self.diagnostics.before_update(self.model)
 
     def _on_step(self) -> bool:
         if self.num_timesteps >= self._next_snapshot:
             self.pool.add_snapshot(self.model)
+            if self.publish_snapshot is not None:
+                self.publish_snapshot(self.pool.snapshots[-1], len(self.pool.snapshots))
             self._next_snapshot += self.snapshot_every
 
         # Save the same policy used for evaluation, before the next PPO update.
@@ -204,17 +224,33 @@ def parse_args(argv=None) -> argparse.Namespace:
         help="Hand sizes to sample during training (default: 1..10 full ladder)",
     )
     parser.add_argument("--include-voids", action="store_true", help="Train V3-A with public opponent voids")
+    parser.add_argument("--include-history", action="store_true",
+                        help="Add completed cards by opponent seat to V3-A")
     parser.add_argument("--include-counts", action="store_true",
                         help="Train V3-B with voids and per-card unseen higher/lower counts")
     parser.add_argument("--timesteps", type=int, default=2_000_000)
+    parser.add_argument("--batch-opponents", action="store_true",
+                        help="Group simultaneous opponent moves by frozen policy")
+    parser.add_argument("--sim-workers", type=int, default=0,
+                        help="Simulation subprocesses per learner (0 keeps in-process simulation)")
     parser.add_argument("--n-envs", type=int, default=8)
     parser.add_argument("--net-width", type=int, default=384)
+    parser.add_argument("--suit-max", action="store_true", help="Append side-suit maxima to summed embeddings")
+    parser.add_argument("--suit-depth", type=int, default=1, help="Shared encoder layers before pooling")
+    parser.add_argument("--suit-width", type=int, default=64, help="V4 features per suit")
+    parser.add_argument("--card-width", type=int, default=128, help="V4 card scoring layer size")
+    parser.add_argument("--suit-policy", action="store_true",
+                        help="V4 shared suit encoder, pooled strategy and shared card scores")
+    parser.add_argument("--residual", action="store_true",
+                        help="Add identity shortcuts around hidden pairs after layer one")
     parser.add_argument("--net-depth", type=int, default=2, help="Hidden layers per policy/value network")
     parser.add_argument("--ent-coef", type=float, default=0.005)
     parser.add_argument("--initial-entropy", type=float, help="Initial coefficient, annealed to --ent-coef")
     parser.add_argument("--entropy-decay-steps", type=int)
     parser.add_argument("--lr-decay-steps", type=int, help="Hold final learning rate after this step")
     parser.add_argument("--snapshot-every", type=int, default=100_000)
+    parser.add_argument("--diagnostics-every", type=int, default=100_000,
+                        help="Sample PPO diagnostics every N steps, or use 0 to disable")
     parser.add_argument("--eval-every", type=int, default=200_000)
     parser.add_argument("--eval-rounds", type=int, default=500)
     parser.add_argument("--seed", type=int, default=42)
@@ -226,6 +262,26 @@ def parse_args(argv=None) -> argparse.Namespace:
     parser.add_argument("--milestones", type=int, nargs="+", default=[],
                         help="Keep checkpoints at these training steps (rounded up to a vector step)")
     args = parser.parse_args(argv)
+    if args.diagnostics_every < 0:
+        parser.error("Use a nonnegative diagnostic interval")
+    if args.n_envs < 1 or not 0 <= args.sim_workers <= args.n_envs:
+        parser.error("Use positive --n-envs and 0 to n-envs simulation workers")
+    if args.sim_workers and args.batch_opponents:
+        parser.error("Grouped simulation currently uses serial opponents within each worker")
+    if args.suit_max and not args.suit_policy:
+        parser.error("--suit-max requires --suit-policy")
+    if args.suit_depth < 1 or (not args.suit_policy and args.suit_depth != 1):
+        parser.error("Positive --suit-depth requires --suit-policy when changed")
+    if min(args.suit_width, args.card_width) <= 0:
+        parser.error("Suit and card widths must be positive")
+    if not args.suit_policy and (args.suit_width, args.card_width) != (64, 128):
+        parser.error("Use --suit-policy for suit or card widths")
+    if args.suit_policy:
+        if args.residual or args.include_history or args.include_counts or args.net_depth < 1:
+            parser.error("V4 requires a plain strategy network and the V3-A inputs")
+        args.include_voids = True
+    if args.residual and args.net_depth < 3:
+        parser.error("--residual needs at least three hidden layers")
     if args.net_width <= 0 or args.net_depth <= 0:
         parser.error("Network width and depth must be positive")
     if (args.initial_entropy is None) != (args.entropy_decay_steps is None):
@@ -235,11 +291,27 @@ def parse_args(argv=None) -> argparse.Namespace:
             parser.error("Decay steps must be positive and within the training budget")
     if any(t <= 0 or t > args.timesteps for t in args.milestones):
         parser.error("Milestones must be positive and within the training budget")
-    if args.include_counts:
+    if args.include_counts and args.include_history:
+        parser.error("Choose either history or counts")
+    if args.include_counts or args.include_history:
         args.include_voids = True
-    args.version = "v3b" if args.include_counts else ("v3a" if args.include_voids else "v2")
+    args.version = "history" if args.include_history else "v3b" if args.include_counts else ("v3a" if args.include_voids else "v2")
+    if args.suit_policy:
+        args.version = "v4"
     if args.save_path is None:
         suffix = "" if (args.net_depth, args.net_width) == (2, 384) else f"_{args.net_depth}x{args.net_width}"
+        if args.suit_max:
+            suffix += "_summax"
+        if args.suit_depth != 1:
+            suffix += f"_sd{args.suit_depth}"
+        if args.suit_policy and (args.suit_width, args.card_width) != (64, 128):
+            suffix += f"_s{args.suit_width}_c{args.card_width}"
+        if args.residual:
+            suffix += "_residual"
+        if args.batch_opponents:
+            suffix += "_batched"
+        if args.sim_workers:
+            suffix += f"_w{args.sim_workers}"
         args.save_path = Path(f"ml/checkpoints/oh_hell_{args.version}{suffix}.zip")
     return args
 
@@ -286,7 +358,7 @@ def train(args: argparse.Namespace, model_class=MaskablePPO) -> MaskablePPO:
             return ActionMasker(
                 OhHellEnv(
                     hand_sizes=hand_sizes,
-                    include_voids=args.include_voids, include_counts=args.include_counts,
+                    include_voids=args.include_voids, include_counts=args.include_counts, include_history=args.include_history,
                     opponent_sampler=pool.sample_policy,
                     seed=args.seed + rank * 101,
                 ),
@@ -295,8 +367,27 @@ def train(args: argparse.Namespace, model_class=MaskablePPO) -> MaskablePPO:
 
         return _init
 
-    vec_env = DummyVecEnv([make_env(i) for i in range(args.n_envs)])
+    factories = [make_env(i) for i in range(args.n_envs)]
+    if args.sim_workers:
+        from oh_hell.multicore import GroupedVecEnv
+        print(f"Grouped simulation: {args.sim_workers} workers", flush=True)
+        config = dict(hand_sizes=hand_sizes, include_voids=args.include_voids, include_counts=args.include_counts, include_history=args.include_history)
+        vec_env = GroupedVecEnv(args.n_envs, args.sim_workers, config, pool, args.seed)
+    elif args.batch_opponents:
+        from oh_hell.batched import BatchedOpponentVecEnv
+        print("Batched snapshot opponents enabled", flush=True)
+        vec_env = BatchedOpponentVecEnv(factories)
+    else:
+        vec_env = DummyVecEnv(factories)
 
+    try:
+        return _learn(args, model_class, vec_env, pool, hand_sizes, milestones, start_time)
+    finally:
+        if args.sim_workers:
+            vec_env.close()
+
+
+def _learn(args, model_class, vec_env, pool, hand_sizes, milestones, start_time):
     # Total transitions per PPO update = n_envs * n_steps (default 8 * 1024 = 8,192)
     n_steps = max(256, 8192 // args.n_envs)
 
@@ -309,8 +400,10 @@ def train(args: argparse.Namespace, model_class=MaskablePPO) -> MaskablePPO:
         print(f"Entropy {args.initial_entropy} to {args.ent_coef} over {args.entropy_decay_steps} steps")
     print(f"LR decay over {lr_steps} steps")
 
+    if args.residual:
+        print(f"Residual pairs per network: {(args.net_depth - 1) // 2}", flush=True)
     model = model_class(
-        "MlpPolicy",
+        SuitPolicy if args.suit_policy else (ResidualPolicy if args.residual else "MlpPolicy"),
         vec_env,
         learning_rate=linear_schedule(3e-4, 3e-5, lr_steps / args.timesteps),
         n_steps=n_steps,
@@ -323,7 +416,9 @@ def train(args: argparse.Namespace, model_class=MaskablePPO) -> MaskablePPO:
             net_arch=dict(
                 pi=[args.net_width] * args.net_depth,
                 vf=[args.net_width] * args.net_depth,
-            )
+            ),
+            **(dict(suit_width=args.suit_width, card_width=args.card_width, suit_depth=args.suit_depth,
+                    suit_max=args.suit_max) if args.suit_policy else {}),
         ),
         device="cpu",
         seed=args.seed,
@@ -333,6 +428,7 @@ def train(args: argparse.Namespace, model_class=MaskablePPO) -> MaskablePPO:
     best_path = args.save_path.with_name(f"{args.save_path.stem}_best{args.save_path.suffix}")
     callback = SelfPlayAndEvalCallback(
         pool=pool,
+        publish_snapshot=vec_env.publish if args.sim_workers else None,
         hand_sizes=hand_sizes,
         snapshot_every=args.snapshot_every,
         eval_every=args.eval_every,
@@ -341,10 +437,17 @@ def train(args: argparse.Namespace, model_class=MaskablePPO) -> MaskablePPO:
         best_save_path=best_path,
         milestones=milestones,
         entropy_schedule=entropy_schedule,
-        include_voids=args.include_voids, include_counts=args.include_counts,
+        include_voids=args.include_voids, include_counts=args.include_counts, include_history=args.include_history,
     )
 
-    model.learn(total_timesteps=args.timesteps, callback=callback)
+    if args.diagnostics_every:
+        from oh_hell.diagnostics import Diagnostics
+        callback.diagnostics = Diagnostics(args)
+    try:
+        model.learn(total_timesteps=args.timesteps, callback=callback)
+    finally:
+        if callback.diagnostics:
+            callback.diagnostics.close()
 
     args.save_path.parent.mkdir(parents=True, exist_ok=True)
     model.save(str(args.save_path))
@@ -373,7 +476,7 @@ def main() -> None:
         h_total = 0.0
         for size in hand_sizes:
             rl_m = evaluate_policy(det_agent, heur, (size,), num_rounds=300, seed=5000 + size,
-                                   include_voids=args.include_voids, include_counts=args.include_counts)
+                                   include_voids=args.include_voids, include_counts=args.include_counts, include_history=args.include_history)
             h_m = evaluate_policy(heur, heur, (size,), num_rounds=300, seed=5000 + size)
             rl_total += rl_m.avg_score
             h_total += h_m.avg_score

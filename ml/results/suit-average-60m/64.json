@@ -1,0 +1,254 @@
+{
+  "training_seed": 64,
+  "match_seed": 1170000,
+  "matches": 1000,
+  "sha256": {
+    "checkpoints/depth60/d3-64/model_60000000.onnx": "3fbe2702385e6819997255945da7fdb146d5c658869276f9e9eb7f1b3eebefc6",
+    "v3a-20m": "2021debe964f2a7e4b44eda4c3a20eeff2a4ef2d23fb8b849d8c5e2a25e76c03"
+  },
+  "seconds": 19.41344466600276,
+  "tournaments": {
+    "v3a-20m": {
+      "original": {
+        "score": {
+          "mean": 82.704,
+          "ci95": [
+            81.71109988689243,
+            83.69690011310756
+          ]
+        },
+        "win_share": {
+          "mean": 0.3445,
+          "ci95": [
+            0.3153103719450558,
+            0.37368962805494416
+          ]
+        },
+        "paired_points": {
+          "mean": 0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "paired_win_share": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "rounds": {
+          "count": 10000,
+          "points": 8.2704,
+          "bid": 1.3127,
+          "exact": 0.7368,
+          "too_many": 0.1563,
+          "too_few": 0.1069
+        },
+        "by_size": {
+          "1": {
+            "count": 1000,
+            "points": 8.752,
+            "bid": 0.199,
+            "exact": 0.86,
+            "too_many": 0.093,
+            "too_few": 0.047
+          },
+          "2": {
+            "count": 1000,
+            "points": 8.39,
+            "bid": 0.384,
+            "exact": 0.809,
+            "too_many": 0.145,
+            "too_few": 0.046
+          },
+          "3": {
+            "count": 1000,
+            "points": 7.792,
+            "bid": 0.684,
+            "exact": 0.731,
+            "too_many": 0.181,
+            "too_few": 0.088
+          },
+          "4": {
+            "count": 1000,
+            "points": 7.789,
+            "bid": 0.906,
+            "exact": 0.718,
+            "too_many": 0.165,
+            "too_few": 0.117
+          },
+          "5": {
+            "count": 1000,
+            "points": 7.979,
+            "bid": 1.189,
+            "exact": 0.717,
+            "too_many": 0.153,
+            "too_few": 0.13
+          },
+          "6": {
+            "count": 1000,
+            "points": 8.059,
+            "bid": 1.449,
+            "exact": 0.709,
+            "too_many": 0.16,
+            "too_few": 0.131
+          },
+          "7": {
+            "count": 1000,
+            "points": 8.083,
+            "bid": 1.734,
+            "exact": 0.694,
+            "too_many": 0.162,
+            "too_few": 0.144
+          },
+          "8": {
+            "count": 1000,
+            "points": 8.491,
+            "bid": 1.953,
+            "exact": 0.714,
+            "too_many": 0.166,
+            "too_few": 0.12
+          },
+          "9": {
+            "count": 1000,
+            "points": 8.682,
+            "bid": 2.138,
+            "exact": 0.719,
+            "too_many": 0.158,
+            "too_few": 0.123
+          },
+          "10": {
+            "count": 1000,
+            "points": 8.687,
+            "bid": 2.491,
+            "exact": 0.697,
+            "too_many": 0.18,
+            "too_few": 0.123
+          }
+        }
+      },
+      "averaged": {
+        "score": {
+          "mean": 83.885,
+          "ci95": [
+            82.88077915180378,
+            84.88922084819623
+          ]
+        },
+        "win_share": {
+          "mean": 0.3855,
+          "ci95": [
+            0.3555258626060313,
+            0.4154741373939687
+          ]
+        },
+        "paired_points": {
+          "mean": 1.181,
+          "ci95": [
+            0.46067051711990425,
+            1.901329482880096
+          ]
+        },
+        "paired_win_share": {
+          "mean": 0.041,
+          "ci95": [
+            0.011728199428311409,
+            0.0702718005716886
+          ]
+        },
+        "rounds": {
+          "count": 10000,
+          "points": 8.3885,
+          "bid": 1.3117,
+          "exact": 0.747,
+          "too_many": 0.1501,
+          "too_few": 0.1029
+        },
+        "by_size": {
+          "1": {
+            "count": 1000,
+            "points": 8.752,
+            "bid": 0.199,
+            "exact": 0.86,
+            "too_many": 0.093,
+            "too_few": 0.047
+          },
+          "2": {
+            "count": 1000,
+            "points": 8.374,
+            "bid": 0.385,
+            "exact": 0.807,
+            "too_many": 0.147,
+            "too_few": 0.046
+          },
+          "3": {
+            "count": 1000,
+            "points": 7.999,
+            "bid": 0.679,
+            "exact": 0.75,
+            "too_many": 0.172,
+            "too_few": 0.078
+          },
+          "4": {
+            "count": 1000,
+            "points": 7.918,
+            "bid": 0.907,
+            "exact": 0.73,
+            "too_many": 0.156,
+            "too_few": 0.114
+          },
+          "5": {
+            "count": 1000,
+            "points": 8.149,
+            "bid": 1.181,
+            "exact": 0.733,
+            "too_many": 0.149,
+            "too_few": 0.118
+          },
+          "6": {
+            "count": 1000,
+            "points": 8.125,
+            "bid": 1.445,
+            "exact": 0.716,
+            "too_many": 0.154,
+            "too_few": 0.13
+          },
+          "7": {
+            "count": 1000,
+            "points": 8.135,
+            "bid": 1.731,
+            "exact": 0.698,
+            "too_many": 0.155,
+            "too_few": 0.147
+          },
+          "8": {
+            "count": 1000,
+            "points": 8.685,
+            "bid": 1.958,
+            "exact": 0.73,
+            "too_many": 0.151,
+            "too_few": 0.119
+          },
+          "9": {
+            "count": 1000,
+            "points": 8.916,
+            "bid": 2.147,
+            "exact": 0.737,
+            "too_many": 0.147,
+            "too_few": 0.116
+          },
+          "10": {
+            "count": 1000,
+            "points": 8.832,
+            "bid": 2.485,
+            "exact": 0.709,
+            "too_many": 0.177,
+            "too_few": 0.114
+          }
+        }
+      }
+    }
+  }
+}

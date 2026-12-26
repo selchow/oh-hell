@@ -28,7 +28,7 @@ from sb3_contrib import MaskablePPO
 from oh_hell.encoding import (
     ACTION_SPACE_SIZE,
     OBS_SIZE,
-    VOID_OBS_SIZE, COUNT_OBS_SIZE,
+    VOID_OBS_SIZE, COUNT_OBS_SIZE, HISTORY_OBS_SIZE,
     apply_action,
     encode_action_mask,
     encode_observation,
@@ -46,6 +46,11 @@ def masked_softmax(logits: np.ndarray, mask: np.ndarray) -> np.ndarray:
     return (exp / total).astype(np.float32)
 
 
+def actor_input_size(actor):
+    net = actor.policy_net
+    return net.in_features if hasattr(net, "in_features") else net[0].in_features
+
+
 def export_actor_to_onnx(
     actor: ActorNet,
     output_path: Path,
@@ -54,7 +59,7 @@ def export_actor_to_onnx(
     """Export `ActorNet` (obs[batch, features] -> logits[batch, 63]) to a single .onnx file."""
     actor = actor.cpu().eval()
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    dummy_obs = torch.zeros((1, actor.policy_net[0].in_features), dtype=torch.float32)
+    dummy_obs = torch.zeros((1, actor_input_size(actor)), dtype=torch.float32)
 
     torch.onnx.export(
         actor,
@@ -93,7 +98,7 @@ def verify_onnx_parity(
         providers=["CPUExecutionProvider"],
     )
     rng = np.random.default_rng(1234)
-    sample_obs = rng.uniform(0.0, 1.0, size=(num_samples, actor.policy_net[0].in_features)).astype(np.float32)
+    sample_obs = rng.uniform(0.0, 1.0, size=(num_samples, actor_input_size(actor))).astype(np.float32)
 
     with torch.inference_mode():
         pt_logits = actor(torch.from_numpy(sample_obs)).numpy()
@@ -118,7 +123,7 @@ def generate_parity_fixtures(
         providers=["CPUExecutionProvider"],
     )
     width = session.get_inputs()[0].shape[1]
-    if width not in (OBS_SIZE, VOID_OBS_SIZE, COUNT_OBS_SIZE):
+    if width not in (OBS_SIZE, VOID_OBS_SIZE, COUNT_OBS_SIZE, HISTORY_OBS_SIZE):
         raise ValueError(f"Unsupported feature count: {width}")
     rng = random.Random(seed)
     fixtures: list[dict[str, Any]] = []
@@ -146,7 +151,7 @@ def generate_parity_fixtures(
 
         seat = rnd.current_player
         assert seat is not None
-        obs = encode_observation(rnd, seat=seat, include_voids=width >= VOID_OBS_SIZE, include_counts=width == COUNT_OBS_SIZE)
+        obs = encode_observation(rnd, seat=seat, include_voids=width >= VOID_OBS_SIZE, include_counts=width == COUNT_OBS_SIZE, include_history=width == HISTORY_OBS_SIZE)
         mask = encode_action_mask(rnd, seat=seat)
         (logits_batch,) = session.run(["logits"], {"obs": obs[None, :]})
         logits = logits_batch[0]

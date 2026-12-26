@@ -57,6 +57,24 @@ class SB3PolicyWrapper:
             self.actor = extract_actor_net(policy_or_model, clone=clone)
         self.deterministic = deterministic
 
+    def act_batch(self, observations: np.ndarray, masks: np.ndarray) -> list[int]:
+        """Evaluate a batch of independent decisions using this frozen actor."""
+        with torch.inference_mode():
+            logits = self.actor(torch.from_numpy(observations))
+            masked = logits.masked_fill(~torch.from_numpy(masks), -torch.inf)
+            if self.deterministic:
+                return masked.argmax(dim=1).tolist()
+            return torch.multinomial(masked.softmax(dim=1), 1).flatten().tolist()
+
+    def forced_action(self, action_mask: np.ndarray) -> int:
+        """Single legal move. Keep the draw so later self-play samples stay aligned."""
+        if self.deterministic:
+            return int(action_mask.argmax())
+        with torch.inference_mode():
+            # Same 63 probabilities and RNG consumption as masked softmax.
+            probs = torch.from_numpy(action_mask).float()
+            return int(torch.multinomial(probs, num_samples=1).item())
+
     def act(
         self,
         obs: np.ndarray,
@@ -98,7 +116,10 @@ class SelfPlayOpponentPool:
     def add_snapshot(self, model: Any) -> None:
         """Clone the model's current actor weights into a frozen inference snapshot."""
         frozen_actor = extract_actor_net(model, clone=True)
-        self.snapshots.append(SB3PolicyWrapper(frozen_actor, deterministic=False))
+        self.append_snapshot(SB3PolicyWrapper(frozen_actor, deterministic=False))
+
+    def append_snapshot(self, snapshot: SB3PolicyWrapper) -> None:
+        self.snapshots.append(snapshot)
         if len(self.snapshots) > self.max_snapshots:
             # Drop the oldest snapshot (keep a diverse recent window)
             self.snapshots.pop(0)

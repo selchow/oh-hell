@@ -36,4 +36,183 @@ Scores are points per ten-round match unless otherwise stated. Compare policies 
 
 Every three-layer model retained 7♥ at all sampled checkpoints after first choosing it. The broader strength gain remains uncertain. No promotion.
 
-**Running · [Depth sweep](ml/EVALUATION.md#depth-sweep).** Four fresh seeds for each of two through five layers. Record paired results, costs and retention here after evaluation.
+## December 16 · Depth sweep
+
+[Scores and raw reports](ml/results/depth/README.md) · [Design](ml/EVALUATION.md#depth-sweep). Four fresh seeds 47–50. Each run used 384 units per layer and 20M steps. Scores below are against three frozen V3-A opponents. Time averages the training logs at 20M with up to four concurrent trainers.
+
+| Layers | Points | Win share | First sampled 7♥ by seed (M steps) | Safe 2♠ at 20M | Mean minutes |
+|---|---:|---:|---|---:|---:|
+| 2 | 79.99 | 30.51% | 15, 15, 20, never | 2/4 | 134 |
+| 3 | 79.89 | 31.21% | 10, 10, 10, 10 | 2/4 | 162 |
+| 4 | 78.56 | 29.72% | 5, 5, 5, 10 | 4/4 | 184 |
+| 5 | 77.15 | 25.98% | 2, 5, 5, 2 | 3/4 | 212 |
+
+Every model that chose 7♥ kept it at subsequent sampled checkpoints. Three minus two layers averaged −0.10 points [−1.08, +0.87]. Four and five lost to two on points for every seed against V3-A. No architecture promotion.
+
+Exploratory breakdown of the raw V3-A tournaments shows 2.19 of the 2.84 points lost by five layers came from rounds with 7–10 cards. Overtricks increased from 17.39% to 19.38%, undertricks from 11.10% to 11.23%. Average bids fell from 1.290 to 1.258. A phase swap could separate bidding from play. This study leaves longer training and residual connections open.
+
+**Working baseline decision.** Use plain 3×384 for future research comparisons given similar match points to two layers and earlier 7♥ choices. Keep the benchmark and browser models frozen. Longer training and additional depth remain open questions.
+
+## December 16 · Residual connections
+
+[Report and raw pairs](ml/results/residual/README.md) · [Protocol](ml/EVALUATION.md#residual-connections). Four seeds per depth, 20M steps each. Against frozen V3-A on fresh deals, approximate 95% intervals use four training seeds. Puzzle counts show plain → residual at 20M.
+
+| Layers | Plain | Residual | Δ points [95%] | 7♥ | Safe 2♠ |
+|---|---:|---:|---|---|---|
+| 3 | 78.90 | 79.13 | +0.22 [−1.50,+1.95] | 4 → 2 | 2 → 3 |
+| 4 | 77.58 | 77.50 | −0.08 [−0.71,+0.55] | 4 → 4 | 4 → 4 |
+| 5 | 76.47 | 77.31 | +0.84 [−0.46,+2.14] | 4 → 4 | 3 → 3 |
+
+Five layers gained 1.05 points against V2 and 0.95 against heuristics. All four five-layer residual models led 7♥ by 10M after only two at 5M. The [early preview](ml/results/residual-preview-d5-5m.json) used separate deals. Keep plain three as the working baseline. A longer training budget remains untested for these configurations.
+
+## December 17 · Long architecture comparison
+
+[Report and raw data](ml/results/long60/README.md) · [Protocol](ml/EVALUATION.md#long-architecture-comparison). Seeds 51–52, 60M steps each. Mean points on 3,000 fresh final deals per lineup.
+
+| Configuration | Frozen V3-A | V2 | Heuristics | Mean training time |
+|---|---:|---:|---:|---:|
+| Plain three | 81.37 | 79.24 | 76.03 | 9h08 |
+| Residual five | 80.09 | 78.66 | 75.75 | 11h51 |
+
+Plain three led on points for both seeds in each lineup. Against V3-A its win share was 32.99% vs 30.60%. Rounds of 7–10 cards accounted for 0.92 of the 1.28 point gap. On separate curve deals both improved from 20M to 60M (+2.39 and +2.13). Residual five first chose 7♥ earlier on both seeds and all four retained it. Only seed 51 retained the safe discard at 60M for both architectures. Two seeds limit generalization. Choose plain three for further research. [Two intermediate exports](ml/results/long60/parity52.json) required extra checks after tiny numerical mismatches. All final exports passed.
+
+## December 17 · Speed of one three-layer trainer
+
+[Benchmark protocol](ml/EVALUATION.md#single-run-speed-profile) · [Raw results](ml/results/rollout-profile.jsonl). One third of neural opponent decisions were forced. Bypassing their network while preserving the draw raised throughput 14.5% with matching final weights in two short tests. Directly taking forced moves and batching 32 environments gave 34.6% more steps/s (3,297 → 4,439), changing trajectories. Validate game strength and sustained throughput before changing training defaults.
+
+### Forced opponent moves enabled
+
+[Two-seed measurements](ml/results/forced.jsonl) · [Protocol](ml/EVALUATION.md#forced-opponent-moves). Skipping opponent observation and inference on forced moves while preserving sampling increased eight-environment throughput 13.8% with identical policy and value weights after 73,728 steps per run. Larger batches reached 4,593 steps/s at 32 environments and 4,709 at 64 in shorter tests. Retain eight until strength is validated.
+
+## December 18 · Eight vs 32 environments
+
+[Report and raw data](ml/results/env-count/README.md) · [Protocol](ml/EVALUATION.md#environment-count-comparison). Four matched 20M seed pairs with identical rollout sizes and the forced opponent shortcut. Timing includes periodic checks under concurrent load.
+
+| Environments | Mean minutes | Points vs V3-A | vs V2 | vs heuristics | 7♥ at 20M | Safe 2♠ at 20M |
+|---|---:|---:|---:|---:|---:|---:|
+| 8 | 148.74 | 79.66 | 77.45 | 74.54 | 4/4 | 3/4 |
+| 32 | 130.34 | 79.90 | 77.84 | 74.98 | 4/4 | 3/4 |
+
+All four pairs trained faster at 32, saving 12.4% overall. Mean win share was 0.75 percentage points higher against V3-A. Mean score difference +0.25 [−0.78,+1.27] across four training seeds. No clear strength loss or gain. All 32-environment models chose 7♥ by 10M and kept it. Recommend testing future speed changes at 32 while preserving eight for matched historical comparisons.
+
+### Batched opponents • 2026-12-18
+
+[Raw timing data](ml/results/opponent-batches.jsonl) · [Protocol](ml/EVALUATION.md#batched-opponent-inference). Grouping simultaneous decisions by frozen snapshot increased mean throughput from 4,036 to 4,644 steps/s (+15.1%) in two short single-trainer tests at 32 environments. [Full study](ml/results/batched/README.md) on four seed pairs at 20M showed 130.34 vs 128.76 minutes (1.2% less time) under different concurrent workloads. Against frozen V3-A, batching averaged 79.59 vs 80.13 points, Δ −0.54 [−2.02,+0.93]. Win share fell 1.25 percentage points. All three lineups had lower average points but intervals included zero. The 10k decision bank and final puzzle counts were similar. Keep batching opt-in. Check full-pool batch sizes and sustained throughput under identical load.
+
+### Multicore simulation • 2026-12-18
+
+[Screen](ml/results/multicore.jsonl) · [Full pool](ml/results/multicore-full.jsonl) · [Protocol](ml/EVALUATION.md#multicore-simulation). One learner, 32 games, seeds 61 and 62 in opposite orders. Mean steps/s for 0/1/2/4/6/8 workers were 4,037 / 3,647 / 4,923 / 5,470 / 5,209 / 4,552. Four led on both seeds.
+
+With 20 preloaded opponents, four workers increased throughput from 3,880 to 5,188 steps/s (+33.7%). Over 98,304 timed steps per seed, collection fell from 16.27 to 9.74 seconds and updates took 9.08 vs 9.21 seconds. Total timed training fell 25.2%, whole benchmark wall time fell 19.5% including startup. Short tests with compressed schedules cannot establish sustained speed or playing strength. Keep workers opt-in until matched long runs.
+
+### Matched multicore results • 2026-12-19
+
+[Report and four raw pairs](ml/results/multicore/README.md) · [Protocol](ml/EVALUATION.md#paired-multicore-training-at-20m). All eight exits successful, 40 ONNX hashes verified, no parity warnings. Across seeds 55–58, time including post-training checks fell from 96.10 to 82.36 min (14.3%). Four workers led all pairs on speed. Against V3-A they averaged +0.49 points at 10M and −0.027 [−0.36,+0.30] at 20M. Final V2 delta −0.088 [−0.46,+0.28], heuristic +0.182 [−0.06,+0.42]. Intervals over four seeds on shared deals. Win share changes in percentage points were −0.27, −0.86 and +0.68 respectively. Decision bank delta +0.0025 points per position. At 20M all eight led 7♥, four workers chose 2♠ in 4/4 vs serial 3/4. Recommend four workers for one learner at a time. Concurrent throughput remains untested.
+
+### Plain depth 60M interim • 2026-12-20
+
+[Seed 63 raw report](ml/results/depth60/63.json). Independent V3-A scores for 3/4/5 layers were 81.82/81.38/80.58 after 3.89/4.81/5.64 hours. Four and five selected 7♥ earlier than three on this deal. Five narrowed the gap on the fixed learning curve but trailed three across all three final lineups. One completed seed, replication pending.
+
+### Plain depth at 60M complete • 2026-12-21
+
+[Combined results](ml/results/depth60/comparison.md) · [Seed 63](ml/results/depth60/63.json) · [Seed 64](ml/results/depth60/64.json). Six successful exits, 54 ONNX hashes verified, zero parity warnings. Three/four/five layers against frozen V3-A on independent final deals averaged 81.96/81.37/80.61 points, 34.48/32.82/31.93% win share and 73.12/72.72/72.05% exact bids. Three led all three metrics against all lineups on average, and beat five on the decision bank on both seeds. Five narrowed the fixed-deal points deficit from 3.00 at 20M to 1.00 at 60M. Both five-layer runs kept both puzzle choices from 5M onward. Mean hours 3.36/4.25/5.62, with substantial timing variation. Two seeds and one schedule limit generalization. Recommend plain 3×384 for the next round-level information experiment.
+
+### Opponent card history complete • 2026-12-21
+
+[Results and four seed reports](ml/results/history-restart1/README.md) · [Protocol](ml/EVALUATION.md#opponent-card-history). All four restart runs exited successfully. Verified 20 new and 20 control model hashes with zero new parity flags. At 20M the 631-input policy scored lower in all 12 seed/lineup comparisons. Against V3-A, baseline vs history averaged 79.43 vs 77.72 points, 29.70% vs 26.07% win share and 71.14% vs 69.81% exact bids. History minus baseline −1.71 [−1.91, −1.51] points over four seeds on shared deals. Hands 7–10 accounted for 1.24 of the gap. Excess tricks rose from 18.02% to 19.36%, shortfalls stayed near 10.84%. Hiding history helped all four seeds by +0.47 [+0.11,+0.84] on average. The 10M deficit was 2.52 on separate deals. Both the 7♥ and 2♠ choices declined from 4/4 to 3/4 and 1/4 respectively. The decision bank favored baseline on all seeds. Keep 475 inputs. This comparison also changes initialization and parameter count. Masking tests sensitivity and cannot explain the cause.
+
+### Non-trump suit symmetry • 2026-12-21
+
+[Diagnostic](ml/check_suit_symmetry.py) · [Raw counts and hashes](ml/results/suit-swap-20m-detail.json). Replayed 10,000 non-forced card decisions from the discovery60 bank with canonical non-trump suits 1 and 2 swapped throughout. Inverted the swap before comparing greedy moves. Checked legal sets, player and trick counts. Across seeds 55–58 at 20M, baseline/history changed 23.48%/26.13% of choices. On 5,027 positions with a single legal suit, ranks changed 21.02%/24.46%. On 4.16%/5.43% of all positions both different choices had at least 80% policy probability. These are sensitivity measures on one bank and one swap, with no estimate of point loss. Cards may be strategically equivalent. No hidden-deal rollout labels were used.
+
+### Six-way suit averaging • 2026-12-22
+
+[Report and per-seed data](ml/results/suit-average-60m/README.md) · [Evaluator](ml/evaluate_suit_average.py) · [Timing](ml/results/suit-average-60m/timings-us.json). Frozen plain-three 60M seeds 63/64 against three V3-A 20M opponents on the same 1,000 fresh deals starting at 1,170,000. Map six permutations of non-trumps back to original actions, mask, softmax per row and average probabilities. Greedy play with first-index tie breaking. Points 82.56 → 83.54, split win share 35.83% → 37.77%, bids made 73.56% → 74.41%. Paired differences +0.770 and +1.181. Intervals cover deals only. Median local CPU time per choose call 25.7 → 58.5 μs (seed 63, first 1,000 bank decisions, six alternating passes after 50 warmups). No training or browser changes. Supports testing shared suit encoders, without establishing training efficiency or a causal mechanism.
+
+### V4 throughput screen • 2026-12-22
+
+[Benchmark](ml/benchmark_v4.py) · [Raw results](ml/results/v4-timing.jsonl).
+The original averaged 6,516 steps/s and V4 4,732 (27.4% lower throughput)
+on seeds 65–66 in reverse orders. Each mode timed 40,960 steps per seed
+after an 8,192-step warmup with frequent snapshots, four workers and 32
+games. V4 has 801,305 trainable policy and value parameters vs 981,568.
+These short runs measure speed only. The matched strength study is underway.
+
+### V4 interim • 2026-12-22
+
+[Seed 55](ml/results/v4-suits/55.json). At 20M against V3-A, original / V4 / averaged scored 79.15 / 76.45 / 80.99 with 28.35 / 25.12 / 32.32% win share and 70.83 / 68.88 / 72.38% bids made. Hands 7–10 accounted for 2.00 of V4’s 2.70 point deficit. On different 10M deals V4 trailed original by 4.93. One completed seed, no architecture decision.
+
+### V4 shared suits complete • 2026-12-23
+
+[Combined results and four seed reports](ml/results/v4-suits/README.md) · [Protocol](ml/EVALUATION.md#v4-shared-suits). Four zero exits, 20 new exports and 20 controls verified, zero parity flags. Mean training command 73.63 min. At 20M averaged > original > V4 by points across all 12 seed/lineup comparisons. Against V3-A, original/V4/averaged scored 79.69/75.99/81.20, win shares 29.31/24.23/32.13%, exact bids 71.28/68.48/72.56%. V4 minus original −3.70 [−5.28,−2.11] points across four training seeds on fixed deals. Hands 7–10 accounted for −2.55. Taking too many tricks rose from 18.09% to 20.05%. At 10M V4 trailed by 4.05 on different deals. All eight chose 7♥ by 20M, original 4/4 and V4 3/4 chose 2♠. The bank favored original on all seeds. Keep plain three as control and include averaged inference as a benchmark. Proposed diagnostic: cross original and V4 bidders and players before changing architecture. No promotion.
+
+### V4 bidding and play swap • 2026-12-23
+
+[Report and four seed pairs](ml/results/v4-swap/README.md) · [Protocol](ml/EVALUATION.md#v4-bidding-and-play-swap). All 32,000 matches completed and both unchanged controls reproduced. Original and V4 bidders agreed on 85.69% of rounds. Switching to V4 averaged −0.62 points [−1.45,+0.20] for bidding and −3.07 [−4.43,−1.72] for play against V3-A. The play loss was larger on all four seeds. Interaction +0.40 points. Estimated share of total deficit from play is 83% when averaging both settings of the other phase. This localizes a weakness to the play policy, without identifying its architectural cause.
+
+### Card scorer width preview • 2026-12-23
+
+[Seed 55, 15M](ml/results/card256-preview-55-15m.json). At 500 shared V3-A deals from 1,220,000 the 128/256 scorers averaged 73.98/74.27 points, 21.90/19.50% win share and 67.06/67.22% exact bids. Paired points +0.29 [−1.23,+1.81] over deals. Both picked 7♥ and A♥ at 15M. Exploratory, one training seed. Separate deals from scheduled evaluations.
+
+### V4 card scoring width complete • 2026-12-23
+
+[Full comparison and four seed reports](ml/results/v4-card256/README.md) · [Protocol](ml/EVALUATION.md#v4-card-scoring-width). Four successful exits, verified 20 new and 40 control hashes, no new parity warnings. At 20M the 256-wide scorer beat 128 in points in all 12 seed/lineup comparisons. Against V3-A, 76.01 → 77.09 points (+1.081, approximate 95% interval +0.36 to +1.80 across four seeds on fixed deals), 24.18 → 25.91% win share, 68.55 → 69.39% exact bids. Hands 7–10 contributed +0.80. Excess tricks fell 19.95 → 19.05%. Gains vs V2 (+0.37) and heuristic (+0.42) were smaller. The 256 variant trailed original by 2.68 points and averaged original by 4.52 vs V3-A. Bank improved on all four seeds, 7♥ stayed 4/4 and 2♠ fell from 3/4 to 2/4 at 20M. Training averaged 93.71 min vs prior V4 73.63 under different workloads. Proposed next comparison: 128 vs 64 suit features at fixed 256 card width. No promotion.
+
+### V4.2 complete • 2026-12-24
+
+[Table and seed reports](ml/results/v4-suit128/README.md) · [Protocol](ml/EVALUATION.md#v42-suit-encoder-width). Four zero exits, 20 exports without parity flags and all 80 checkpoint hashes verified. At 20M the 128-wide suit encoder lost on points to V4.1 in all 12 seed/lineup pairs. Against V3-A, V4.1 → V4.2 was 76.75 → 75.19 points, 25.12 → 22.21% win share and 69.16 → 67.81% bids made. Paired difference −1.564 [−2.40,−0.73] across four training seeds on fixed deals. Hands 7–10 contributed −0.96. V2 and heuristic differences −1.41 and −1.22. Both puzzle choices correct on all four V4.2 seeds at 20M, but all four lost on the fixed decision bank. Training averaged 93.47 min. Keep V4.1 as the V4 reference. No promotion. A possible next test is a second 64-wide encoder layer before pooling.
+
+### Endgame simulation pilot • 2026-12-24
+
+[Method](ml/EVALUATION.md#endgame-lookahead) · [16 samples and raw reports](ml/results/lookahead-16/README.md) · [64 samples and raw reports](ml/results/lookahead-64/README.md). Plain three 60M seeds 63 and 64 shared 400 matches against V3-A. Original scored 81.27 points, 35.12% win share and 72.35% exact bids. Six-way averaging reached 82.90, 36.31% and 73.72%. Adding search in the last three tricks gave 82.60, 35.67% and 73.41% at 16 samples. The exploratory follow-up at 64 on the same deals gave 83.14, 37.42% and 73.86%. Search averaged 4.8 and 18.1 ms per eligible decision respectively. All per-seed paired 95% intervals for points and win share versus averaging include zero. Simulation assumes V3-A opponents and uniform legal hidden hands. Test 64 on new deals before drawing conclusions.
+
+[Middle trump diagnostic](ml/results/lookahead-16/trump-diagnostic.json) used 1,024 shared allocations. Both averaged models already led 7♥. It made the bid 709 times versus 480 for 3♣ and 459 for 5♠.
+
+### Full-round simulation timing • 2026-12-24
+
+[Raw timings](ml/results/lookahead-full-timing.json) · [Method](ml/EVALUATION.md#full-round-timing). Two 60M models on eight shared deals, one searching seat with 64 samples and unchanged bidding. Across 16 matches, 559 searches, mean match time 3.92 seconds. Decisions with five and ten cards averaged 110 and 369 ms respectively. A two-worker 400-match study per model would take roughly 26 minutes for the full search arm under similar load. Timing only. Test strength separately against averaging and three-card search.
+
+### Search depth and V4 screen complete • 2026-12-24
+
+[Search results](ml/results/search-depth-64/README.md) · [63](ml/results/search-depth-64/63.jsonl) · [64](ml/results/search-depth-64/64.jsonl). Verified 3,200 matches on 400 shared deals. Against V3-A, averaging alone scored 83.93 with 36.27% win share and 74.71% exact bids. At 64 samples the 3, 5 and 10 card limits scored 83.38, 83.28 and 83.51. All win share intervals versus averaging included zero. The three-card point difference was −0.55 [−1.07, −0.03] before accounting for multiple comparisons. Full search changed 8,281 of 27,407 eligible decisions. No consistent gain. The scheduler retried after completion and the existing directory guard prevented overwrites. Removed the registration.
+
+[V4 results](ml/results/v4-screen/README.md) · [55](ml/results/v4-screen/55.json) · [56](ml/results/v4-screen/56.json). All four 20M jobs exited successfully. Verified ONNX hashes and reviewed 20 export checks. V4.3 lost 1.90 and 1.43 points against V3-A relative to V4.1. V4.4 changed by +1.25 and −0.26. Compact led V4 variants on average across each opponent lineup but remained behind the averaged original. Confirm with more seeds.
+
+
+### Compact strategy baseline • 2026-12-24
+
+[Seed 55](ml/results/v4-screen/55.json) and [seed 56](ml/results/v4-screen/56.json) scored +1.526 and +0.056 points against V3-A at 10M for V4.4 versus V4.1. Most of the average gain came from one seed at both checkpoints. Use V4.4 as a working control for pooling experiments. Faster learning remains a hypothesis.
+
+### Four-seed V4.4 and V4.5 comparison • 2026-12-25
+
+[Results and four raw reports](ml/results/v4-pooling-four/README.md) · [Protocol](ml/EVALUATION.md#four-seed-pooling-comparison). All six overnight jobs exited successfully. Checked ONNX hashes and 30 new export checks without warnings. At 20M against V3-A, V4.1 scored 76.64, compact V4.4 scored 77.40 and V4.5 scored 76.62. Compact minus V4.1 averaged +0.75 points (approximate 95% interval −0.40 to +1.90) and pooling minus compact averaged −0.78 (−2.88 to +1.33). Compact led V4 variants on average points against all three lineups. Recorded mean training minutes were 93.7, 69.9 and 71.8 respectively under potentially different loads. V4.5 chose 7♥ at 2M on all four seeds versus one for compact, but both reached four by 20M. Keep compact as the V4 baseline. Early recognition on a single hand did not predict a broader gain.
+
+### V4.6 and V4.7 strategy width • 2026-12-25
+
+[Table](ml/results/v4-strategy/README.md) · [55](ml/results/v4-strategy/55.json) · [56](ml/results/v4-strategy/56.json). Four zero exits, 20 export checks without warnings, ONNX hashes verified. At 20M against V3-A, widths 384, 256, 192 and 128 averaged 77.04, 77.53, 78.06 and 78.22 points in 85.9, 70.7, 64.3 and 59.1 training minutes on these two seeds. Historical wall times can reflect load. Width 128 gained 0.47 and 0.90 points over 256. Hands 7–10 accounted for 0.63 of the 0.68 mean gain. Both 128 runs chose 7♥ at 20M. Width 192 led V4 on points at 10M. Two seeds cannot resolve the small gap between 128 and 192. Confirm 128 against 256 on additional seeds.
+
+### V4.7 confirmation and narrower widths • 2026-12-26
+
+[Full table](ml/results/v4-narrow-restart/README.md) · [55](ml/results/v4-narrow-restart/55.json) · [56](ml/results/v4-narrow-restart/56.json) · [57](ml/results/v4-narrow-restart/57.json) · [58](ml/results/v4-narrow-restart/58.json). Six successful 20M runs including preserved 57 and restarted 58. Verified ONNX hashes and 30 export checks without warnings. Against V3-A, 128 gained 0.86 points over 256 across four seeds (approximate 95% interval +0.35 to +1.37 on fixed deals). On 55 and 56, widths 128, 96 and 64 averaged 78.22, 78.78 and 77.90 points in 59.1, 56.3 and 53.8 minutes. Width 96 changed points by −0.08 and +1.21 versus 128. Width 64 placed last among these three on seed 55 and first on 56. Confirm before inferring a minimum useful width.
+
+### V4.8 cost versus plain three • 2026-12-26
+
+[Plain three timing](ml/checkpoints/multicore/wall-seconds.json) · [V4.8 timing](ml/checkpoints/v4-narrow-restart/wall-seconds.json) · [Matched outcomes](ml/results/v4-narrow-restart/README.md). Counted trainable parameters in the saved 20M policies for seeds 55 and 56 using workers4 and w96. Plain 384×3 has 981,568 total and 502,719 actor parameters. V4.8 has 130,201 total and 87,992 actor parameters. Recorded mean time with four workers and 32 environments was 83.41 versus 56.29 minutes. Runs occurred at different times, so load may differ. Equal-time playing strength remains untested.
+
+### Four-seed strategy width confirmation • 2026-12-26
+
+[Table](ml/results/v4-narrow-four/README.md) · [55](ml/results/v4-narrow-four/55.json) · [56](ml/results/v4-narrow-four/56.json) · [57](ml/results/v4-narrow-four/57.json) · [58](ml/results/v4-narrow-four/58.json). Four new jobs exited successfully, with 20 new export checks and no warnings. Verified ONNX hashes. On 2,000 shared matches per seed against V3-A at 20M, widths 128, 96 and 64 averaged 78.26, 78.55 and 77.94 points in 59.64, 56.28 and 55.06 training minutes. Width 96 led each rival on two seeds. Its approximate 95% intervals for point gains across fixed deals include zero against both. Width 64 had the largest observed variation. Favor 96 for iteration. Plain three averaged 79.73 in 82.36 minutes. Equal-time strength remains untested.
+
+### V4.8 bid illustration • 2026-12-26
+
+[Positions and weights](ml/results/v48-bid-example.json). At 20M on seed 55, changing only the acting player's bid from one to two in the middle-trump example shifted 7♥ from 87.44% to 0.24% policy weight. This illustrates context dependence on one hand. No rollout strength claim.
+
+### Modern evaluation pilot • 2026-12-26
+
+[Tables and paired raw records](ml/results/panel-v48/README.md) · [Protocol](ml/EVALUATION.md#modern-opponent-panel). V4.8 and original 384×3 at 20M on seeds 55 and 56, 480 new deals across six lineups, 11,520 matches including seat swaps. Direct V4.8 minus original was +0.77 points [−0.10, +1.65] and +1.85 win-share percentage points [−0.89, +4.59]. Against three averaged 60M agents, −0.69 points and −1.61 percentage points. No decisive winner. Intervals cover deals for frozen models.
+
+[Tactical review](ml/results/panel-bank-v1/README.md) · [Screen](ml/results/panel-bank-v1/screen.jsonl) · [Validation](ml/results/panel-bank-v1/confirmed.json). Of 24 legacy examples, four V4.8 seeds repeated the old choice unanimously in three and never repeated it in nine. From 1,200 fresh positions, eight of 12 selected alternatives passed under both continuations. All four V4.8 agents ducked in case 628. Case 596 was specific to seed 55 among those four. These selected cases cannot establish error rates.
+
+### PPO diagnostics smoke test • 2026-12-26
+
+[20 sampled updates](ml/results/diagnostics-demo/sample.jsonl) · [Dashboard](ml/diagnostics.html) · [Reproduction](ml/EVALUATION.md#training-diagnostics). V4.8 seed 55 at 163,840 steps, with shortened schedules and in-process simulation. From the first to last sampled rollout, favorite-action probability rose from 20.1% to 78.1% for bids and 35.8% to 55.0% for card play, excluding forced actions. Critic explained variance moved from −2.20 to +0.32. These describe learning signals, not match strength. A separate 16,384-step test produced identical policy weights with diagnostics enabled and disabled.
