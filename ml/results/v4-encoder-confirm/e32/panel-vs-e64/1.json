@@ -1,0 +1,17 @@
+{
+  "paths": [
+    "checkpoints/v4-encoder-confirm/e32/58/model_20000000.onnx",
+    "checkpoints/v4-strategy-confirm/strategy2/58/model_20000000.onnx"
+  ],
+  "sha256": {
+    "v3a-20m": "2021debe964f2a7e4b44eda4c3a20eeff2a4ef2d23fb8b849d8c5e2a25e76c03",
+    "checkpoints/depth60/d3-63/model_60000000.onnx": "2d1346625e356cd7e2ef1c2e944c1717a147777433692fa38327e5476b4edafd",
+    "checkpoints/depth60/d3-64/model_60000000.onnx": "3fbe2702385e6819997255945da7fdb146d5c658869276f9e9eb7f1b3eebefc6",
+    "checkpoints/v4-narrow-restart/w96/56/model_20000000.onnx": "433c76961a5bb8ba2006e4dbfca5749f7975660b9fcbacef3e49535e79b202ea",
+    "checkpoints/v4-encoder-confirm/e32/58/model_20000000.onnx": "286ead613475cb4af5f4ba4f9cf3d3d7b57f9aa4e547139b4efdb489cf999403",
+    "checkpoints/v4-strategy-confirm/strategy2/58/model_20000000.onnx": "c77a9cbf8a9348c240530358a250dfc5d8628b3928efdbbb9dd03a79b8984064"
+  },
+  "start": 1350000,
+  "deals": 480,
+  "opponent_seed": 56
+}

@@ -1,0 +1,204 @@
+{
+  "sha256": {
+    "checkpoints/v4-strategy-confirm/strategy2/57/model_20000000.onnx": "35f54208a5362b413887cd599f43d3ecd4fb5b20811ee73f7823faa18a807939",
+    "checkpoints/v4-strategy-confirm/strategy2/58/model_20000000.onnx": "c77a9cbf8a9348c240530358a250dfc5d8628b3928efdbbb9dd03a79b8984064",
+    "checkpoints/v4-narrow-confirm/w96/57/model_20000000.onnx": "9aa0f2e76298f15f74a4d89ac1adc4a5e15f2be2197b5bff0fdbaf2c1c711be6",
+    "checkpoints/v4-narrow-confirm/w96/58/model_20000000.onnx": "fb67cf0b5ea7d468657be9625917dcc440cae7a463fd3c3dc1482d4e2d7508a2"
+  },
+  "legacy": [
+    {
+      "strategy2-57": 31,
+      "strategy2-58": 31,
+      "d1-57": 28,
+      "d1-58": 28
+    },
+    {
+      "strategy2-57": 22,
+      "strategy2-58": 22,
+      "d1-57": 22,
+      "d1-58": 22
+    },
+    {
+      "strategy2-57": 26,
+      "strategy2-58": 26,
+      "d1-57": 26,
+      "d1-58": 26
+    },
+    {
+      "strategy2-57": 23,
+      "strategy2-58": 23,
+      "d1-57": 23,
+      "d1-58": 13
+    },
+    {
+      "strategy2-57": 37,
+      "strategy2-58": 27,
+      "d1-57": 30,
+      "d1-58": 37
+    },
+    {
+      "strategy2-57": 20,
+      "strategy2-58": 20,
+      "d1-57": 20,
+      "d1-58": 20
+    },
+    {
+      "strategy2-57": 48,
+      "strategy2-58": 48,
+      "d1-57": 48,
+      "d1-58": 48
+    },
+    {
+      "strategy2-57": 1,
+      "strategy2-58": 25,
+      "d1-57": 25,
+      "d1-58": 25
+    },
+    {
+      "strategy2-57": 35,
+      "strategy2-58": 26,
+      "d1-57": 35,
+      "d1-58": 26
+    },
+    {
+      "strategy2-57": 39,
+      "strategy2-58": 39,
+      "d1-57": 39,
+      "d1-58": 16
+    },
+    {
+      "strategy2-57": 40,
+      "strategy2-58": 40,
+      "d1-57": 40,
+      "d1-58": 16
+    },
+    {
+      "strategy2-57": 43,
+      "strategy2-58": 43,
+      "d1-57": 43,
+      "d1-58": 43
+    },
+    {
+      "strategy2-57": 14,
+      "strategy2-58": 14,
+      "d1-57": 14,
+      "d1-58": 3
+    },
+    {
+      "strategy2-57": 50,
+      "strategy2-58": 39,
+      "d1-57": 39,
+      "d1-58": 39
+    },
+    {
+      "strategy2-57": 14,
+      "strategy2-58": 24,
+      "d1-57": 25,
+      "d1-58": 24
+    },
+    {
+      "strategy2-57": 31,
+      "strategy2-58": 38,
+      "d1-57": 31,
+      "d1-58": 31
+    },
+    {
+      "strategy2-57": 30,
+      "strategy2-58": 33,
+      "d1-57": 30,
+      "d1-58": 30
+    },
+    {
+      "strategy2-57": 39,
+      "strategy2-58": 39,
+      "d1-57": 6,
+      "d1-58": 6
+    },
+    {
+      "strategy2-57": 24,
+      "strategy2-58": 24,
+      "d1-57": 24,
+      "d1-58": 24
+    },
+    {
+      "strategy2-57": 31,
+      "strategy2-58": 31,
+      "d1-57": 31,
+      "d1-58": 31
+    },
+    {
+      "strategy2-57": 15,
+      "strategy2-58": 15,
+      "d1-57": 12,
+      "d1-58": 15
+    },
+    {
+      "strategy2-57": 45,
+      "strategy2-58": 45,
+      "d1-57": 45,
+      "d1-58": 45
+    },
+    {
+      "strategy2-57": 2,
+      "strategy2-58": 32,
+      "d1-57": 32,
+      "d1-58": 2
+    },
+    {
+      "strategy2-57": 0,
+      "strategy2-58": 0,
+      "d1-57": 19,
+      "d1-58": 0
+    }
+  ],
+  "fresh": {
+    "17": {
+      "strategy2-57": 7,
+      "strategy2-58": 7,
+      "d1-57": 7,
+      "d1-58": 7
+    },
+    "373": {
+      "strategy2-57": 9,
+      "strategy2-58": 9,
+      "d1-57": 9,
+      "d1-58": 9
+    },
+    "82": {
+      "strategy2-57": 6,
+      "strategy2-58": 6,
+      "d1-57": 6,
+      "d1-58": 6
+    },
+    "410": {
+      "strategy2-57": 41,
+      "strategy2-58": 35,
+      "d1-57": 49,
+      "d1-58": 35
+    },
+    "596": {
+      "strategy2-57": 7,
+      "strategy2-58": 7,
+      "d1-57": 7,
+      "d1-58": 7
+    },
+    "628": {
+      "strategy2-57": 33,
+      "strategy2-58": 33,
+      "d1-57": 32,
+      "d1-58": 32
+    },
+    "1146": {
+      "strategy2-57": 25,
+      "strategy2-58": 38,
+      "d1-57": 47,
+      "d1-58": 47
+    },
+    "992": {
+      "strategy2-57": 38,
+      "strategy2-58": 50,
+      "d1-57": 38,
+      "d1-58": 38
+    }
+  }
+}

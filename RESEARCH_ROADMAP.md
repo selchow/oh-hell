@@ -2,21 +2,33 @@
 
 [Experiment log](EXPERIMENT_LOG.md) · [Project context](PROJECT_CONTEXT.md) · [Evaluation methods](ml/EVALUATION.md)
 
-**Active · [Card scorer width](ml/train_v4_scorer.py).** Compare 128, 384 and 512 with the frozen V4.8 scorer of 256. Keep strategy at 96. Confirm promising widths on additional seeds. Consider a separate scorer depth experiment with comparable parameter counts and a narrower suit encoder test. Keep the suit-averaged original as the strength benchmark.
+**Architecture · [Width screen complete](EXPERIMENT_LOG.md#encoder-boundary-complete).** Keep 32 as the four-seed reference. Active [final confirmation](ml/train_encoder_final.py) on 57/58 for 12 and 8, followed by four-seed panels to choose the PPO baseline.
 
 **Simulation · [Search depth complete](ml/results/search-depth-64/README.md).** No clear gain at 64 samples. Replay changed moves with independent samples and compare small versus large estimated advantages before testing selective overrides on fresh deals. Keep Deep Coach separate.
 
-**Evaluation · [Modern panel](ml/EVALUATION.md#modern-opponent-panel).** Include the stronger, mixed and direct tables in architecture comparisons. Review the queued scorer panel when it finishes. Refresh tactical sources as models evolve. Reserve fresh deals and unused opponent lineups for promotion before changing training opponents.
+**Evaluation · [Modern panel](ml/EVALUATION.md#modern-opponent-panel).** Include the stronger, mixed and direct tables in architecture comparisons. Refresh tactical sources as models evolve. Reserve fresh deals and unused opponent lineups for promotion before changing training opponents.
 
 ## Research process and next experiments
 
-1. **Inspect learning alongside strength.** [Training diagnostics](ml/EVALUATION.md#training-diagnostics) are available for new runs. Track exploration by phase and hand size, critic quality, policy changes and gradient clipping. Investigate changes near tactical regressions before attributing them to a particular cause.
+1. **Inspect learning alongside strength.** [Training diagnostics](ml/EVALUATION.md#training-diagnostics) are available for new runs. Track exploration by phase and hand size, critic quality, policy changes and gradient clipping. Compare [pre-clip norms, joint scaling and Adam steps](ml/EVALUATION.md#gradient-diagnostics) near tactical regressions. The [late V4.8 traces](ml/results/v4-scorer-depth/gradients.md) show actor-dominated clipping. Separate limits have lower priority unless a controlled test suggests benefit.
 2. **Separate bidding and playing.** Cross the original and V4 bidders with both card players on identical deals. Also assign the same legal bids, then perturb by one where legal. Compare exact bids, points and over/under rates by hand size. Check for strategies that depend on the model's own bidder before adding a bidding layer.
-3. **Finish architecture screening.** Test scorer width, then consider scorer depth at similar parameter counts, narrower suit encoders and two versus three strategy layers. Keep the other components fixed.
+3. **Finish architecture screening.** Review scorer and strategy results, then consider narrower suit encoders. Keep the other components fixed.
 4. **Tune PPO on a stable baseline.** Start with learning rate and epoch count. Then vary final entropy, batch size and GAE lambda separately. Track policy movement and throughput. Before adding diverse self-play opponents, reserve independent opponents and deals for evaluation.
 5. **Compare learning curves.** Take two or three finalists to longer budgets. Report both equal steps and equal elapsed time on comparable hardware loads. Keep schedules explicit. Check whether a slower learner overtakes the screening winner.
 6. **Improve hidden-hand estimates.** Test whether weighting legal samples by observed bids and voluntary plays improves prediction on unseen games. Recheck tactical conclusions across multiple continuation policies before using search to override moves.
 7. **Study human play when available.** Offer opt-in local game review and replay positions where people and models disagree. Keep personal histories out of Git. Use small samples to find cases for investigation.
+
+### Critic size and depth
+
+After choosing the actor architecture, test whether a different critic helps it learn faster or play better. Keep training the actor with the same architecture, initialization per seed, opponents and PPO settings. Vary only the critic strategy layers. Start with 96×3, then compare 64×3, 192×3 and 96×4. Keep the critic suit encoder fixed. Screen on two matched seeds at 20M steps each and reuse compatible controls. Confirm promising results on fresh seeds.
+
+Judge by actor points, margin, win share and exact bids on the modern panel at equal steps and comparable elapsed time. Use explained variance, value loss, actor and critic gradient norms, joint clipping and actual weight changes to explain differences. Better value predictions alone do not justify a change. A separate follow-up could compare against full-round policy gradients without a learned critic to measure the value of prediction versus its training cost.
+
+### Probe the suit encoder
+
+Later, freeze matched 16-, 32- and 64-wide actor encoders. On the same player-visible positions, train simple linear probes to recover held and played ranks, known voids, highest outstanding card and counts of higher cards still out. Compare exact card recovery with strategic properties. Test on unseen deals, splitting by deal before extracting suits. Report by hand size and trump status, with frequency and frozen random-encoder controls. Compare a small nonlinear probe if linear recovery is poor.
+
+Hypothesis: narrower encoders may retain useful rank relationships even when individual cards are harder to recover. Probe accuracy measures what a decoder can extract. Test whether the policy relies on that information separately, using matched legal positions and changes in action probabilities.
 
 ### Model selection
 

@@ -1,16 +1,24 @@
 # Oh Hell RL • project memory
 
-Updated 2026-12-26. This is a curated handoff from the cloud conversation. Append new findings below and keep the current state accurate.
+Updated 2026-12-28. This is a curated handoff from the cloud conversation. Append new findings below and keep the current state accurate.
 
 [Research roadmap](RESEARCH_ROADMAP.md) · [Experiment summaries](EXPERIMENT_LOG.md)
 
 ## Current state
 
-**Training diagnostics enabled for new trainer processes.** See [instructions](ml/EVALUATION.md#training-diagnostics) and [offline dashboard](ml/diagnostics.html). Existing runs lack historical telemetry. The card scorer queue spans the rollout of diagnostics, so annotate timing comparisons. Review the [research process](RESEARCH_ROADMAP.md#research-process-and-next-experiments) before selecting the next study.
+**December 28 at 14:32 Central.** [Final confirmation](ml/train_encoder_final.py) job local.ohhell.encoderfinal.20261228 runs e12 and e8 on 57/58 then five panels on 55–58 and tactics. Inspect ml/results/encoderfinal.log and .err, ml/checkpoints/v4-encoder-final and ml/results/v4-encoder-final. Check four exits, 20 exports and combine e12/e8 historical results with v4-encoder-boundary. [Latency benchmark](ml/results/encoder-inference-20261228.json) shows little single-move speed difference below width 32.
 
-**Modern evaluation panel available.** [Pilot](ml/results/panel-v48/README.md) · [Tactics](ml/results/panel-bank-v1/README.md) · [Method](ml/EVALUATION.md#modern-opponent-panel). The low-priority job local.ohhell.scorerpanel.20261226 waits for the scorer controller to finish both seeds, then compares each new scorer to V4.8 and replays tactical cases. Check ml/results/scorerpanel.log and .err and ml/results/panel-scorers. Keep the historical metrics alongside these results. The new tactical examples are diagnostic only.
+**December 28 width screen complete.** [Summary](EXPERIMENT_LOG.md#encoder-boundary-complete) · [Tactics](ml/results/v4-encoder-boundary/tactics.md). Widths 8, 12 and 16 are close on 55/56. Width 32 remains the best validated reference. [Probe the suit encoder](RESEARCH_ROADMAP.md#probe-the-suit-encoder) later.
 
-**Card scorer width study running** since December 26 at 12:25 Central. [Controller](ml/train_v4_scorer.py) · [Method](ml/EVALUATION.md#v410v412-card-scorer-widths). Job local.ohhell.v4scorer.20261226 runs six 20M jobs on seeds 55 and 56. Inspect ml/results/v4scorer.log and .err, ml/checkpoints/v4-scorer and ml/results/v4-scorer. Verify six exits and 30 export checks. The card256 control here is V4.8.
+**December 27 queue complete.** [Confirmation](ml/results/v4-strategy-confirm/strategy2/README.md) · [Combined](ml/results/v4-strategy-confirm/combined/README.md) · [256×256](ml/results/v4-scorer-full/README.md) · [Inference](ml/results/v4-strategy-confirm/inference.json). Recommend 96×2 actor and critic strategy, 64 suit encoder, sum pooling and single 256 scorer for the next screen. Four-seed mean 79.01 points and 28.92% win share against V3-A versus V4.8 at 78.55 and 27.86%. Direct comparisons inconclusive. Keep frozen V4.8 as control. Next candidate is a narrower encoder before tuning PPO.
+
+[Critic size and depth](RESEARCH_ROADMAP.md#critic-size-and-depth) is planned after actor selection.
+
+**Overnight results December 27.** [Depth](ml/results/v4-scorer-depth/README.md) · [Compact](ml/results/v4-scorer-compact/README.md) · [Strategy](ml/results/v4-strategy-depth/README.md) · [Gradients](ml/results/v4-scorer-depth/gradients.md). Retain V4.8 pending full-width results. Strongest candidate for confirmation is 96×2 strategy with single 256 scorer, faster and competitive across two seeds. Both actor and critic changed. The actor alone exceeded the cap on 89.32% of sampled late V4.8 optimizer steps, versus 93.28% jointly. See [diagnostic definitions](ml/EVALUATION.md#gradient-diagnostics).
+
+**Modern evaluation panel available.** [Pilot](ml/results/panel-v48/README.md) · [Tactics](ml/results/panel-bank-v1/README.md) · [Method](ml/EVALUATION.md#modern-opponent-panel). Keep historical metrics alongside these results. The new tactical examples are diagnostic only.
+
+**Card scorer width study complete December 26.** [Tournament](ml/results/v4-scorer/README.md) · [Modern comparisons](ml/results/panel-scorers/) · [Tactics](ml/results/panel-scorers/tactics.md). All six 20M runs and 30 export checks passed. Retain V4.8 as working baseline. The 256 scorer led all three direct comparisons in win share on seeds 55 and 56. Wider scorers cost more without consistent gains. Consider testing scorer depth at similar parameter count next.
 
 **Strategy width confirmation complete.** [Four-seed results](ml/results/v4-narrow-four/README.md). Recommend V4.8 (96×3 strategy, encoder 64, sum pooling, card scorer 256) as the working V4 baseline for card scorer tests. Width 128 remains competitive. The suit-averaged original remains the strength benchmark.
 

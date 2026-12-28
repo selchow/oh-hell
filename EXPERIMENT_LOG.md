@@ -216,3 +216,71 @@ These short runs measure speed only. The matched strength study is underway.
 ### PPO diagnostics smoke test • 2026-12-26
 
 [20 sampled updates](ml/results/diagnostics-demo/sample.jsonl) · [Dashboard](ml/diagnostics.html) · [Reproduction](ml/EVALUATION.md#training-diagnostics). V4.8 seed 55 at 163,840 steps, with shortened schedules and in-process simulation. From the first to last sampled rollout, favorite-action probability rose from 20.1% to 78.1% for bids and 35.8% to 55.0% for card play, excluding forced actions. Critic explained variance moved from −2.20 to +0.32. These describe learning signals, not match strength. A separate 16,384-step test produced identical policy weights with diagnostics enabled and disabled.
+
+### First full PPO diagnostics • 2026-12-26
+
+[Seed 55 evaluation](ml/results/v4-scorer/55.json) · [Local telemetry](ml/checkpoints/v4-scorer/card512/55/model.diagnostics.jsonl). Only the 512 scorer has a complete trace so far. Comparing the ten samples ending near 2M and 20M, favorite-bid probability averaged 93.7% then 96.1% and favorite-card probability 81.7% then 87.5%. Near-cap gradient frequency rose from 51.7% to 92.9% while approximate KL fell from 0.0175 to 0.0027. Post-clip norms cannot establish instability. Seed 55 preferred 7♥ at 2M, 15M and 20M but switched to 5♠ at 5M and 10M. Compare other traces before attributing these changes to training settings.
+
+### Gradient instrumentation check • 2026-12-26
+
+[Trace](ml/results/diagnostics-demo/gradients.jsonl) · [Dashboard](ml/diagnostics.html). Repeated the V4.8 short demo with the expanded probes. At 163,840 steps the saved policy and Adam state tensors matched the earlier demo exactly. Of 1,920 optimizer steps, 16 exceeded the shared 0.5 cap. The actor alone was within the cap in all 16. These shortened schedules cannot answer the late-training question. No clipping or optimization settings changed.
+
+### V4.10–12 card scorer widths • 2026-12-26
+
+[Tournament and seed data](ml/results/v4-scorer/README.md) · [128](ml/results/panel-scorers/card128/README.md) · [384](ml/results/panel-scorers/card384/README.md) · [512](ml/results/panel-scorers/card512/README.md) · [Tactics](ml/results/panel-scorers/tactics.md)
+
+Seeds 55 and 56, 20M steps, strategy 96×3. Versus V3-A, widths 128/256/384/512 scored 76.98/78.78/78.64/78.27. The 512 scorer gained 0.97 percentage points of win share over 256 there. In seat-swapped direct games against 256, win share differences for 128/384/512 were −2.61/−3.88/−2.75 percentage points. The 95% intervals across 480 deals exclude zero for 384 and 512, but cover only two training seeds and multiple comparisons were made. Keep V4.8. Mean training times were about 49/56/65/73 minutes with diagnostics introduced partway through the study.
+
+[Local traces](ml/checkpoints/v4-scorer/) for seed 56 show 93.4%, 92.2% and 92.1% of updates near the gradient limit for 128/384/512 over the last ten diagnostic windows. Pre-clip magnitudes and actor versus critic contributions remain unknown.
+
+**Follow-up on scorer width telemetry.** Across the four [available local traces](ml/checkpoints/v4-scorer/), the fraction near the cap rose from 20–34% in the first ten sampled updates to 42–47% around 10M (rows 96–105) and 92–94% in the final ten. This describes post-clipping frequency only. The [depth study](ml/EVALUATION.md#card-scorer-depth) collects pre-clipping data.
+
+### Overnight V4 architecture screen
+
+December 27, 2026. Seeds 55 and 56, 20M steps each. Ten successful trainers across the first three studies, 50 exports without warnings, recorded ONNX hashes verified. Five panels each have 480 paired deals per lineup per seed and seat-swapped direct games. Intervals measure deal uncertainty, with only two training seeds and multiple comparisons.
+
+- [Matched scorer depth](ml/results/v4-scorer-depth/README.md). Single 256 scored 78.78 versus V3-A. [140×2](ml/results/v4-scorer-depth/panel-d2/README.md) and [112×3](ml/results/v4-scorer-depth/panel-d3/README.md) scored 78.18 and 77.89, lost points across all six panel lineups and trailed direct win share by 2.76 and 4.70 pp.
+- [Compact scorer](ml/results/v4-scorer-compact/README.md). 96×2 took 52.7 minutes versus 57.6 for 256. Direct win share differences were −0.79 pp [versus 256](ml/results/v4-scorer-compact/panel-vs-d1/README.md) and +0.35 pp [versus 140×2](ml/results/v4-scorer-compact/panel-vs-d2/README.md). Both intervals include zero.
+- [Strategy depth](ml/results/v4-strategy-depth/README.md). 96×2 strategy averaged 54.4 minutes and 79.00 versus V3-A. It led 7♥ at all ten checkpoints but chose A♥ on the second case at both finals. [Direct](ml/results/v4-strategy-depth/panel-vs-d1/README.md) win delta −1.47 pp [−3.97, +1.04], mixed +4.38 pp [+1.29, +7.46]. Both actor and critic lost a layer. Confirm before promotion.
+- [Gradient measurements and local traces](ml/results/v4-scorer-depth/gradients.md). Final V4.8 actor and critic mean norms 0.710 and 0.160. Actor alone exceeded 0.5 on 89.32% of sampled minibatches versus 93.28% jointly. Mean gradient retained 72.13%. No causal conclusion about clipping and strength.
+
+### Full-width card scorer interim • 2026-12-27
+
+[Seed 55](ml/results/v4-scorer-full/55.json) · [Live summary](ml/results/v4-scorer-full/README.md). At 20M, 256×256 scored 79.30 versus V4.8 at 78.64 against V3-A, with 29.67% versus 28.11% win share. Against V2 and heuristic, point differences were −0.10 and −0.07. Five export checks without warnings. One seed only, pending seed 56 and modern panels.
+
+### Strategy confirmation and export timing
+
+December 27, 2026. Six remaining runs exited successfully, all 30 export checks passed without warnings, recorded ONNX hashes verified and all six paired panels have 2,880 records per seed. The completed full scorer launchd job retried against protected existing paths and was removed after completion.
+
+- [Strategy seeds 55–56](ml/results/v4-strategy-depth/README.md) and [57–58](ml/results/v4-strategy-confirm/strategy2/README.md). Two-layer strategy with single 256 scorer averaged 79.01 points, 28.92% win share and 70.97% exact against V3-A versus three layers at 78.55, 27.86%, 70.66%. Paired point differences −0.04, +0.47, +0.88, +0.54 from rounded scores. Four-seed mean gains against V2 and heuristic were 0.50 and 0.82 points. [First](ml/results/v4-strategy-depth/panel-vs-d1/README.md) and [confirmation](ml/results/v4-strategy-confirm/strategy2/panel-vs-d1/README.md) direct win differences −1.47 and +2.45 pp, both intervals include zero. Deals and third-party V4.8 opponent differ. Both actor and critic changed. The 7♥ lead appeared on 3/4 seeds at 2M and 4/4 at 20M, but only 1/4 chose the guaranteed 2♠ discard at 20M versus 3/4 for V4.8.
+- [256×256](ml/results/v4-scorer-full/README.md) averaged 78.98 and 29.60% versus V3-A on 55–56, 70.9 minutes per run. [Panel](ml/results/v4-scorer-full/panel-vs-d1/README.md) positive points on five opponent lineups but direct −0.29 points and −0.47 pp win share. [Combined](ml/results/v4-strategy-confirm/combined/README.md) took 49.5 minutes, 78.38 and 28.30%, [direct against two-layer strategy with 256](ml/results/v4-strategy-confirm/combined/panel-vs-strategy2/README.md) −1.08 points [−1.86, −0.31] and −2.11 pp [−4.65, +0.43]. Intervals reflect deal sampling only.
+- [Benchmark](ml/benchmark_v4_exports.py) · [Raw timings](ml/results/v4-strategy-confirm/inference.json). Mac Mini, CPU ONNX Runtime, one intra-op thread, nine randomized blocks of 1,000 calls after warmup, alternating two tactical views. Median microseconds including observation encoding and legal selection, excluding game simulation and loading. Plain 384×3 21.83, six-way average 59.96, V4.8 33.50, two-layer strategy 32.31, full scorer 39.67, combined 33.16. Strategy2 export 325,621 bytes versus plain 2,012,342. Throughput at larger batch sizes and browser latency remain unmeasured.
+
+### Encoder screen interim • December 27 at 21:54 Central
+
+[48](ml/results/v4-encoder-screen/e48/README.md), [48×2](ml/results/v4-encoder-screen/e48x2/README.md) and [32](ml/results/v4-encoder-screen/e32/README.md) scored 79.49, 79.54 and 80.15 against V3-A on seeds 55/56, compared with 79.00 for 64 and 79.81 for plain 384×3. The 32-wide model gained 1.80 and 0.51 over 64. Hands 7–10 contributed about 0.74 of the 1.15 mean point gain. [Paired panel](ml/results/v4-encoder-screen/e32/panel/README.md) positive points in all six lineups. Direct +1.00 points [0.29, 1.72] and −0.24 pp win share [−2.78, 2.29]. Deal intervals do not cover training seed uncertainty. [32×2](ml/results/v4-encoder-screen/e32x2/55.json) reached 80.09 on seed 55 only so far. Seven successful exits, 35 export checks without warnings and recorded ONNX hashes verified. Final seed and tactical review pending.
+
+### Encoder confirmation interim
+
+December 28 at 07:13 Central. [32×2](ml/results/v4-encoder-screen/e32x2/README.md) completed at 79.66 versus 80.15 for 32 against V3-A. Across both encoder studies 17 trainers finished with 85 export checks without warnings and verified ONNX hashes. Last 16×2 seed and two panels pending.
+
+- [32 confirmation](ml/results/v4-encoder-confirm/e32/README.md) and [initial pair](ml/results/v4-encoder-screen/e32/README.md). Against V3-A across 55–58, 32 scored 79.97 versus 79.01 for 64, 79.73 for plain 384×3 and 80.97 for averaged. [Direct versus plain](ml/results/v4-encoder-confirm/e32/panel-vs-plain/README.md) at 20M on 480 fresh deals with seat swaps, +1.78 points [1.13, 2.44], +4.67 pp win share [2.62, 6.73]. Positive on both metrics in all four pairs. Intervals cover deal variation.
+- On seeds 55/56, [24](ml/results/v4-encoder-confirm/e24/README.md) averaged 80.12, [16](ml/results/v4-encoder-confirm/e16/README.md) 80.48 and [24×2](ml/results/v4-encoder-confirm/e24x2/README.md) 80.24. [16 vs 32](ml/results/v4-encoder-confirm/e16/panel-vs-e32/README.md) positive point differences on all six tables. Direct +0.50 points [−0.22, 1.22], +3.67 pp win share [1.08, 6.26]. Two seeds and multiple comparisons warrant replication. [16×2 seed 55](ml/results/v4-encoder-confirm/e16x2/55.json) scored 76.76.
+
+### Encoder confirmation complete
+
+December 28. All ten overnight trainers exited successfully, 50 export checks had no warnings, ONNX hashes verified, eight panels and [tactical review](ml/results/v4-encoder-confirm/tactics.md) complete. [16×2](ml/results/v4-encoder-confirm/e16x2/README.md) versus [single 16](ml/results/v4-encoder-confirm/e16/README.md) against V3-A at 20M scored 76.76 vs 80.05 on seed 55 and 80.44 vs 80.90 on 56. [Direct](ml/results/v4-encoder-confirm/e16x2/panel-vs-e16/README.md) two-layer minus single was −1.20 points and −3.78 pp win share. Seed 55 contributed −2.98 points and seed 56 +0.59. The loss concentrates in one training run, so avoid inferring a general depth penalty from the pooled deal intervals. Single 16 selected the tested alternative on 27/48 legacy examples versus 21/48 for 16×2. Confirm single 16 on fresh training seeds.
+
+### Encoder boundary interim
+
+December 28 at 12:43 Central. Four successful exits and 20 exports without warnings. Recorded ONNX hashes verified. [16 confirmation](ml/results/v4-encoder-boundary/e16/README.md) plus [seeds 55/56](ml/results/v4-encoder-confirm/e16/README.md) gave 79.56 versus 79.97 for 32 against V3-A over four seeds. On [seed 57](ml/results/v4-encoder-boundary/e16/57.json) 16 trailed 32 by 3.26 points, including 2.77 in hands 7–10. [Direct](ml/results/v4-encoder-boundary/e16/panel-vs-e32/README.md) 16 minus 32 was −0.55 points and −1.06 pp win share. One poor run accounted for the aggregate deficit. Retain it in the estimate.
+
+[12 on 55/56](ml/results/v4-encoder-boundary/e12/README.md) scored 80.44 with 31.88% win share against V3-A, led 7♥ at all ten checkpoints and chose 2♠ at both finals. [Direct versus 16](ml/results/v4-encoder-boundary/e12/panel-vs-e16/README.md) +0.23 points [−0.49, +0.95] and +0.86 pp [−1.72, +3.44]. Neither establishes superiority. Both 8-wide runs still pending final evaluation.
+
+### Encoder boundary complete
+
+December 28. Six trainers exited successfully, 30 export checks without warnings, ONNX hashes verified, all three panels and [tactics](ml/results/v4-encoder-boundary/tactics.md) complete. [8-wide results](ml/results/v4-encoder-boundary/e8/README.md) on 55/56 scored 80.86 and 80.15 against V3-A. Mean 80.50 versus 80.44 for 12 and 80.48 for 16. Training averaged 48.4 minutes. [Direct versus 16](ml/results/v4-encoder-boundary/e8/panel-vs-e16/README.md) +0.12 points [−0.65, +0.89] and −0.89 pp win share [−3.53, +1.76]. Both 8-wide seeds selected 7♥ and 2♠ at 20M. No clear separation on two seeds, and the earlier 16 confirmation cautions against selecting on this pair alone.
+
+### Suit encoder inference timing • December 28
+
+[Benchmark](ml/benchmark_encoder_width.py) · [Raw timings](ml/results/encoder-inference-20261228.json). Mac Mini before training, CPU ONNX Runtime, one intra-op thread, seed 55 at 20M, two alternating tactical positions. Median of nine shuffled blocks after warmup. Full choices including encoding and masking at widths 64/32/16/12/8 took 32.83/32.45/32.21/32.09/32.12 µs versus plain 384×3 at 21.77. Forward only at batch 256 took 2.730/2.617/2.577/2.518/2.505 µs per position versus plain 1.175. Narrowing helps modestly in batches. Tiny single-move gaps may be noise. Browser and full search speed remain unmeasured.

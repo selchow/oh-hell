@@ -238,6 +238,7 @@ def parse_args(argv=None) -> argparse.Namespace:
     parser.add_argument("--suit-max", action="store_true", help="Append side-suit maxima to summed embeddings")
     parser.add_argument("--suit-depth", type=int, default=1, help="Shared encoder layers before pooling")
     parser.add_argument("--suit-width", type=int, default=64, help="V4 features per suit")
+    parser.add_argument("--card-depth", type=int, default=1, help="Shared card scorer hidden layers")
     parser.add_argument("--card-width", type=int, default=128, help="V4 card scoring layer size")
     parser.add_argument("--suit-policy", action="store_true",
                         help="V4 shared suit encoder, pooled strategy and shared card scores")
@@ -272,6 +273,8 @@ def parse_args(argv=None) -> argparse.Namespace:
         parser.error("--suit-max requires --suit-policy")
     if args.suit_depth < 1 or (not args.suit_policy and args.suit_depth != 1):
         parser.error("Positive --suit-depth requires --suit-policy when changed")
+    if args.card_depth < 1 or (not args.suit_policy and args.card_depth != 1):
+        parser.error("Positive --card-depth requires --suit-policy when changed")
     if min(args.suit_width, args.card_width) <= 0:
         parser.error("Suit and card widths must be positive")
     if not args.suit_policy and (args.suit_width, args.card_width) != (64, 128):
@@ -302,6 +305,8 @@ def parse_args(argv=None) -> argparse.Namespace:
         suffix = "" if (args.net_depth, args.net_width) == (2, 384) else f"_{args.net_depth}x{args.net_width}"
         if args.suit_max:
             suffix += "_summax"
+        if args.card_depth != 1:
+            suffix += f"_cd{args.card_depth}"
         if args.suit_depth != 1:
             suffix += f"_sd{args.suit_depth}"
         if args.suit_policy and (args.suit_width, args.card_width) != (64, 128):
@@ -417,7 +422,7 @@ def _learn(args, model_class, vec_env, pool, hand_sizes, milestones, start_time)
                 pi=[args.net_width] * args.net_depth,
                 vf=[args.net_width] * args.net_depth,
             ),
-            **(dict(suit_width=args.suit_width, card_width=args.card_width, suit_depth=args.suit_depth,
+            **(dict(suit_width=args.suit_width, card_width=args.card_width, card_depth=args.card_depth, suit_depth=args.suit_depth,
                     suit_max=args.suit_max) if args.suit_policy else {}),
         ),
         device="cpu",

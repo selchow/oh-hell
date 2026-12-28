@@ -41,12 +41,16 @@ def test_v4_settings():
 
 
 @pytest.mark.parametrize("pool", [False, True])
-def test_exported_v4_symmetry(tmp_path, pool):
+@pytest.mark.parametrize("card_depth", [1, 2, 3])
+def test_exported_v4_symmetry(tmp_path, pool, card_depth):
     from export_onnx import export_actor_to_onnx
     from oh_hell.evaluation import OnnxPolicy
     env = OhHellEnv(include_voids=True)
     policy = SuitPolicy(env.observation_space, env.action_space, lambda _: .001,
-                        net_arch=dict(pi=[32]*3, vf=[32]*3), suit_max=pool)
+                        net_arch=dict(pi=[32]*3, vf=[32]*3), suit_max=pool, card_depth=card_depth)
+    policy.save(tmp_path/"depth.pt")
+    policy = SuitPolicy.load(tmp_path/"depth.pt", device="cpu")
+    assert len(policy.mlp_extractor.policy_net.refine) == 2 * (card_depth - 1)
     actor = extract_actor_net(policy)
     session = OnnxPolicy(export_actor_to_onnx(actor, tmp_path/"test.onnx")).session
     obs = np.random.default_rng(3).random((8,475),dtype=np.float32)
@@ -230,3 +234,22 @@ def test_scorer_width_only_changes_scorer_and_output():
         assert candidate.save_path != ref.save_path
         assert vars(candidate) == dict(vars(ref), card_width=int(width[4:]),
                                        save_path=candidate.save_path)
+
+
+def test_scorer_depth_budget_and_controls():
+    import train_scorer_depth as study
+    controls = study.prior.controls.narrow.plan(study.prior.BASELINE)
+    jobs = study.plan()
+    assert len(jobs) == 6
+    for name, args in jobs.items():
+        a = parse_args(args)
+        ref = parse_args(controls[f"w96-{a.seed}"])
+        assert vars(a) == dict(vars(ref), card_width=a.card_width, card_depth=a.card_depth,
+                               save_path=a.save_path)
+        assert name == f"d{a.card_depth}-{a.seed}"
+        w = a.card_width
+        params = (64 + 96 + 2 + 13) * w + 13 + (a.card_depth - 1) * (w + 1) * w
+        assert abs(params / 44813 - 1) < .02
+    for args in (["--card-depth", "2"], ["--suit-policy", "--card-depth", "0"]):
+        with pytest.raises(SystemExit):
+            parse_args(args)

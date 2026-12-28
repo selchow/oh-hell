@@ -24,7 +24,7 @@ def suit_indices():
 class SuitTrunk(nn.Module):
     in_features = e.VOID_OBS_SIZE
 
-    def __init__(self, widths, actor, suit_width, card_width, suit_depth, suit_max=False):
+    def __init__(self, widths, actor, suit_width, card_width, suit_depth, suit_max=False, card_depth=1):
         super().__init__()
         self.actor = actor
         self.suit_max = suit_max
@@ -45,6 +45,10 @@ class SuitTrunk(nn.Module):
         if actor:
             self.local = nn.Linear(suit_width, card_width, bias=False)
             self.context = nn.Linear(size, card_width)
+            self.refine = nn.Sequential(*[
+                layer for _ in range(1, card_depth)
+                for layer in (nn.Linear(card_width, card_width), nn.Tanh())
+            ])
             self.trump_bias = nn.Parameter(torch.zeros(1, card_width))
 
     def forward(self, obs):
@@ -61,7 +65,7 @@ class SuitTrunk(nn.Module):
         local = self.local(suits)
         local = torch.cat((local[..., :1, :] + self.trump_bias, local[..., 1:, :]), dim=-2)
         cards = torch.tanh(local + self.context(state).unsqueeze(-2))
-        return state, cards
+        return state, self.refine(cards)
 
 
 class SuitHeads(nn.Module):
@@ -76,9 +80,9 @@ class SuitHeads(nn.Module):
 
 
 class SuitExtractor(nn.Module):
-    def __init__(self, arch, suit_width, card_width, suit_depth, suit_max=False):
+    def __init__(self, arch, suit_width, card_width, suit_depth, suit_max=False, card_depth=1):
         super().__init__()
-        self.policy_net = SuitTrunk(arch["pi"], True, suit_width, card_width, suit_depth, suit_max)
+        self.policy_net = SuitTrunk(arch["pi"], True, suit_width, card_width, suit_depth, suit_max, card_depth)
         self.value_net = SuitTrunk(arch["vf"], False, suit_width, card_width, suit_depth, suit_max)
 
     def forward_actor(self, obs):
@@ -92,7 +96,10 @@ class SuitExtractor(nn.Module):
 
 
 class SuitPolicy(MaskableActorCriticPolicy):
-    def __init__(self, *args, suit_width=64, card_width=128, suit_depth=1, suit_max=False, **kwargs):
+    def __init__(self, *args, suit_width=64, card_width=128, suit_depth=1, suit_max=False, card_depth=1, **kwargs):
+        if card_depth < 1:
+            raise ValueError("Card depth must be positive")
+        self.card_depth = card_depth
         if suit_depth < 1:
             raise ValueError("Suit depth must be positive")
         self.suit_depth = suit_depth
@@ -103,12 +110,12 @@ class SuitPolicy(MaskableActorCriticPolicy):
 
     def _get_constructor_parameters(self):
         return dict(super()._get_constructor_parameters(), suit_width=self.suit_width,
-                    card_width=self.card_width, suit_depth=self.suit_depth, suit_max=self.suit_max)
+                    card_width=self.card_width, card_depth=self.card_depth, suit_depth=self.suit_depth, suit_max=self.suit_max)
 
     def _build(self, lr_schedule):
         if self.features_dim != e.VOID_OBS_SIZE or self.action_space.n != e.ACTION_SPACE_SIZE:
             raise ValueError("V4 expects 475 features and 63 actions")
-        self.mlp_extractor = SuitExtractor(self.net_arch, self.suit_width, self.card_width, self.suit_depth, self.suit_max)
+        self.mlp_extractor = SuitExtractor(self.net_arch, self.suit_width, self.card_width, self.suit_depth, self.suit_max, self.card_depth)
         self.action_net = SuitHeads(self.net_arch["pi"][-1], self.card_width)
         self.value_net = nn.Linear(self.net_arch["vf"][-1], 1)
         if self.ortho_init:

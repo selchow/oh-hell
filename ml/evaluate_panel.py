@@ -35,13 +35,13 @@ def original(seed):
     return f"checkpoints/multicore/workers4-{seed}/model_20000000.onnx"
 
 
-def opponents(hashes):
+def opponents(hashes, opponent_seed=58):
     def strong(seed):
         return frozen(f"checkpoints/depth60/d3-{seed}/model_60000000.onnx",
                       f"results/suit-average-60m/{seed}.json", hashes)
     return dict(v3a=load("v3a-20m", hashes), plain=strong(63),
                 avg=OnnxAgent(SuitAverage(strong(64).policy)),
-                v48=frozen(v48(58), "results/v4-narrow-four/58.json", hashes),
+                v48=frozen(v48(opponent_seed), f"results/v4-narrow-four/{opponent_seed}.json", hashes),
                 heuristic=load("heuristic", hashes))
 
 
@@ -80,12 +80,12 @@ def games(agents, i, seed, panel):
 
 
 def run(job):
-    index, paths, root, start, count = job
+    index, paths, root, start, count, opponent_seed = job
     hashes = {}
-    agents = opponents(hashes)
+    agents = opponents(hashes, opponent_seed)
     for label, path in zip(("A", "B"), paths):
         agents[label] = load(path, hashes)
-    meta = dict(paths=paths, sha256=hashes, start=start, deals=count)
+    meta = dict(paths=paths, sha256=hashes, start=start, deals=count, opponent_seed=opponent_seed)
     (root/f"{index}.json").write_text(json.dumps(meta, indent=2))
     with (root/f"{index}.jsonl").open("x") as out:
         for panel in [*TABLES, DIRECT]:
@@ -102,6 +102,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--start", type=int, default=1_310_000)
     parser.add_argument("--deals", type=int, default=480)
+    parser.add_argument("--opponent-seed", type=int, choices=(55, 56, 57, 58), default=58)
     args = parser.parse_args()
     if args.deals < 24 or args.deals % 24:
         parser.error("Deal count must be a positive multiple of 24")
@@ -112,7 +113,7 @@ def main():
         for s in (55, 56):
             for path in (v48(s), original(s)):
                 frozen(path, f"results/v4-narrow-four/{s}.json", {})
-    jobs = [(i, pair, root, args.start, args.deals) for i, pair in enumerate(pairs)]
+    jobs = [(i, pair, root, args.start, args.deals, args.opponent_seed) for i, pair in enumerate(pairs)]
     with ProcessPoolExecutor(max_workers=min(2, len(pairs))) as pool:
         list(pool.map(run, jobs))
     summarize(root)

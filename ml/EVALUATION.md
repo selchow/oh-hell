@@ -786,7 +786,7 @@ positions for later generations in separate folders.
 ## Training diagnostics
 
 Open [diagnostics.html](diagnostics.html) locally in a browser. The embedded
-[example](results/diagnostics-demo/sample.jsonl) shows a short V4.8 run. Use
+[example](results/diagnostics-demo/gradients.jsonl) shows a short V4.8 run. Use
 **Open JSONL file** to inspect another run. Reload the file to see later
 samples. Move the slider or click a chart to select an update. The hand
 size filter applies to the two choice charts. A dash means no unforced
@@ -815,3 +815,46 @@ Reproduce the demonstration from ml in a fresh save directory using
 This uses in-process simulation and compressed schedules. Use routine
 tournaments to assess playing strength. Diagnostics alone cannot establish
 why an individual move changed.
+
+### Gradient diagnostics
+
+New trainer processes record the following for every sampled PPO update.
+Each reported mean covers the optimizer steps in that update (normally
+96), with equal weight per minibatch. The gradient hooks assume one
+backward pass per Adam step and disjoint actor and critic weights, as
+used by the current plain, residual and suit models. The critic norm
+already includes PPO's value-loss coefficient. Results describe the
+training objective on those minibatches, not move quality.
+
+| JSON fields | Reading |
+|---|---|
+| `actor_grad_norm`, `critic_grad_norm` | Mean L2 gradient length before clipping, including each network's output layers. |
+| `grad_norm_before_clip`, `grad_norm_p95`, `grad_norm_max` | Combined pre-clip mean, 95th percentile and maximum. These distinguish typical pressure from rare spikes. |
+| `grad_over_limit`, `actor_under_joint_over` | Fractions of all optimizer steps above the cap and above it while the actor alone was within it. Neither measures the effect of changing the optimizer. |
+| `grad_scale` | Mean of post-clip norm divided by pre-clip norm per step. Zero gradients count as fully retained. A scale of 0.8 means a mean reduction of 20%. |
+| `actor_update_norm`, `critic_update_norm`, `update_norm` | Mean L2 distance between parameters immediately before and after each optimizer step, including Adam's history. Compare within the same architecture and account for learning rate. |
+| `optimizer_steps` | Number of observed optimizer steps for the sampled rollout. |
+
+Each joint length is computed before averaging. The two branch means
+cannot be combined to reconstruct that average. Norms after clipping and
+the old near-limit indicator remain available. The dashboard hides new
+charts for [older logs](results/diagnostics-demo/sample.jsonl) that lack
+the measurements. Only sampled updates incur the parameter-copy cost.
+
+### Card scorer depth
+
+[Controller](train_scorer_depth.py) · [Local run](checkpoints/v4-scorer-depth/plan.json). Test whether additional nonlinear transformations of each suit and strategic context improve card selection at a fixed approximate parameter budget. d1 is a fresh V4.8 control (256, 44,813 scorer parameters), d2 uses 140×2 (44,253), d3 uses 112×3 (44,925). Counts include trump bias and rank outputs. Each extra linear and tanh layer shares weights across suits. Width changes with depth, so interpret results as comparisons at similar capacity. Compute time may differ.
+
+Train 20M steps per configuration on seeds 55 and 56 in reversed order. Keep the 64-wide suit encoder, summed side suits, 96×3 strategy and PPO settings. Use the historical tournaments, tactical review and modern panels on 480 deals starting at 1,320,000 against the same-seed d1. Compare both seeds before promoting a candidate. Gradient telemetry is observational. Any proposed clipping change needs a separate controlled experiment.
+
+### Compact suit encoder screen
+
+[Controller](train_encoder_screen.py) · [Frozen strategy baseline](results/v4-strategy-depth/README.md) · [Local plan](checkpoints/v4-encoder-screen/plan.json). Test whether narrowing the suit representation preserves strength and whether a second layer helps at either width. Both actor and critic encoders change. Width also changes the number of downstream inputs. Hold sum pooling, 96×2 strategy, single 256 scorer and PPO settings fixed.
+
+Run 48, 48×2, 32, 32×2 sequentially on seeds 55 and 56 at 20M steps, roughly 7–8 hours total. Compare each with e64 on matched historical tournaments, the 480-deal panel starting at 1,340,000 with V4.8 opponent seed 58, and tactical cases. Review diagnostic traces and wall time. Panels directly pair each variant with e64 only. Compare depth within width on common opponent tables. Confirm promising changes on additional seeds.
+
+### Encoder confirmation and lower widths
+
+[Controller](train_encoder_confirm.py). After the previous screen completes, use 20M steps each and the existing 96×2 strategy and 256 scorer settings. First replicate single-layer 32 on seeds 57/58 against frozen 64. Then compare 24, 16, 24×24 and 16×16 against 32 on seeds 55/56. The extra layer tests whether processing each suit twice helps when the output representation is narrow. Both actor and critic use the selected encoder. Compare points, margins, win share, exact bids, elapsed time, tactical choices and gradient traces.
+
+Historical tournaments use matched deals. Modern panels start at 1,350,000 with 480 deals per lineup. Pair 32 versus 64 on confirmation seeds with opponent seed 56. Use opponent seed 58 for the four-seed 32 versus plain 384×3 comparison, each narrower variant versus 32, and each deeper variant versus its single-layer counterpart. All candidates are A. Separate deal uncertainty from training-seed variation. Reserve new seeds to verify any lower-width winner.

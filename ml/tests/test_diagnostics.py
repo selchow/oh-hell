@@ -41,3 +41,46 @@ def test_diagnostics_are_read_only_and_capture_last_update(tmp_path):
         assert row["approx_kl"] >= 0
         assert 0 <= row["clip_fraction"] <= 1
         assert 0 < row["grad_norm_after_clip"] <= .50001
+        assert row["optimizer_steps"] == 96
+        assert row["grad_norm_max"] >= row["grad_norm_p95"]
+        assert 0 < row["grad_scale"] <= 1
+        assert row["actor_grad_norm"] > 0 and row["critic_grad_norm"] > 0
+        assert row["actor_update_norm"] > 0 and row["critic_update_norm"] > 0
+
+
+def test_known_gradients_joint_clipping_and_adam_steps():
+    from types import SimpleNamespace
+    import pytest
+    from oh_hell.diagnostics import UpdateProbe
+
+    policy = torch.nn.Module()
+    policy.mlp_extractor = SimpleNamespace(policy_net=torch.nn.Identity(),
+                                           value_net=torch.nn.Identity())
+    policy.action_net = torch.nn.Linear(1, 1, bias=False)
+    policy.value_net = torch.nn.Linear(1, 1, bias=False)
+    policy.optimizer = torch.optim.Adam(policy.parameters(), lr=.01)
+    a, c = policy.action_net.weight, policy.value_net.weight
+    probe = UpdateProbe(policy, .5)
+    for actor, critic in ((.3, .4), (.3, 4.), (0., 0.), (.01, .02)):
+        policy.optimizer.zero_grad()
+        # The first case is exactly at the cap, the last case is below.
+        (actor * a + critic * c).sum().backward()
+        norm = torch.nn.utils.clip_grad_norm_(policy.parameters(), .5)
+        old_a, old_c = a.item(), c.item()
+        policy.optimizer.step()
+        row = probe.steps[-1]
+        assert row["actor_grad_norm"] == pytest.approx(actor)
+        assert row["critic_grad_norm"] == pytest.approx(critic)
+        assert row["grad_norm_before_clip"] == pytest.approx(norm.item())
+        assert row["grad_over_limit"] == (norm.item() > .5)
+        assert row["grad_scale"] == pytest.approx(min(1., .5/(norm.item()+1e-6)))
+        assert row["grad_norm_after_clip"] == pytest.approx(min(.5, norm.item()), abs=2e-6)
+        assert row["actor_update_norm"] == pytest.approx(abs(a.item()-old_a))
+        assert row["critic_update_norm"] == pytest.approx(abs(c.item()-old_c))
+        assert row["update_norm"] == pytest.approx(np.hypot(a.item()-old_a, c.item()-old_c))
+    assert probe.steps[1]["actor_under_joint_over"] == 1
+    assert probe.steps[2]["update_norm"] > 0  # Adam still has momentum.
+    assert probe.summary()["grad_norm_max"] > 4
+    probe.close()
+    policy.optimizer.step()
+    assert len(probe.steps) == 4
