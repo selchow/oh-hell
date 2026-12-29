@@ -284,3 +284,7 @@ December 28. Six trainers exited successfully, 30 export checks without warnings
 ### Suit encoder inference timing • December 28
 
 [Benchmark](ml/benchmark_encoder_width.py) · [Raw timings](ml/results/encoder-inference-20261228.json). Mac Mini before training, CPU ONNX Runtime, one intra-op thread, seed 55 at 20M, two alternating tactical positions. Median of nine shuffled blocks after warmup. Full choices including encoding and masking at widths 64/32/16/12/8 took 32.83/32.45/32.21/32.09/32.12 µs versus plain 384×3 at 21.77. Forward only at batch 256 took 2.730/2.617/2.577/2.518/2.505 µs per position versus plain 1.175. Narrowing helps modestly in batches. Tiny single-move gaps may be noise. Browser and full search speed remain unmeasured.
+
+### Final encoder confirmation • December 28
+
+[Four-seed summary and raw reports](ml/results/v4-encoder-final/README.md) · [Controller](ml/train_encoder_final.py). Four successful trainers, 20 exports without parity warnings, ONNX hashes verified, five complete four-seed panels and tactical review. At 20M against V3-A, 8 scored 80.49 versus 80.24 for 12 and 79.73 for original. Width 12 led both 16 and 32 on mean points and win share across all six modern tables. Direct 12 minus 8 was +0.27 points [−0.25, +0.80] and +0.78 pp win share [−1.12, +2.68]. Intervals cover deal variation only. Recommend starting PPO experiments with 12, retaining 8 as a close alternative.

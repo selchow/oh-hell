@@ -2,7 +2,7 @@
 
 [Experiment log](EXPERIMENT_LOG.md) · [Project context](PROJECT_CONTEXT.md) · [Evaluation methods](ml/EVALUATION.md)
 
-**Architecture · [Width screen complete](EXPERIMENT_LOG.md#encoder-boundary-complete).** Keep 32 as the four-seed reference. Active [final confirmation](ml/train_encoder_final.py) on 57/58 for 12 and 8, followed by four-seed panels to choose the PPO baseline.
+**Architecture · [Screen complete](ml/results/v4-encoder-final/README.md).** Recommend 12 as the working baseline and retain 8 for comparison. Move to PPO tuning after baseline selection.
 
 **Simulation · [Search depth complete](ml/results/search-depth-64/README.md).** No clear gain at 64 samples. Replay changed moves with independent samples and compare small versus large estimated advantages before testing selective overrides on fresh deals. Keep Deep Coach separate.
 
@@ -12,7 +12,7 @@
 
 1. **Inspect learning alongside strength.** [Training diagnostics](ml/EVALUATION.md#training-diagnostics) are available for new runs. Track exploration by phase and hand size, critic quality, policy changes and gradient clipping. Compare [pre-clip norms, joint scaling and Adam steps](ml/EVALUATION.md#gradient-diagnostics) near tactical regressions. The [late V4.8 traces](ml/results/v4-scorer-depth/gradients.md) show actor-dominated clipping. Separate limits have lower priority unless a controlled test suggests benefit.
 2. **Separate bidding and playing.** Cross the original and V4 bidders with both card players on identical deals. Also assign the same legal bids, then perturb by one where legal. Compare exact bids, points and over/under rates by hand size. Check for strategies that depend on the model's own bidder before adding a bidding layer.
-3. **Finish architecture screening.** Review scorer and strategy results, then consider narrower suit encoders. Keep the other components fixed.
+3. **Hold architecture fixed.** Compare training changes at equal steps and track wall time. Revisit width if richer inputs or long training change the tradeoff.
 4. **Tune PPO on a stable baseline.** Start with learning rate and epoch count. Then vary final entropy, batch size and GAE lambda separately. Track policy movement and throughput. Before adding diverse self-play opponents, reserve independent opponents and deals for evaluation.
 5. **Compare learning curves.** Take two or three finalists to longer budgets. Report both equal steps and equal elapsed time on comparable hardware loads. Keep schedules explicit. Check whether a slower learner overtakes the screening winner.
 6. **Improve hidden-hand estimates.** Test whether weighting legal samples by observed bids and voluntary plays improves prediction on unseen games. Recheck tactical conclusions across multiple continuation policies before using search to override moves.

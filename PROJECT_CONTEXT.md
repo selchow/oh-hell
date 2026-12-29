@@ -6,9 +6,7 @@ Updated 2026-12-28. This is a curated handoff from the cloud conversation. Appen
 
 ## Current state
 
-**December 28 at 14:32 Central.** [Final confirmation](ml/train_encoder_final.py) job local.ohhell.encoderfinal.20261228 runs e12 and e8 on 57/58 then five panels on 55–58 and tactics. Inspect ml/results/encoderfinal.log and .err, ml/checkpoints/v4-encoder-final and ml/results/v4-encoder-final. Check four exits, 20 exports and combine e12/e8 historical results with v4-encoder-boundary. [Latency benchmark](ml/results/encoder-inference-20261228.json) shows little single-move speed difference below width 32.
-
-**December 28 width screen complete.** [Summary](EXPERIMENT_LOG.md#encoder-boundary-complete) · [Tactics](ml/results/v4-encoder-boundary/tactics.md). Widths 8, 12 and 16 are close on 55/56. Width 32 remains the best validated reference. [Probe the suit encoder](RESEARCH_ROADMAP.md#probe-the-suit-encoder) later.
+**December 28 final encoder runs complete.** [Four-seed report](ml/results/v4-encoder-final/README.md). Recommend single 12, sum pooling, 96×2 strategy and single 256 scorer as the working PPO baseline, pending Nick’s choice. Eight led the historical V3-A benchmark and is a close alternative. No clear direct winner between 8 and 12. All studies finished. No training queued. Next test learning rate schedules with architecture fixed.
 
 **December 27 queue complete.** [Confirmation](ml/results/v4-strategy-confirm/strategy2/README.md) · [Combined](ml/results/v4-strategy-confirm/combined/README.md) · [256×256](ml/results/v4-scorer-full/README.md) · [Inference](ml/results/v4-strategy-confirm/inference.json). Recommend 96×2 actor and critic strategy, 64 suit encoder, sum pooling and single 256 scorer for the next screen. Four-seed mean 79.01 points and 28.92% win share against V3-A versus V4.8 at 78.55 and 27.86%. Direct comparisons inconclusive. Keep frozen V4.8 as control. Next candidate is a narrower encoder before tuning PPO.
 
