@@ -301,3 +301,15 @@ December 29, 2026. [Schedule protocol](ml/EVALUATION.md#v4-learning-rate-after-1
 | [Accelerated](ml/results/v4-lr-tail/panel-accelerated/README.md) | 80.39 | 31.40% | 72.14% | −0.20 [−0.67, +0.27] | 0.001632 | 0.68% |
 
 Actor movement is the mean Adam update norm over the last ten sampled PPO updates per seed. [Local traces](ml/checkpoints/v4-lr-tail/) use [earlier](ml/checkpoints/v4-encoder-boundary/e12/) and [later](ml/checkpoints/v4-encoder-final/e12/) e12 controls. Holding the rate at 0.000165 produced 4.2 times the weight movement of linear and lost points on all six panel lineups. Accelerated edged linear on historical V3-A deals but trailed by 0.19 points on fresh V3-A deals. Direct intervals cover deal uncertainty across 480 deals, conditional on four seeds, without multiple-comparison correction. Retain linear at 20M. Longer horizons remain open.
+
+## PPO initial learning rate
+
+December 29, 2026. [Runner](ml/train_lr_start.py) · [Four seed reports and probes](ml/results/v4-lr-start/README.md) · [Rate checks](ml/results/v4-lr-start/rate-checks.json) · [Tactics](ml/results/v4-lr-start/tactics.md). Fixed V4 with 12-wide suit encoder, seeds 55–58, 20M steps. Reused the original controls. All eight new runs exited successfully. All 101 sampled rates per run from 10M onward matched the controls exactly. Verified 40 ONNX exports and hashes and 23,040 panel records.
+
+| Start | Points vs V3-A | Win share | Exact bids | Direct Δ points vs original (95% interval) | Early actor update norm | Early PPO clip fraction |
+|---|---:|---:|---:|---:|---:|---:|
+| [0.00020](ml/results/v4-lr-start/panel-lower/README.md) | 79.45 | 30.16% | 71.42% | −1.32 [−1.87, −0.77] | 0.00876 | 3.51% |
+| 0.00030 | 80.24 | 31.27% | 72.02% | Reference | 0.01123 | 4.52% |
+| [0.00045](ml/results/v4-lr-start/panel-higher/README.md) | 80.07 | 30.74% | 71.96% | −0.67 [−1.22, −0.12] | 0.01502 | 5.92% |
+
+Diagnostics average 400 samples per setting before 10M from local model.diagnostics.jsonl traces. At 2M the higher rate chose 7♥ on 4/4 seeds, original 3/4 and lower 0/4. All reached 4/4 at 20M. Both alternatives trailed on points across all six fresh lineups, with most direct losses in hands 7–10. Direct intervals cover 480 deals conditional on four seeds, without multiple-comparison correction. Keep the original linear schedule at 20M. The best schedule for longer runs remains open.

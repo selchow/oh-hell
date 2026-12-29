@@ -72,35 +72,36 @@ def state_equal(candidate, reference):
                               for z in (c, r))) for name in ("policy.pth", "policy.optimizer.pth")}
 
 
-def evaluate(seed):
+def evaluate(seed, labels=TAILS, root=ROOT):
     import torch
     from evaluate_environments import checked_model
     torch.set_num_threads(1)
     refs = {"linear": folder("linear", seed).parent}
     checks = {}
-    for label in TAILS[:-1]:
-        refs[label] = ROOT/label
+    for label in labels[:-1]:
+        refs[label] = root/label
         for step in STEPS:
-            path = folder(label, seed)/f"model_{step*1_000_000}.zip"
+            path = root/label/str(seed)/f"model_{step*1_000_000}.zip"
             _, checks[str(path)] = checked_model(path)
-    report = base.compare(seed, root=ROOT/TAILS[-1], variant=TAILS[-1],
+    report = base.compare(seed, root=root/labels[-1], variant=labels[-1],
                           references=refs, mid_seed=MID, final_seed=FINAL)
     report["checks"].update(checks)
     return report
 
 
-def panels():
+def panels(labels=TAILS, root=ROOT, output=OUTPUT, start=1_380_000):
     models = []
-    for label in ("linear", *TAILS):
-        cmd = [sys.executable, "-u", "evaluate_panel.py", "--output", str(OUTPUT/f"panel-{label}"),
-               "--start", "1380000"]
+    for label in ("linear", *labels):
+        cmd = [sys.executable, "-u", "evaluate_panel.py", "--output", str(output/f"panel-{label}"),
+               "--start", str(start)]
         for seed in SEEDS:
-            path = str(folder(label, seed)/"model_20000000.onnx")
+            directory = folder("linear", seed) if label == "linear" else root/label/str(seed)
+            path = str(directory/"model_20000000.onnx")
             models.extend(["--model", f"{label}-{seed}", path])
             cmd.extend(["--pair", path, str(folder("linear", seed)/"model_20000000.onnx")])
         if label != "linear":
             subprocess.run(cmd, check=True)
-    subprocess.run([sys.executable, "review_panel_bank.py", "--out", str(OUTPUT/"tactics"), *models],
+    subprocess.run([sys.executable, "review_panel_bank.py", "--out", str(output/"tactics"), *models],
                    check=True)
 
 

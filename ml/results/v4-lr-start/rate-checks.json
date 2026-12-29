@@ -1,0 +1,34 @@
+{
+  "lower-55": {
+    "samples": 201,
+    "identical_second_half_rates": 101
+  },
+  "higher-55": {
+    "samples": 201,
+    "identical_second_half_rates": 101
+  },
+  "lower-56": {
+    "samples": 201,
+    "identical_second_half_rates": 101
+  },
+  "higher-56": {
+    "samples": 201,
+    "identical_second_half_rates": 101
+  },
+  "lower-57": {
+    "samples": 201,
+    "identical_second_half_rates": 101
+  },
+  "higher-57": {
+    "samples": 201,
+    "identical_second_half_rates": 101
+  },
+  "lower-58": {
+    "samples": 201,
+    "identical_second_half_rates": 101
+  },
+  "higher-58": {
+    "samples": 201,
+    "identical_second_half_rates": 101
+  }
+}

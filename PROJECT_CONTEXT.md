@@ -6,7 +6,9 @@ Updated 2026-12-29. This is a curated handoff from the cloud conversation. Appen
 
 ## Current state
 
-**December 29 PPO learning rate study complete.** [Four-seed results](ml/results/v4-lr-tail/README.md) · [Experiment log](EXPERIMENT_LOG.md#ppo-learning-rate-after-10m). All 12 replays matched policy and Adam state at 10M. Higher late rates lost points directly to linear. Accelerated had a small historical edge versus V3-A but no clear panel advantage. Retain linear 0.00030 to 0.00003 for 20M. Consider testing the starting rate separately. No training queued.
+**December 29 initial PPO rate study complete.** [Four-seed results](ml/results/v4-lr-start/README.md) · [Experiment log](EXPERIMENT_LOG.md#ppo-initial-learning-rate). Keep the original linear 0.00030 to 0.00003 schedule at 20M. Starting lower and higher cost 1.32 and 0.67 points respectively in direct play. Next proposal is PPO epoch count at fixed learning rate schedule, comparing strength and training time. No runs queued.
+
+**December 29 PPO learning rate study complete.** [Four-seed results](ml/results/v4-lr-tail/README.md) · [Experiment log](EXPERIMENT_LOG.md#ppo-learning-rate-after-10m). All 12 replays matched policy and Adam state at 10M. Higher late rates lost points directly to linear. Accelerated had a small historical edge versus V3-A but no clear panel advantage. Retain linear 0.00030 to 0.00003 for 20M.
 
 **December 28 final encoder runs complete.** [Four-seed report](ml/results/v4-encoder-final/README.md). Nick selected the single-layer 12-wide suit encoder, sum pooling, 96×2 strategy and single 256 scorer as the fixed V4 baseline for PPO tuning. Eight led the historical V3-A benchmark and is a close alternative. No clear direct winner between 8 and 12.
 

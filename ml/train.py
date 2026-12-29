@@ -56,9 +56,14 @@ def linear_schedule(initial_lr: float, final_lr: float, decay_fraction: float = 
     return schedule
 
 
-def learning_rate_schedule(timesteps, decay_steps=None, tail="linear"):
-    """Share the original first half, then vary only the learning rate."""
+def learning_rate_schedule(timesteps, decay_steps=None, tail="linear", start=3e-4):
+    """Change either half of the standard schedule while preserving its midpoint."""
     original = linear_schedule(3e-4, 3e-5, (decay_steps or timesteps) / timesteps)
+    if start != 3e-4:
+        if not np.isfinite(start) or start <= 0 or decay_steps is not None or tail != "linear":
+            raise ValueError("Invalid first-half learning rate configuration")
+        first = linear_schedule(start, original(0.5), 0.5)
+        return lambda remaining: first(remaining) if remaining > 0.5 else original(remaining)
     if tail == "linear":
         return original
     if decay_steps is not None or tail not in ("moderate", "hold", "accelerated"):
@@ -267,6 +272,8 @@ def parse_args(argv=None) -> argparse.Namespace:
     parser.add_argument("--ent-coef", type=float, default=0.005)
     parser.add_argument("--initial-entropy", type=float, help="Initial coefficient, annealed to --ent-coef")
     parser.add_argument("--entropy-decay-steps", type=int)
+    parser.add_argument("--lr-start", type=float, default=3e-4,
+                        help="Initial LR, joining the standard linear schedule at half the budget")
     parser.add_argument("--lr-tail", choices=("linear", "moderate", "hold", "accelerated"),
                         default="linear", help="Learning rate schedule after half the training budget")
     parser.add_argument("--lr-decay-steps", type=int, help="Hold final learning rate after this step")
@@ -310,6 +317,10 @@ def parse_args(argv=None) -> argparse.Namespace:
         parser.error("Network width and depth must be positive")
     if (args.initial_entropy is None) != (args.entropy_decay_steps is None):
         parser.error("Specify both --initial-entropy and --entropy-decay-steps together")
+    if not np.isfinite(args.lr_start) or args.lr_start <= 0:
+        parser.error("--lr-start must be finite and positive")
+    if args.lr_start != 3e-4 and (args.lr_tail != "linear" or args.lr_decay_steps is not None):
+        parser.error("Custom --lr-start requires the standard second half")
     if args.lr_tail != "linear" and args.lr_decay_steps is not None:
         parser.error("Choose either a custom --lr-tail or --lr-decay-steps")
     for steps in (args.entropy_decay_steps, args.lr_decay_steps):
@@ -326,6 +337,8 @@ def parse_args(argv=None) -> argparse.Namespace:
         args.version = "v4"
     if args.save_path is None:
         suffix = "" if (args.net_depth, args.net_width) == (2, 384) else f"_{args.net_depth}x{args.net_width}"
+        if args.lr_start != 3e-4:
+            suffix += f"_start_{args.lr_start}"
         if args.lr_tail != "linear":
             suffix += f"_lr_{args.lr_tail}"
         if args.suit_max:
@@ -421,7 +434,7 @@ def _learn(args, model_class, vec_env, pool, hand_sizes, milestones, start_time)
     # Total transitions per PPO update = n_envs * n_steps (default 8 * 1024 = 8,192)
     n_steps = max(256, 8192 // args.n_envs)
 
-    lr_schedule = learning_rate_schedule(args.timesteps, args.lr_decay_steps, args.lr_tail)
+    lr_schedule = learning_rate_schedule(args.timesteps, args.lr_decay_steps, args.lr_tail, args.lr_start)
     entropy_schedule = None
     if args.initial_entropy is not None:
         decay = linear_schedule(args.initial_entropy, args.ent_coef)

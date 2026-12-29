@@ -20,7 +20,7 @@
 
 ### PPO learning rate
 
-[Second-half study complete](EXPERIMENT_LOG.md#ppo-learning-rate-after-10m). Retain linear decay to 0.00003 for the 20M baseline. Next candidate is an initial-rate comparison with fixed midpoint and identical second half. Keep PPO epochs and gradient clipping unchanged until tested separately. Recheck any winner on a longer horizon.
+[Second-half](EXPERIMENT_LOG.md#ppo-learning-rate-after-10m) and [initial-rate](EXPERIMENT_LOG.md#ppo-initial-learning-rate) studies complete. Keep linear 0.00030 to 0.00003 at 20M. Next test PPO epoch count in isolation. Measure paired performance, wall time, policy movement and clipping to see whether fewer passes over each rollout can preserve strength. Recheck the schedule for longer training.
 
 ### Critic size and depth
 
