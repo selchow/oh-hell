@@ -1,0 +1,50 @@
+{
+  "moderate-55": {
+    "policy.pth": true,
+    "policy.optimizer.pth": true
+  },
+  "hold-55": {
+    "policy.pth": true,
+    "policy.optimizer.pth": true
+  },
+  "accelerated-55": {
+    "policy.pth": true,
+    "policy.optimizer.pth": true
+  },
+  "moderate-56": {
+    "policy.pth": true,
+    "policy.optimizer.pth": true
+  },
+  "hold-56": {
+    "policy.pth": true,
+    "policy.optimizer.pth": true
+  },
+  "accelerated-56": {
+    "policy.pth": true,
+    "policy.optimizer.pth": true
+  },
+  "moderate-57": {
+    "policy.pth": true,
+    "policy.optimizer.pth": true
+  },
+  "hold-57": {
+    "policy.pth": true,
+    "policy.optimizer.pth": true
+  },
+  "accelerated-57": {
+    "policy.pth": true,
+    "policy.optimizer.pth": true
+  },
+  "moderate-58": {
+    "policy.pth": true,
+    "policy.optimizer.pth": true
+  },
+  "hold-58": {
+    "policy.pth": true,
+    "policy.optimizer.pth": true
+  },
+  "accelerated-58": {
+    "policy.pth": true,
+    "policy.optimizer.pth": true
+  }
+}

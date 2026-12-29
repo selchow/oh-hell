@@ -288,3 +288,16 @@ December 28. Six trainers exited successfully, 30 export checks without warnings
 ### Final encoder confirmation • December 28
 
 [Four-seed summary and raw reports](ml/results/v4-encoder-final/README.md) · [Controller](ml/train_encoder_final.py). Four successful trainers, 20 exports without parity warnings, ONNX hashes verified, five complete four-seed panels and tactical review. At 20M against V3-A, 8 scored 80.49 versus 80.24 for 12 and 79.73 for original. Width 12 led both 16 and 32 on mean points and win share across all six modern tables. Direct 12 minus 8 was +0.27 points [−0.25, +0.80] and +0.78 pp win share [−1.12, +2.68]. Intervals cover deal variation only. Recommend starting PPO experiments with 12, retaining 8 as a close alternative.
+
+### PPO learning rate after 10M
+
+December 29, 2026. [Schedule protocol](ml/EVALUATION.md#v4-learning-rate-after-10m) · [Four-seed tournaments](ml/results/v4-lr-tail/README.md) · [Midpoint verification](ml/results/v4-lr-tail/midpoint-checks.json) · [Tactics](ml/results/v4-lr-tail/tactics.md). All 12 jobs exited successfully, policy and Adam tensors matched the linear controls at 10M and 60 export checks passed without warnings. Verified ONNX hashes and 34,560 panel records. Every schedule chose 7♥ on all four final seeds and 2♠ on three.
+
+| Schedule | Points vs V3-A | Win share | Exact bids | Direct Δ points vs linear (95% interval) | Actor movement | PPO clip fraction |
+|---|---:|---:|---:|---:|---:|---:|
+| Linear | 80.24 | 31.27% | 72.02% | Reference | 0.001958 | 0.88% |
+| [Moderate](ml/results/v4-lr-tail/panel-moderate/README.md) | 80.09 | 30.72% | 71.88% | −0.51 [−1.00, −0.02] | 0.005194 | 2.58% |
+| [Hold](ml/results/v4-lr-tail/panel-hold/README.md) | 80.10 | 30.48% | 71.83% | −1.02 [−1.56, −0.48] | 0.008259 | 3.90% |
+| [Accelerated](ml/results/v4-lr-tail/panel-accelerated/README.md) | 80.39 | 31.40% | 72.14% | −0.20 [−0.67, +0.27] | 0.001632 | 0.68% |
+
+Actor movement is the mean Adam update norm over the last ten sampled PPO updates per seed. [Local traces](ml/checkpoints/v4-lr-tail/) use [earlier](ml/checkpoints/v4-encoder-boundary/e12/) and [later](ml/checkpoints/v4-encoder-final/e12/) e12 controls. Holding the rate at 0.000165 produced 4.2 times the weight movement of linear and lost points on all six panel lineups. Accelerated edged linear on historical V3-A deals but trailed by 0.19 points on fresh V3-A deals. Direct intervals cover deal uncertainty across 480 deals, conditional on four seeds, without multiple-comparison correction. Retain linear at 20M. Longer horizons remain open.

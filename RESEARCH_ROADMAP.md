@@ -2,7 +2,7 @@
 
 [Experiment log](EXPERIMENT_LOG.md) · [Project context](PROJECT_CONTEXT.md) · [Evaluation methods](ml/EVALUATION.md)
 
-**Architecture · [Screen complete](ml/results/v4-encoder-final/README.md).** Recommend 12 as the working baseline and retain 8 for comparison. Move to PPO tuning after baseline selection.
+**Architecture · [Screen complete](ml/results/v4-encoder-final/README.md).** V4 baseline selected on December 28. Keep the 12-wide encoder, sum pooling, 96×2 strategy and single 256 scorer fixed. Retain 8 for comparison.
 
 **Simulation · [Search depth complete](ml/results/search-depth-64/README.md).** No clear gain at 64 samples. Replay changed moves with independent samples and compare small versus large estimated advantages before testing selective overrides on fresh deals. Keep Deep Coach separate.
 
@@ -17,6 +17,10 @@
 5. **Compare learning curves.** Take two or three finalists to longer budgets. Report both equal steps and equal elapsed time on comparable hardware loads. Keep schedules explicit. Check whether a slower learner overtakes the screening winner.
 6. **Improve hidden-hand estimates.** Test whether weighting legal samples by observed bids and voluntary plays improves prediction on unseen games. Recheck tactical conclusions across multiple continuation policies before using search to override moves.
 7. **Study human play when available.** Offer opt-in local game review and replay positions where people and models disagree. Keep personal histories out of Git. Use small samples to find cases for investigation.
+
+### PPO learning rate
+
+[Second-half study complete](EXPERIMENT_LOG.md#ppo-learning-rate-after-10m). Retain linear decay to 0.00003 for the 20M baseline. Next candidate is an initial-rate comparison with fixed midpoint and identical second half. Keep PPO epochs and gradient clipping unchanged until tested separately. Recheck any winner on a longer horizon.
 
 ### Critic size and depth
 

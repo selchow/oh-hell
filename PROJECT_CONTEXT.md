@@ -1,12 +1,14 @@
 # Oh Hell RL • project memory
 
-Updated 2026-12-28. This is a curated handoff from the cloud conversation. Append new findings below and keep the current state accurate.
+Updated 2026-12-29. This is a curated handoff from the cloud conversation. Append new findings below and keep the current state accurate.
 
 [Research roadmap](RESEARCH_ROADMAP.md) · [Experiment summaries](EXPERIMENT_LOG.md)
 
 ## Current state
 
-**December 28 final encoder runs complete.** [Four-seed report](ml/results/v4-encoder-final/README.md). Recommend single 12, sum pooling, 96×2 strategy and single 256 scorer as the working PPO baseline, pending Nick’s choice. Eight led the historical V3-A benchmark and is a close alternative. No clear direct winner between 8 and 12. All studies finished. No training queued. Next test learning rate schedules with architecture fixed.
+**December 29 PPO learning rate study complete.** [Four-seed results](ml/results/v4-lr-tail/README.md) · [Experiment log](EXPERIMENT_LOG.md#ppo-learning-rate-after-10m). All 12 replays matched policy and Adam state at 10M. Higher late rates lost points directly to linear. Accelerated had a small historical edge versus V3-A but no clear panel advantage. Retain linear 0.00030 to 0.00003 for 20M. Consider testing the starting rate separately. No training queued.
+
+**December 28 final encoder runs complete.** [Four-seed report](ml/results/v4-encoder-final/README.md). Nick selected the single-layer 12-wide suit encoder, sum pooling, 96×2 strategy and single 256 scorer as the fixed V4 baseline for PPO tuning. Eight led the historical V3-A benchmark and is a close alternative. No clear direct winner between 8 and 12.
 
 **December 27 queue complete.** [Confirmation](ml/results/v4-strategy-confirm/strategy2/README.md) · [Combined](ml/results/v4-strategy-confirm/combined/README.md) · [256×256](ml/results/v4-scorer-full/README.md) · [Inference](ml/results/v4-strategy-confirm/inference.json). Recommend 96×2 actor and critic strategy, 64 suit encoder, sum pooling and single 256 scorer for the next screen. Four-seed mean 79.01 points and 28.92% win share against V3-A versus V4.8 at 78.55 and 27.86%. Direct comparisons inconclusive. Keep frozen V4.8 as control. Next candidate is a narrower encoder before tuning PPO.
 

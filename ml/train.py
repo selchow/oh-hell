@@ -56,6 +56,25 @@ def linear_schedule(initial_lr: float, final_lr: float, decay_fraction: float = 
     return schedule
 
 
+def learning_rate_schedule(timesteps, decay_steps=None, tail="linear"):
+    """Share the original first half, then vary only the learning rate."""
+    original = linear_schedule(3e-4, 3e-5, (decay_steps or timesteps) / timesteps)
+    if tail == "linear":
+        return original
+    if decay_steps is not None or tail not in ("moderate", "hold", "accelerated"):
+        raise ValueError("Invalid second-half learning rate configuration")
+    mid = original(0.5)
+    end = {"moderate": 1e-4, "hold": mid, "accelerated": 3e-5}[tail]
+    second = linear_schedule(mid, end, 0.5 if tail == "accelerated" else 1.0)
+
+    def schedule(progress_remaining):
+        if progress_remaining >= 0.5:
+            return original(progress_remaining)
+        return second(2 * progress_remaining)
+
+    return schedule
+
+
 def evaluate_policy(
     agent: Policy,
     opponent: Policy,
@@ -248,6 +267,8 @@ def parse_args(argv=None) -> argparse.Namespace:
     parser.add_argument("--ent-coef", type=float, default=0.005)
     parser.add_argument("--initial-entropy", type=float, help="Initial coefficient, annealed to --ent-coef")
     parser.add_argument("--entropy-decay-steps", type=int)
+    parser.add_argument("--lr-tail", choices=("linear", "moderate", "hold", "accelerated"),
+                        default="linear", help="Learning rate schedule after half the training budget")
     parser.add_argument("--lr-decay-steps", type=int, help="Hold final learning rate after this step")
     parser.add_argument("--snapshot-every", type=int, default=100_000)
     parser.add_argument("--diagnostics-every", type=int, default=100_000,
@@ -289,6 +310,8 @@ def parse_args(argv=None) -> argparse.Namespace:
         parser.error("Network width and depth must be positive")
     if (args.initial_entropy is None) != (args.entropy_decay_steps is None):
         parser.error("Specify both --initial-entropy and --entropy-decay-steps together")
+    if args.lr_tail != "linear" and args.lr_decay_steps is not None:
+        parser.error("Choose either a custom --lr-tail or --lr-decay-steps")
     for steps in (args.entropy_decay_steps, args.lr_decay_steps):
         if steps is not None and not 0 < steps <= args.timesteps:
             parser.error("Decay steps must be positive and within the training budget")
@@ -303,6 +326,8 @@ def parse_args(argv=None) -> argparse.Namespace:
         args.version = "v4"
     if args.save_path is None:
         suffix = "" if (args.net_depth, args.net_width) == (2, 384) else f"_{args.net_depth}x{args.net_width}"
+        if args.lr_tail != "linear":
+            suffix += f"_lr_{args.lr_tail}"
         if args.suit_max:
             suffix += "_summax"
         if args.card_depth != 1:
@@ -396,21 +421,22 @@ def _learn(args, model_class, vec_env, pool, hand_sizes, milestones, start_time)
     # Total transitions per PPO update = n_envs * n_steps (default 8 * 1024 = 8,192)
     n_steps = max(256, 8192 // args.n_envs)
 
-    lr_steps = args.lr_decay_steps or args.timesteps
+    lr_schedule = learning_rate_schedule(args.timesteps, args.lr_decay_steps, args.lr_tail)
     entropy_schedule = None
     if args.initial_entropy is not None:
         decay = linear_schedule(args.initial_entropy, args.ent_coef)
         def entropy_schedule(step):
             return decay(1 - step / args.entropy_decay_steps)
         print(f"Entropy {args.initial_entropy} to {args.ent_coef} over {args.entropy_decay_steps} steps")
-    print(f"LR decay over {lr_steps} steps")
+    print(f"LR schedule {args.lr_tail} at 0/50/75/100%: "
+          f"{[lr_schedule(p) for p in (1., .5, .25, 0.)]}")
 
     if args.residual:
         print(f"Residual pairs per network: {(args.net_depth - 1) // 2}", flush=True)
     model = model_class(
         SuitPolicy if args.suit_policy else (ResidualPolicy if args.residual else "MlpPolicy"),
         vec_env,
-        learning_rate=linear_schedule(3e-4, 3e-5, lr_steps / args.timesteps),
+        learning_rate=lr_schedule,
         n_steps=n_steps,
         batch_size=512,
         n_epochs=6,

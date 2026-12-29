@@ -858,3 +858,16 @@ Run 48, 48×2, 32, 32×2 sequentially on seeds 55 and 56 at 20M steps, roughly 7
 [Controller](train_encoder_confirm.py). After the previous screen completes, use 20M steps each and the existing 96×2 strategy and 256 scorer settings. First replicate single-layer 32 on seeds 57/58 against frozen 64. Then compare 24, 16, 24×24 and 16×16 against 32 on seeds 55/56. The extra layer tests whether processing each suit twice helps when the output representation is narrow. Both actor and critic use the selected encoder. Compare points, margins, win share, exact bids, elapsed time, tactical choices and gradient traces.
 
 Historical tournaments use matched deals. Modern panels start at 1,350,000 with 480 deals per lineup. Pair 32 versus 64 on confirmation seeds with opponent seed 56. Use opponent seed 58 for the four-seed 32 versus plain 384×3 comparison, each narrower variant versus 32, and each deeper variant versus its single-layer counterpart. All candidates are A. Separate deal uncertainty from training-seed variation. Reserve new seeds to verify any lower-width winner.
+
+### V4 learning rate after 10M
+
+[Controller](train_lr_tail.py) · [Local plan](checkpoints/v4-lr-tail/plan.json). Compare learning rate schedules with all other e12 settings fixed. The linear control uses [55 and 56](results/v4-encoder-boundary/e12/README.md) and [57 and 58](results/v4-encoder-final/e12/README.md). Replay full runs because saved checkpoints lack the simulation workers and opponent pool. Check policy tensors and Adam state against the same seed at the 10M milestone, saved before the first update crossing 10M. A mismatch limits attribution. Review diagnostics for actual rates at PPO update boundaries.
+
+| Schedule | Start | 10M | 15M | 20M |
+|---|---:|---:|---:|---:|
+| Linear | 0.00030 | 0.000165 | 0.0000975 | 0.00003 |
+| Moderate | 0.00030 | 0.000165 | 0.0001325 | 0.00010 |
+| Hold | 0.00030 | 0.000165 | 0.000165 | 0.000165 |
+| Accelerated | 0.00030 | 0.000165 | 0.00003 | 0.00003 |
+
+Interpolate linearly between milestones. Compare 10M to 20M gains against V3-A, final tournaments and each schedule against linear on 480 new paired deals per lineup starting at 1,380,000. Report points, win share, exact bids and tactical regressions by seed alongside policy movement and clipping. Test a leading schedule at a longer horizon before adopting it for extended training.
