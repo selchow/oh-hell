@@ -326,3 +326,16 @@ December 30, 2026. [Runner](ml/train_epochs.py) · [Four seed reports](ml/result
 | [8](ml/results/v4-epochs/panel-epochs8/README.md) | 57.6 | 79.54 | 29.77% | 71.59% | −1.42 [−1.94, −0.90] | 4.58% | 0.00556 |
 
 Minutes average the last diagnostic elapsed time per seed. Controls ran earlier, so machine load may differ. PPO metrics average 201 sampled updates per seed. Policy movement rose with epoch count. Six led on points across all six fresh lineups. Hands 7–10 accounted for 2.41 of the 3.55 points lost by four epochs in direct play. All 16 models chose 7♥ at 20M. Four epochs chose 2♠ on all four seeds versus three for six, illustrating the limits of individual probes. Direct intervals cover 480 deals conditional on four training seeds without multiple-comparison correction. Retain six at 20M. Whether more fresh experience compensates for fewer epochs at equal elapsed time remains untested.
+
+## Late entropy taper
+
+December 30, 2026. [Runner](ml/train_entropy_taper.py) · [Four seed reports](ml/results/v4-entropy-taper/README.md) · [Schedule and state checks](ml/results/v4-entropy-taper/taper-checks.json) · [Paired panel and raw records](ml/results/v4-entropy-taper/panel-taper/README.md) · [Tactics](ml/results/v4-entropy-taper/tactics.md). All four six-epoch runs exited successfully. Policy and Adam state matched the saved controls at 10M for seeds 55–58. Verified 201 schedule samples per run, 20 exports and hashes, 11,520 panel records and eight tactical model hashes.
+
+| Entropy coefficient after 10M | Points vs V3-A | Win share | Exact bids | Direct points | Direct win share | Direct exact bids |
+|---|---:|---:|---:|---:|---:|---:|
+| Hold 0.005 | 80.24 | 31.27% | 72.02% | 77.46 | 26.64% | 69.58% |
+| Linear to zero by 20M | 80.70 | 31.54% | 72.32% | 77.28 | 25.77% | 69.33% |
+
+On fresh deals the taper gained points and win share on all five outside lineups. Equal-weight mean point gains per seed were +0.35, +0.83, +0.19 and +0.08. Only V4.8 had a point interval excluding zero (+0.71, 95% interval +0.12 to +1.30). Direct play averaged −0.18 [−0.67, +0.32]. Panel intervals cover 480 deals conditional on four seeds without adjustment for multiple comparisons. The historical V3-A gain of +0.46 had a four-seed interval of −0.12 to +1.04.
+
+[Last ten sampled updates per seed](ml/results/v4-entropy-taper/last-ten-diagnostics.json) excluding forced choices showed mean top card probability rising from 85.43% to 86.09% and top bid probability from 95.91% to 96.06%. These are on-policy samples from different positions. PPO clipping was 0.88% for both. Both schedules chose 7♥ on all four final seeds and 2♠ on three. Tested alternatives on the 24 legacy examples rose from 46 to 53 of 96 decisions. These selected cases do not establish general strength. Keep the baseline pending independent confirmation.

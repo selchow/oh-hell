@@ -6,7 +6,7 @@ Updated 2026-12-30. This is a curated handoff from the cloud conversation. Appen
 
 ## Current state
 
-**December 30 entropy taper running.** [Runner](ml/train_entropy_taper.py) started after epoch evaluation. Monitor ml/results/taper.log and taper.err. Seeds 55–58 replay saved six-epoch controls to 10M and taper the entropy bonus from 0.005 to zero through 20M. Verify policy and optimizer at 10M, then compare with the constant 0.005 tail. A separate completion monitor is active.
+**December 30 entropy taper complete.** [Results](ml/results/v4-entropy-taper/README.md) · [Experiment log](EXPERIMENT_LOG.md#late-entropy-taper). Tapering the bonus to zero over 10M–20M averaged +0.36 points across five outside lineups but −0.18 in direct play. Keep the 0.005 baseline pending confirmation on new seeds and deals. No training queued.
 
 **December 30 PPO epoch study complete.** [Results](ml/results/v4-epochs/README.md) · [Experiment log](EXPERIMENT_LOG.md#ppo-epochs). Keep six epochs for 20M steps. All three alternatives lost points across all six lineups. Four saved 12% of training time but lost 3.55 points directly. Eight took 18% longer and lost 1.42. Equal-time comparisons remain open.
 

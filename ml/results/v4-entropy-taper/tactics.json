@@ -1,0 +1,336 @@
+{
+  "sha256": {
+    "checkpoints/v4-encoder-boundary/e12/55/model_20000000.onnx": "b13b38338e34416c28761beaf75f76e678ea23bb1e36819cd5c08b3ac19e3533",
+    "checkpoints/v4-encoder-boundary/e12/56/model_20000000.onnx": "2110bc4ab5cdce0cc77827ac67abca52e987687413e5e4bd11b498d689cc809a",
+    "checkpoints/v4-encoder-final/e12/57/model_20000000.onnx": "b36f69d4a299609712d1a4a60a4386ae873b629bf19ad49e7858720043c6a8cb",
+    "checkpoints/v4-encoder-final/e12/58/model_20000000.onnx": "e4871884431a83386b3a9ceb056ce9d883559a0913e58cde20a43781e410aa7a",
+    "checkpoints/v4-entropy-taper/taper/55/model_20000000.onnx": "7317dde79e642a90ed5585308ca9fbf5d05e6d32d09af5e044e8ccafc06aecb9",
+    "checkpoints/v4-entropy-taper/taper/56/model_20000000.onnx": "833d6dde45544fad9515cfeaeba49c0811cc3e5b3878b9184831196a3d5fe488",
+    "checkpoints/v4-entropy-taper/taper/57/model_20000000.onnx": "29347ca5c0de5be52b5fbf915ddff5c747b8fd090e0eb20024f2b080b62fd379",
+    "checkpoints/v4-entropy-taper/taper/58/model_20000000.onnx": "248786785db3b8396c14c8804a2edf34f5374e6cf8c47c4152a5953aae8ce831"
+  },
+  "legacy": [
+    {
+      "linear-55": 28,
+      "linear-56": 28,
+      "linear-57": 31,
+      "linear-58": 31,
+      "taper-55": 28,
+      "taper-56": 28,
+      "taper-57": 31,
+      "taper-58": 28
+    },
+    {
+      "linear-55": 22,
+      "linear-56": 22,
+      "linear-57": 22,
+      "linear-58": 22,
+      "taper-55": 22,
+      "taper-56": 22,
+      "taper-57": 22,
+      "taper-58": 22
+    },
+    {
+      "linear-55": 37,
+      "linear-56": 26,
+      "linear-57": 37,
+      "linear-58": 26,
+      "taper-55": 26,
+      "taper-56": 26,
+      "taper-57": 26,
+      "taper-58": 26
+    },
+    {
+      "linear-55": 13,
+      "linear-56": 23,
+      "linear-57": 23,
+      "linear-58": 23,
+      "taper-55": 13,
+      "taper-56": 13,
+      "taper-57": 23,
+      "taper-58": 23
+    },
+    {
+      "linear-55": 30,
+      "linear-56": 27,
+      "linear-57": 27,
+      "linear-58": 27,
+      "taper-55": 27,
+      "taper-56": 27,
+      "taper-57": 27,
+      "taper-58": 27
+    },
+    {
+      "linear-55": 20,
+      "linear-56": 20,
+      "linear-57": 20,
+      "linear-58": 20,
+      "taper-55": 20,
+      "taper-56": 20,
+      "taper-57": 20,
+      "taper-58": 20
+    },
+    {
+      "linear-55": 48,
+      "linear-56": 48,
+      "linear-57": 48,
+      "linear-58": 48,
+      "taper-55": 48,
+      "taper-56": 48,
+      "taper-57": 48,
+      "taper-58": 48
+    },
+    {
+      "linear-55": 1,
+      "linear-56": 25,
+      "linear-57": 1,
+      "linear-58": 25,
+      "taper-55": 25,
+      "taper-56": 25,
+      "taper-57": 25,
+      "taper-58": 25
+    },
+    {
+      "linear-55": 26,
+      "linear-56": 26,
+      "linear-57": 26,
+      "linear-58": 26,
+      "taper-55": 26,
+      "taper-56": 26,
+      "taper-57": 26,
+      "taper-58": 26
+    },
+    {
+      "linear-55": 16,
+      "linear-56": 39,
+      "linear-57": 16,
+      "linear-58": 16,
+      "taper-55": 16,
+      "taper-56": 16,
+      "taper-57": 16,
+      "taper-58": 39
+    },
+    {
+      "linear-55": 16,
+      "linear-56": 16,
+      "linear-57": 16,
+      "linear-58": 16,
+      "taper-55": 16,
+      "taper-56": 16,
+      "taper-57": 16,
+      "taper-58": 40
+    },
+    {
+      "linear-55": 45,
+      "linear-56": 49,
+      "linear-57": 45,
+      "linear-58": 49,
+      "taper-55": 45,
+      "taper-56": 49,
+      "taper-57": 49,
+      "taper-58": 45
+    },
+    {
+      "linear-55": 3,
+      "linear-56": 14,
+      "linear-57": 14,
+      "linear-58": 14,
+      "taper-55": 14,
+      "taper-56": 14,
+      "taper-57": 14,
+      "taper-58": 14
+    },
+    {
+      "linear-55": 39,
+      "linear-56": 39,
+      "linear-57": 39,
+      "linear-58": 50,
+      "taper-55": 39,
+      "taper-56": 39,
+      "taper-57": 39,
+      "taper-58": 39
+    },
+    {
+      "linear-55": 14,
+      "linear-56": 14,
+      "linear-57": 14,
+      "linear-58": 14,
+      "taper-55": 14,
+      "taper-56": 14,
+      "taper-57": 14,
+      "taper-58": 14
+    },
+    {
+      "linear-55": 31,
+      "linear-56": 31,
+      "linear-57": 31,
+      "linear-58": 31,
+      "taper-55": 31,
+      "taper-56": 31,
+      "taper-57": 31,
+      "taper-58": 31
+    },
+    {
+      "linear-55": 30,
+      "linear-56": 30,
+      "linear-57": 30,
+      "linear-58": 30,
+      "taper-55": 30,
+      "taper-56": 30,
+      "taper-57": 30,
+      "taper-58": 30
+    },
+    {
+      "linear-55": 6,
+      "linear-56": 6,
+      "linear-57": 6,
+      "linear-58": 6,
+      "taper-55": 6,
+      "taper-56": 6,
+      "taper-57": 6,
+      "taper-58": 6
+    },
+    {
+      "linear-55": 24,
+      "linear-56": 24,
+      "linear-57": 24,
+      "linear-58": 24,
+      "taper-55": 24,
+      "taper-56": 24,
+      "taper-57": 24,
+      "taper-58": 24
+    },
+    {
+      "linear-55": 31,
+      "linear-56": 42,
+      "linear-57": 31,
+      "linear-58": 42,
+      "taper-55": 31,
+      "taper-56": 31,
+      "taper-57": 31,
+      "taper-58": 31
+    },
+    {
+      "linear-55": 15,
+      "linear-56": 15,
+      "linear-57": 15,
+      "linear-58": 15,
+      "taper-55": 15,
+      "taper-56": 12,
+      "taper-57": 15,
+      "taper-58": 15
+    },
+    {
+      "linear-55": 45,
+      "linear-56": 45,
+      "linear-57": 45,
+      "linear-58": 45,
+      "taper-55": 45,
+      "taper-56": 45,
+      "taper-57": 45,
+      "taper-58": 45
+    },
+    {
+      "linear-55": 2,
+      "linear-56": 2,
+      "linear-57": 32,
+      "linear-58": 2,
+      "taper-55": 2,
+      "taper-56": 2,
+      "taper-57": 32,
+      "taper-58": 32
+    },
+    {
+      "linear-55": 19,
+      "linear-56": 19,
+      "linear-57": 19,
+      "linear-58": 19,
+      "taper-55": 19,
+      "taper-56": 19,
+      "taper-57": 19,
+      "taper-58": 0
+    }
+  ],
+  "fresh": {
+    "17": {
+      "linear-55": 7,
+      "linear-56": 7,
+      "linear-57": 7,
+      "linear-58": 7,
+      "taper-55": 7,
+      "taper-56": 7,
+      "taper-57": 7,
+      "taper-58": 7
+    },
+    "373": {
+      "linear-55": 9,
+      "linear-56": 9,
+      "linear-57": 9,
+      "linear-58": 9,
+      "taper-55": 9,
+      "taper-56": 9,
+      "taper-57": 9,
+      "taper-58": 9
+    },
+    "82": {
+      "linear-55": 0,
+      "linear-56": 0,
+      "linear-57": 6,
+      "linear-58": 0,
+      "taper-55": 0,
+      "taper-56": 0,
+      "taper-57": 6,
+      "taper-58": 0
+    },
+    "410": {
+      "linear-55": 35,
+      "linear-56": 49,
+      "linear-57": 49,
+      "linear-58": 49,
+      "taper-55": 35,
+      "taper-56": 49,
+      "taper-57": 35,
+      "taper-58": 35
+    },
+    "596": {
+      "linear-55": 7,
+      "linear-56": 7,
+      "linear-57": 7,
+      "linear-58": 7,
+      "taper-55": 7,
+      "taper-56": 7,
+      "taper-57": 7,
+      "taper-58": 7
+    },
+    "628": {
+      "linear-55": 32,
+      "linear-56": 32,
+      "linear-57": 32,
+      "linear-58": 32,
+      "taper-55": 32,
+      "taper-56": 37,
+      "taper-57": 33,
+      "taper-58": 33
+    },
+    "1146": {
+      "linear-55": 47,
+      "linear-56": 25,
+      "linear-57": 47,
+      "linear-58": 47,
+      "taper-55": 47,
+      "taper-56": 47,
+      "taper-57": 47,
+      "taper-58": 47
+    },
+    "992": {
+      "linear-55": 50,
+      "linear-56": 50,
+      "linear-57": 50,
+      "linear-58": 50,
+      "taper-55": 50,
+      "taper-56": 38,
+      "taper-57": 50,
+      "taper-58": 50
+    }
+  }
+}

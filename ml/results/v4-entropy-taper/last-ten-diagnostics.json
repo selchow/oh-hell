@@ -1,0 +1,70 @@
+{
+  "linear": {
+    "55": {
+      "bid_top_probability": 0.9608429015469335,
+      "bid_relative_entropy": 0.05296246655055641,
+      "play_top_probability": 0.8542760648496217,
+      "play_relative_entropy": 0.31433689601672754,
+      "clip_fraction": 0.008664957682291667,
+      "approx_kl": 0.0013496941304765643
+    },
+    "56": {
+      "bid_top_probability": 0.9602924077278849,
+      "bid_relative_entropy": 0.05302607021427602,
+      "play_top_probability": 0.8545496052363202,
+      "play_relative_entropy": 0.3158232179310329,
+      "clip_fraction": 0.008866373697916666,
+      "approx_kl": 0.0013510125456377864
+    },
+    "57": {
+      "bid_top_probability": 0.9587594169207688,
+      "bid_relative_entropy": 0.05539510581860659,
+      "play_top_probability": 0.8543861986031145,
+      "play_relative_entropy": 0.3139583586313749,
+      "clip_fraction": 0.008713785807291667,
+      "approx_kl": 0.0013289344729855656
+    },
+    "58": {
+      "bid_top_probability": 0.9566562950540485,
+      "bid_relative_entropy": 0.058269932633889326,
+      "play_top_probability": 0.8539668013924362,
+      "play_relative_entropy": 0.31453989596336207,
+      "clip_fraction": 0.008966064453125,
+      "approx_kl": 0.0013714347151108086
+    }
+  },
+  "taper": {
+    "55": {
+      "bid_top_probability": 0.9613176170121364,
+      "bid_relative_entropy": 0.052620573565616634,
+      "play_top_probability": 0.8626170086052404,
+      "play_relative_entropy": 0.2972642080836632,
+      "clip_fraction": 0.0089111328125,
+      "approx_kl": 0.0013537284219637513
+    },
+    "56": {
+      "bid_top_probability": 0.9629771225372907,
+      "bid_relative_entropy": 0.05064280356981785,
+      "play_top_probability": 0.8604871019547197,
+      "play_relative_entropy": 0.3030300605740639,
+      "clip_fraction": 0.008186848958333333,
+      "approx_kl": 0.0012996433884836732
+    },
+    "57": {
+      "bid_top_probability": 0.9592900550425417,
+      "bid_relative_entropy": 0.05484388468254493,
+      "play_top_probability": 0.8603468786763118,
+      "play_relative_entropy": 0.30109311502218966,
+      "clip_fraction": 0.008487955729166666,
+      "approx_kl": 0.0013715953100472689
+    },
+    "58": {
+      "bid_top_probability": 0.9588293881191642,
+      "bid_relative_entropy": 0.05515447462440974,
+      "play_top_probability": 0.8602745733805962,
+      "play_relative_entropy": 0.30121074605834414,
+      "clip_fraction": 0.009639485677083334,
+      "approx_kl": 0.0014287787256762386
+    }
+  }
+}

@@ -20,11 +20,11 @@
 
 ### PPO learning rate and epochs
 
-[Second-half](EXPERIMENT_LOG.md#ppo-learning-rate-after-10m) and [initial-rate](EXPERIMENT_LOG.md#ppo-initial-learning-rate) studies complete. Keep linear 0.00030 to 0.00003 at 20M. [Epoch study complete](EXPERIMENT_LOG.md#ppo-epochs). Keep six passes at 20M. If revisiting four epochs, compare at equal elapsed time on new seeds. After the entropy study, consider varying minibatch size at six epochs and track the resulting change in optimizer steps.
+[Second-half](EXPERIMENT_LOG.md#ppo-learning-rate-after-10m) and [initial-rate](EXPERIMENT_LOG.md#ppo-initial-learning-rate) studies complete. Keep linear 0.00030 to 0.00003 at 20M. [Epoch study complete](EXPERIMENT_LOG.md#ppo-epochs). Keep six passes at 20M. If revisiting four epochs, compare at equal elapsed time on new seeds. After confirming the entropy result, consider varying minibatch size at six epochs and track the resulting change in optimizer steps.
 
 ### Late exploration
 
-[Running](ml/train_entropy_taper.py). At six PPO epochs, test whether tapering the entropy coefficient to zero from 10M to 20M improves precision or encourages premature confidence. Compare exact bids, points, win share, tactical choices and bid versus play entropy against the saved six-epoch controls.
+[Taper study complete](EXPERIMENT_LOG.md#late-entropy-taper). Keep 0.005 after 10M for now. Confirm the small advantage against outside opponents with fresh paired seeds and unseen deals before changing defaults. Preselect mean points across the five outside lineups as the primary measure and retain direct play as a separate check.
 
 ### Critic size and depth
 

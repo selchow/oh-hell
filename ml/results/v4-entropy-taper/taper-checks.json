@@ -1,0 +1,34 @@
+{
+  "taper-55": {
+    "midpoint": {
+      "policy.pth": true,
+      "policy.optimizer.pth": true
+    },
+    "samples": 201,
+    "final_entropy": 0.0
+  },
+  "taper-56": {
+    "midpoint": {
+      "policy.pth": true,
+      "policy.optimizer.pth": true
+    },
+    "samples": 201,
+    "final_entropy": 0.0
+  },
+  "taper-57": {
+    "midpoint": {
+      "policy.pth": true,
+      "policy.optimizer.pth": true
+    },
+    "samples": 201,
+    "final_entropy": 0.0
+  },
+  "taper-58": {
+    "midpoint": {
+      "policy.pth": true,
+      "policy.optimizer.pth": true
+    },
+    "samples": 201,
+    "final_entropy": 0.0
+  }
+}
