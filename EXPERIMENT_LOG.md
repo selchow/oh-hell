@@ -313,3 +313,16 @@ December 29, 2026. [Runner](ml/train_lr_start.py) · [Four seed reports and prob
 | [0.00045](ml/results/v4-lr-start/panel-higher/README.md) | 80.07 | 30.74% | 71.96% | −0.67 [−1.22, −0.12] | 0.01502 | 5.92% |
 
 Diagnostics average 400 samples per setting before 10M from local model.diagnostics.jsonl traces. At 2M the higher rate chose 7♥ on 4/4 seeds, original 3/4 and lower 0/4. All reached 4/4 at 20M. Both alternatives trailed on points across all six fresh lineups, with most direct losses in hands 7–10. Direct intervals cover 480 deals conditional on four seeds, without multiple-comparison correction. Keep the original linear schedule at 20M. The best schedule for longer runs remains open.
+
+## PPO epochs
+
+December 30, 2026. [Runner](ml/train_epochs.py) · [Four seed reports](ml/results/v4-epochs/README.md) · [Schedules and timings](ml/results/v4-epochs/epoch-checks.json) · [Tactics](ml/results/v4-epochs/tactics.md). Compared 20M steps across seeds 55–58 with saved six-epoch controls labeled linear. Verified all 12 successful exits, matched learning rate and entropy schedules, 60 export checks and hashes, 34,560 panel records and 16 tactical model hashes.
+
+| Epochs | Minutes | Points vs V3-A | Win share | Exact bids | Direct Δ points vs six (95% interval) | PPO clip fraction | Approx. KL |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| [2](ml/results/v4-epochs/panel-epochs2/README.md) | 35.5 | 71.02 | 16.72% | 65.05% | −10.03 [−10.88, −9.17] | 1.07% | 0.00143 |
+| [4](ml/results/v4-epochs/panel-epochs4/README.md) | 43.1 | 77.36 | 26.17% | 70.00% | −3.55 [−4.18, −2.92] | 2.34% | 0.00296 |
+| 6 | 48.9 | 80.24 | 31.27% | 72.02% | Reference | 3.45% | 0.00417 |
+| [8](ml/results/v4-epochs/panel-epochs8/README.md) | 57.6 | 79.54 | 29.77% | 71.59% | −1.42 [−1.94, −0.90] | 4.58% | 0.00556 |
+
+Minutes average the last diagnostic elapsed time per seed. Controls ran earlier, so machine load may differ. PPO metrics average 201 sampled updates per seed. Policy movement rose with epoch count. Six led on points across all six fresh lineups. Hands 7–10 accounted for 2.41 of the 3.55 points lost by four epochs in direct play. All 16 models chose 7♥ at 20M. Four epochs chose 2♠ on all four seeds versus three for six, illustrating the limits of individual probes. Direct intervals cover 480 deals conditional on four training seeds without multiple-comparison correction. Retain six at 20M. Whether more fresh experience compensates for fewer epochs at equal elapsed time remains untested.

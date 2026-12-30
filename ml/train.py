@@ -56,6 +56,21 @@ def linear_schedule(initial_lr: float, final_lr: float, decay_fraction: float = 
     return schedule
 
 
+def entropy_schedule_for(args):
+    if args.initial_entropy is None:
+        return None
+    decay = linear_schedule(args.initial_entropy, args.ent_coef)
+    split = args.entropy_decay_steps
+
+    def coefficient(step):
+        if args.final_entropy is not None and step > split:
+            return args.final_entropy + (args.ent_coef - args.final_entropy) * max(
+                0., (args.timesteps - step) / (args.timesteps - split))
+        return decay(1 - step / split)
+
+    return coefficient
+
+
 def learning_rate_schedule(timesteps, decay_steps=None, tail="linear", start=3e-4):
     """Change either half of the standard schedule while preserving its midpoint."""
     original = linear_schedule(3e-4, 3e-5, (decay_steps or timesteps) / timesteps)
@@ -269,9 +284,12 @@ def parse_args(argv=None) -> argparse.Namespace:
     parser.add_argument("--residual", action="store_true",
                         help="Add identity shortcuts around hidden pairs after layer one")
     parser.add_argument("--net-depth", type=int, default=2, help="Hidden layers per policy/value network")
+    parser.add_argument("--final-entropy", type=float, default=None,
+                        help="Entropy coefficient at training end after a second linear decay")
     parser.add_argument("--ent-coef", type=float, default=0.005)
     parser.add_argument("--initial-entropy", type=float, help="Initial coefficient, annealed to --ent-coef")
     parser.add_argument("--entropy-decay-steps", type=int)
+    parser.add_argument("--epochs", type=int, default=6, help="PPO passes per rollout")
     parser.add_argument("--lr-start", type=float, default=3e-4,
                         help="Initial LR, joining the standard linear schedule at half the budget")
     parser.add_argument("--lr-tail", choices=("linear", "moderate", "hold", "accelerated"),
@@ -317,6 +335,12 @@ def parse_args(argv=None) -> argparse.Namespace:
         parser.error("Network width and depth must be positive")
     if (args.initial_entropy is None) != (args.entropy_decay_steps is None):
         parser.error("Specify both --initial-entropy and --entropy-decay-steps together")
+    if args.final_entropy is not None and (
+            not np.isfinite(args.final_entropy) or not 0 <= args.final_entropy <= args.ent_coef or
+            args.entropy_decay_steps is None or args.entropy_decay_steps >= args.timesteps):
+        parser.error("--final-entropy requires a decay ending before the training budget")
+    if args.epochs <= 0:
+        parser.error("--epochs must be positive")
     if not np.isfinite(args.lr_start) or args.lr_start <= 0:
         parser.error("--lr-start must be finite and positive")
     if args.lr_start != 3e-4 and (args.lr_tail != "linear" or args.lr_decay_steps is not None):
@@ -337,6 +361,10 @@ def parse_args(argv=None) -> argparse.Namespace:
         args.version = "v4"
     if args.save_path is None:
         suffix = "" if (args.net_depth, args.net_width) == (2, 384) else f"_{args.net_depth}x{args.net_width}"
+        if args.final_entropy is not None:
+            suffix += f"_finalentropy_{args.final_entropy}"
+        if args.epochs != 6:
+            suffix += f"_epochs_{args.epochs}"
         if args.lr_start != 3e-4:
             suffix += f"_start_{args.lr_start}"
         if args.lr_tail != "linear":
@@ -435,12 +463,11 @@ def _learn(args, model_class, vec_env, pool, hand_sizes, milestones, start_time)
     n_steps = max(256, 8192 // args.n_envs)
 
     lr_schedule = learning_rate_schedule(args.timesteps, args.lr_decay_steps, args.lr_tail, args.lr_start)
-    entropy_schedule = None
-    if args.initial_entropy is not None:
-        decay = linear_schedule(args.initial_entropy, args.ent_coef)
-        def entropy_schedule(step):
-            return decay(1 - step / args.entropy_decay_steps)
+    entropy_schedule = entropy_schedule_for(args)
+    if entropy_schedule is not None:
         print(f"Entropy {args.initial_entropy} to {args.ent_coef} over {args.entropy_decay_steps} steps")
+        if args.final_entropy is not None:
+            print(f"Then taper to {args.final_entropy} by {args.timesteps} steps")
     print(f"LR schedule {args.lr_tail} at 0/50/75/100%: "
           f"{[lr_schedule(p) for p in (1., .5, .25, 0.)]}")
 
@@ -452,7 +479,7 @@ def _learn(args, model_class, vec_env, pool, hand_sizes, milestones, start_time)
         learning_rate=lr_schedule,
         n_steps=n_steps,
         batch_size=512,
-        n_epochs=6,
+        n_epochs=args.epochs,
         gamma=1.0,
         gae_lambda=0.95,
         ent_coef=args.ent_coef,

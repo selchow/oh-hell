@@ -18,9 +18,13 @@
 6. **Improve hidden-hand estimates.** Test whether weighting legal samples by observed bids and voluntary plays improves prediction on unseen games. Recheck tactical conclusions across multiple continuation policies before using search to override moves.
 7. **Study human play when available.** Offer opt-in local game review and replay positions where people and models disagree. Keep personal histories out of Git. Use small samples to find cases for investigation.
 
-### PPO learning rate
+### PPO learning rate and epochs
 
-[Second-half](EXPERIMENT_LOG.md#ppo-learning-rate-after-10m) and [initial-rate](EXPERIMENT_LOG.md#ppo-initial-learning-rate) studies complete. Keep linear 0.00030 to 0.00003 at 20M. Next test PPO epoch count in isolation. Measure paired performance, wall time, policy movement and clipping to see whether fewer passes over each rollout can preserve strength. Recheck the schedule for longer training.
+[Second-half](EXPERIMENT_LOG.md#ppo-learning-rate-after-10m) and [initial-rate](EXPERIMENT_LOG.md#ppo-initial-learning-rate) studies complete. Keep linear 0.00030 to 0.00003 at 20M. [Epoch study complete](EXPERIMENT_LOG.md#ppo-epochs). Keep six passes at 20M. If revisiting four epochs, compare at equal elapsed time on new seeds. After the entropy study, consider varying minibatch size at six epochs and track the resulting change in optimizer steps.
+
+### Late exploration
+
+[Running](ml/train_entropy_taper.py). At six PPO epochs, test whether tapering the entropy coefficient to zero from 10M to 20M improves precision or encourages premature confidence. Compare exact bids, points, win share, tactical choices and bid versus play entropy against the saved six-epoch controls.
 
 ### Critic size and depth
 

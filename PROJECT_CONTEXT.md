@@ -1,12 +1,16 @@
 # Oh Hell RL • project memory
 
-Updated 2026-12-29. This is a curated handoff from the cloud conversation. Append new findings below and keep the current state accurate.
+Updated 2026-12-30. This is a curated handoff from the cloud conversation. Append new findings below and keep the current state accurate.
 
 [Research roadmap](RESEARCH_ROADMAP.md) · [Experiment summaries](EXPERIMENT_LOG.md)
 
 ## Current state
 
-**December 29 initial PPO rate study complete.** [Four-seed results](ml/results/v4-lr-start/README.md) · [Experiment log](EXPERIMENT_LOG.md#ppo-initial-learning-rate). Keep the original linear 0.00030 to 0.00003 schedule at 20M. Starting lower and higher cost 1.32 and 0.67 points respectively in direct play. Next proposal is PPO epoch count at fixed learning rate schedule, comparing strength and training time. No runs queued.
+**December 30 entropy taper running.** [Runner](ml/train_entropy_taper.py) started after epoch evaluation. Monitor ml/results/taper.log and taper.err. Seeds 55–58 replay saved six-epoch controls to 10M and taper the entropy bonus from 0.005 to zero through 20M. Verify policy and optimizer at 10M, then compare with the constant 0.005 tail. A separate completion monitor is active.
+
+**December 30 PPO epoch study complete.** [Results](ml/results/v4-epochs/README.md) · [Experiment log](EXPERIMENT_LOG.md#ppo-epochs). Keep six epochs for 20M steps. All three alternatives lost points across all six lineups. Four saved 12% of training time but lost 3.55 points directly. Eight took 18% longer and lost 1.42. Equal-time comparisons remain open.
+
+**December 29 initial PPO rate study complete.** [Four-seed results](ml/results/v4-lr-start/README.md) · [Experiment log](EXPERIMENT_LOG.md#ppo-initial-learning-rate). Keep the original linear 0.00030 to 0.00003 schedule at 20M. Starting lower and higher cost 1.32 and 0.67 points respectively in direct play.
 
 **December 29 PPO learning rate study complete.** [Four-seed results](ml/results/v4-lr-tail/README.md) · [Experiment log](EXPERIMENT_LOG.md#ppo-learning-rate-after-10m). All 12 replays matched policy and Adam state at 10M. Higher late rates lost points directly to linear. Accelerated had a small historical edge versus V3-A but no clear panel advantage. Retain linear 0.00030 to 0.00003 for 20M.
 

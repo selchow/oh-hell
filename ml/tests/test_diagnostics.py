@@ -84,3 +84,18 @@ def test_known_gradients_joint_clipping_and_adam_steps():
     probe.close()
     policy.optimizer.step()
     assert len(probe.steps) == 4
+
+
+def test_epoch_count(tmp_path):
+    import pytest
+    assert parse_args([]).epochs == 6
+    with pytest.raises(SystemExit):
+        parse_args(["--epochs", "0"])
+    for epochs in (2, 4, 8):
+        train(parse_args([
+            "--epochs", str(epochs), "--n-envs", "32", "--timesteps", "8192",
+            "--net-width", "32", "--eval-rounds", "1", "--diagnostics-every", "8192",
+            "--save-path", str(tmp_path/f"{epochs}.zip")]))
+        row = json.loads((tmp_path/f"{epochs}.diagnostics.jsonl").read_text())
+        assert row["config"]["n_epochs"] == epochs
+        assert row["optimizer_steps"] == 16 * epochs
