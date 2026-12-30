@@ -13,8 +13,10 @@ VARIANTS = {"taper": 0.0}
 
 
 def check_taper(label, seed):
-    folder = ROOT/label/str(seed)
-    baseline = prior.folder("linear", seed)
+    return check_pair(seed, ROOT/label/str(seed), prior.folder("linear", seed))
+
+
+def check_pair(seed, folder, baseline):
     state = prior.state_equal(folder/"model_10000000.zip", baseline/"model_10000000.zip")
     if not all(state.values()):
         raise ValueError(f"10M policy or optimizer mismatch for {seed}")

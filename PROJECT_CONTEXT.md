@@ -6,7 +6,11 @@ Updated 2026-12-30. This is a curated handoff from the cloud conversation. Appen
 
 ## Current state
 
-**December 30 entropy taper complete.** [Results](ml/results/v4-entropy-taper/README.md) · [Experiment log](EXPERIMENT_LOG.md#late-entropy-taper). Tapering the bonus to zero over 10M–20M averaged +0.36 points across five outside lineups but −0.18 in direct play. Keep the 0.005 baseline pending confirmation on new seeds and deals. No training queued.
+Nick prefers one automated check per hour across the training queue. Keep normal progress quiet and report completion, failures or stalls.
+
+**December 30 entropy confirmation complete.** [Results](ml/results/v4-entropy-confirm/README.md) · [Experiment log](EXPERIMENT_LOG.md#entropy-confirmation). Retain 0.005 after 10M at the 20M budget. Tapering raised confidence but lost 0.30 points across five outside lineups on fresh seeds 71–74. Direct play was effectively tied. Next proposal is minibatch size, then GAE lambda. No training queued.
+
+**December 30 entropy taper complete.** [Results](ml/results/v4-entropy-taper/README.md) · [Experiment log](EXPERIMENT_LOG.md#late-entropy-taper). Tapering the bonus to zero over 10M–20M averaged +0.36 points across five outside lineups but −0.18 in direct play. The independent confirmation above supersedes this screen.
 
 **December 30 PPO epoch study complete.** [Results](ml/results/v4-epochs/README.md) · [Experiment log](EXPERIMENT_LOG.md#ppo-epochs). Keep six epochs for 20M steps. All three alternatives lost points across all six lineups. Four saved 12% of training time but lost 3.55 points directly. Eight took 18% longer and lost 1.42. Equal-time comparisons remain open.
 

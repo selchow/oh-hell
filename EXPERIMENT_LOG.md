@@ -339,3 +339,16 @@ December 30, 2026. [Runner](ml/train_entropy_taper.py) · [Four seed reports](ml
 On fresh deals the taper gained points and win share on all five outside lineups. Equal-weight mean point gains per seed were +0.35, +0.83, +0.19 and +0.08. Only V4.8 had a point interval excluding zero (+0.71, 95% interval +0.12 to +1.30). Direct play averaged −0.18 [−0.67, +0.32]. Panel intervals cover 480 deals conditional on four seeds without adjustment for multiple comparisons. The historical V3-A gain of +0.46 had a four-seed interval of −0.12 to +1.04.
 
 [Last ten sampled updates per seed](ml/results/v4-entropy-taper/last-ten-diagnostics.json) excluding forced choices showed mean top card probability rising from 85.43% to 86.09% and top bid probability from 95.91% to 96.06%. These are on-policy samples from different positions. PPO clipping was 0.88% for both. Both schedules chose 7♥ on all four final seeds and 2♠ on three. Tested alternatives on the 24 legacy examples rose from 46 to 53 of 96 decisions. These selected cases do not establish general strength. Keep the baseline pending independent confirmation.
+
+## Entropy confirmation
+
+December 30, 2026. [Runner](ml/train_entropy_confirm.py) · [Seed reports](ml/results/v4-entropy-confirm/README.md) · [Checks](ml/results/v4-entropy-confirm/pair-checks.json) · [Primary result](ml/results/v4-entropy-confirm/primary.json) · [Panel and raw deals](ml/results/v4-entropy-confirm/panel/README.md). All eight 20M runs exited successfully. Verified identical policy and Adam state at 10M in each pair, 201 schedule samples per pair, 40 exports and hashes, 46,080 paired panel records and eight tactical model hashes.
+
+| Setting after 10M | Outside points | Win share | Exact bids | Direct points | Direct win share | Direct exact bids |
+|---|---:|---:|---:|---:|---:|---:|
+| Hold 0.005 | 77.04 | 26.57% | 69.32% | 75.78 | 24.47% | 68.28% |
+| Taper to zero | 76.74 | 25.54% | 69.09% | 75.80 | 24.27% | 68.31% |
+
+The prespecified equal-weight mean over five outside lineups reversed from +0.36 in the first screen to −0.30 points. Differences for seeds 71–74 were −0.33, −0.21, −0.59 and −0.06. The approximate 95% interval across 1,920 fresh deals was [−0.46, −0.14] with seeds fixed and repeated observations grouped by deal. The paired t interval over four training seeds with deals fixed was [−0.66, +0.06]. Neither interval captures both sources of uncertainty. Direct play was +0.02 [−0.22, +0.26] by deal.
+
+[Last ten diagnostic samples per seed](ml/results/v4-entropy-confirm/last-ten-diagnostics.json) show mean top probability on non-forced choices rising from 85.71% to 86.33% for cards and 96.08% to 96.20% for bids. Positions can differ across policies. PPO clip fraction was 0.93% versus 0.89%. The taper selected the [legacy alternatives](ml/results/v4-entropy-confirm/tactics.md) 53 times versus 54 of 96 for hold. Retain 0.005 at this budget. Increased confidence replicated, while evidence of better play did not.

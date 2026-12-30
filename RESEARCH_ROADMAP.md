@@ -20,11 +20,11 @@
 
 ### PPO learning rate and epochs
 
-[Second-half](EXPERIMENT_LOG.md#ppo-learning-rate-after-10m) and [initial-rate](EXPERIMENT_LOG.md#ppo-initial-learning-rate) studies complete. Keep linear 0.00030 to 0.00003 at 20M. [Epoch study complete](EXPERIMENT_LOG.md#ppo-epochs). Keep six passes at 20M. If revisiting four epochs, compare at equal elapsed time on new seeds. After confirming the entropy result, consider varying minibatch size at six epochs and track the resulting change in optimizer steps.
+[Second-half](EXPERIMENT_LOG.md#ppo-learning-rate-after-10m) and [initial-rate](EXPERIMENT_LOG.md#ppo-initial-learning-rate) studies complete. Keep linear 0.00030 to 0.00003 at 20M. [Epoch study complete](EXPERIMENT_LOG.md#ppo-epochs). Keep six passes at 20M. If revisiting four epochs, compare at equal elapsed time on new seeds. Track optimizer steps and wall time in the minibatch comparison.
 
 ### Late exploration
 
-[Taper study complete](EXPERIMENT_LOG.md#late-entropy-taper). Keep 0.005 after 10M for now. Confirm the small advantage against outside opponents with fresh paired seeds and unseen deals before changing defaults. Preselect mean points across the five outside lineups as the primary measure and retain direct play as a separate check.
+[Screen](EXPERIMENT_LOG.md#late-entropy-taper) and [confirmation](EXPERIMENT_LOG.md#entropy-confirmation) complete. Retain 0.005 after 10M. The confidence increase repeated but the strength gain reversed. Next proposal is minibatches of 256 and 1,024 versus 512 at six epochs, then GAE lambda. Neither is queued.
 
 ### Critic size and depth
 

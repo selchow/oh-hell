@@ -1,0 +1,336 @@
+{
+  "sha256": {
+    "checkpoints/v4-entropy-confirm/taper-71/model_20000000.onnx": "70c1fce69abab4e145e1e139477edf69c8687eaf765fbbb3c727e71b24326bdc",
+    "checkpoints/v4-entropy-confirm/hold-71/model_20000000.onnx": "c0a1dac0dfbad0154d9ea5da72a7e33df8078e7f4515cad9b442bc25908ca8a7",
+    "checkpoints/v4-entropy-confirm/taper-72/model_20000000.onnx": "dc9e4b2b8e197db23b0d3bacc84ed0b0498ad940409e0586d740fab1819ed9b3",
+    "checkpoints/v4-entropy-confirm/hold-72/model_20000000.onnx": "cd4192c485bb1fad0dde20fce203fb18d8842f6a60c6430003342fcba9345985",
+    "checkpoints/v4-entropy-confirm/taper-73/model_20000000.onnx": "06bb06211426b74b37b0cda876fca7a7021adc9c7756625e39ae3176c4a22217",
+    "checkpoints/v4-entropy-confirm/hold-73/model_20000000.onnx": "095e897a126e59c00a7ca67d3ef0c7bebb7128b318c56e5f15c013943e1f538c",
+    "checkpoints/v4-entropy-confirm/taper-74/model_20000000.onnx": "9e5d03c0efcea41cbafdfa9c70d30528a0b14767e4aa61e93faf8c69ff1f548a",
+    "checkpoints/v4-entropy-confirm/hold-74/model_20000000.onnx": "6eccb00d4474fdd46a11daf31795f73ee3f3dcacc99ad64dabc66957325ce255"
+  },
+  "legacy": [
+    {
+      "taper-71": 31,
+      "hold-71": 31,
+      "taper-72": 28,
+      "hold-72": 31,
+      "taper-73": 31,
+      "hold-73": 31,
+      "taper-74": 28,
+      "hold-74": 28
+    },
+    {
+      "taper-71": 22,
+      "hold-71": 22,
+      "taper-72": 22,
+      "hold-72": 14,
+      "taper-73": 22,
+      "hold-73": 22,
+      "taper-74": 22,
+      "hold-74": 22
+    },
+    {
+      "taper-71": 26,
+      "hold-71": 26,
+      "taper-72": 26,
+      "hold-72": 26,
+      "taper-73": 26,
+      "hold-73": 37,
+      "taper-74": 26,
+      "hold-74": 26
+    },
+    {
+      "taper-71": 23,
+      "hold-71": 13,
+      "taper-72": 23,
+      "hold-72": 23,
+      "taper-73": 23,
+      "hold-73": 13,
+      "taper-74": 23,
+      "hold-74": 23
+    },
+    {
+      "taper-71": 27,
+      "hold-71": 27,
+      "taper-72": 37,
+      "hold-72": 27,
+      "taper-73": 30,
+      "hold-73": 27,
+      "taper-74": 27,
+      "hold-74": 37
+    },
+    {
+      "taper-71": 20,
+      "hold-71": 20,
+      "taper-72": 20,
+      "hold-72": 20,
+      "taper-73": 20,
+      "hold-73": 20,
+      "taper-74": 20,
+      "hold-74": 20
+    },
+    {
+      "taper-71": 48,
+      "hold-71": 44,
+      "taper-72": 44,
+      "hold-72": 48,
+      "taper-73": 48,
+      "hold-73": 48,
+      "taper-74": 48,
+      "hold-74": 48
+    },
+    {
+      "taper-71": 1,
+      "hold-71": 25,
+      "taper-72": 25,
+      "hold-72": 25,
+      "taper-73": 25,
+      "hold-73": 25,
+      "taper-74": 25,
+      "hold-74": 25
+    },
+    {
+      "taper-71": 26,
+      "hold-71": 26,
+      "taper-72": 26,
+      "hold-72": 26,
+      "taper-73": 35,
+      "hold-73": 26,
+      "taper-74": 26,
+      "hold-74": 26
+    },
+    {
+      "taper-71": 39,
+      "hold-71": 16,
+      "taper-72": 16,
+      "hold-72": 16,
+      "taper-73": 16,
+      "hold-73": 39,
+      "taper-74": 16,
+      "hold-74": 39
+    },
+    {
+      "taper-71": 16,
+      "hold-71": 16,
+      "taper-72": 16,
+      "hold-72": 16,
+      "taper-73": 16,
+      "hold-73": 40,
+      "taper-74": 16,
+      "hold-74": 40
+    },
+    {
+      "taper-71": 43,
+      "hold-71": 43,
+      "taper-72": 43,
+      "hold-72": 43,
+      "taper-73": 43,
+      "hold-73": 49,
+      "taper-74": 43,
+      "hold-74": 45
+    },
+    {
+      "taper-71": 14,
+      "hold-71": 14,
+      "taper-72": 3,
+      "hold-72": 14,
+      "taper-73": 14,
+      "hold-73": 14,
+      "taper-74": 14,
+      "hold-74": 14
+    },
+    {
+      "taper-71": 39,
+      "hold-71": 39,
+      "taper-72": 39,
+      "hold-72": 39,
+      "taper-73": 39,
+      "hold-73": 39,
+      "taper-74": 39,
+      "hold-74": 50
+    },
+    {
+      "taper-71": 14,
+      "hold-71": 14,
+      "taper-72": 14,
+      "hold-72": 14,
+      "taper-73": 14,
+      "hold-73": 14,
+      "taper-74": 25,
+      "hold-74": 14
+    },
+    {
+      "taper-71": 31,
+      "hold-71": 31,
+      "taper-72": 31,
+      "hold-72": 31,
+      "taper-73": 31,
+      "hold-73": 31,
+      "taper-74": 31,
+      "hold-74": 31
+    },
+    {
+      "taper-71": 30,
+      "hold-71": 30,
+      "taper-72": 30,
+      "hold-72": 30,
+      "taper-73": 30,
+      "hold-73": 30,
+      "taper-74": 30,
+      "hold-74": 30
+    },
+    {
+      "taper-71": 6,
+      "hold-71": 6,
+      "taper-72": 6,
+      "hold-72": 6,
+      "taper-73": 6,
+      "hold-73": 6,
+      "taper-74": 6,
+      "hold-74": 6
+    },
+    {
+      "taper-71": 24,
+      "hold-71": 24,
+      "taper-72": 24,
+      "hold-72": 24,
+      "taper-73": 24,
+      "hold-73": 24,
+      "taper-74": 24,
+      "hold-74": 24
+    },
+    {
+      "taper-71": 31,
+      "hold-71": 31,
+      "taper-72": 31,
+      "hold-72": 42,
+      "taper-73": 31,
+      "hold-73": 31,
+      "taper-74": 31,
+      "hold-74": 31
+    },
+    {
+      "taper-71": 12,
+      "hold-71": 12,
+      "taper-72": 12,
+      "hold-72": 12,
+      "taper-73": 12,
+      "hold-73": 15,
+      "taper-74": 12,
+      "hold-74": 15
+    },
+    {
+      "taper-71": 45,
+      "hold-71": 45,
+      "taper-72": 37,
+      "hold-72": 37,
+      "taper-73": 45,
+      "hold-73": 45,
+      "taper-74": 37,
+      "hold-74": 45
+    },
+    {
+      "taper-71": 32,
+      "hold-71": 2,
+      "taper-72": 2,
+      "hold-72": 2,
+      "taper-73": 32,
+      "hold-73": 2,
+      "taper-74": 2,
+      "hold-74": 2
+    },
+    {
+      "taper-71": 19,
+      "hold-71": 19,
+      "taper-72": 19,
+      "hold-72": 19,
+      "taper-73": 0,
+      "hold-73": 19,
+      "taper-74": 0,
+      "hold-74": 19
+    }
+  ],
+  "fresh": {
+    "17": {
+      "taper-71": 7,
+      "hold-71": 7,
+      "taper-72": 7,
+      "hold-72": 7,
+      "taper-73": 7,
+      "hold-73": 7,
+      "taper-74": 7,
+      "hold-74": 7
+    },
+    "373": {
+      "taper-71": 9,
+      "hold-71": 9,
+      "taper-72": 9,
+      "hold-72": 9,
+      "taper-73": 9,
+      "hold-73": 9,
+      "taper-74": 9,
+      "hold-74": 9
+    },
+    "82": {
+      "taper-71": 6,
+      "hold-71": 0,
+      "taper-72": 6,
+      "hold-72": 0,
+      "taper-73": 0,
+      "hold-73": 0,
+      "taper-74": 0,
+      "hold-74": 0
+    },
+    "410": {
+      "taper-71": 49,
+      "hold-71": 49,
+      "taper-72": 49,
+      "hold-72": 35,
+      "taper-73": 35,
+      "hold-73": 35,
+      "taper-74": 49,
+      "hold-74": 35
+    },
+    "596": {
+      "taper-71": 7,
+      "hold-71": 7,
+      "taper-72": 7,
+      "hold-72": 7,
+      "taper-73": 7,
+      "hold-73": 7,
+      "taper-74": 7,
+      "hold-74": 7
+    },
+    "628": {
+      "taper-71": 33,
+      "hold-71": 33,
+      "taper-72": 32,
+      "hold-72": 32,
+      "taper-73": 32,
+      "hold-73": 33,
+      "taper-74": 33,
+      "hold-74": 37
+    },
+    "1146": {
+      "taper-71": 25,
+      "hold-71": 25,
+      "taper-72": 47,
+      "hold-72": 47,
+      "taper-73": 47,
+      "hold-73": 47,
+      "taper-74": 47,
+      "hold-74": 47
+    },
+    "992": {
+      "taper-71": 38,
+      "hold-71": 38,
+      "taper-72": 38,
+      "hold-72": 38,
+      "taper-73": 50,
+      "hold-73": 50,
+      "taper-74": 50,
+      "hold-74": 50
+    }
+  }
+}

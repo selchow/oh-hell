@@ -9,6 +9,10 @@ keep priorities and active studies in [RESEARCH_ROADMAP.md](RESEARCH_ROADMAP.md)
 
 Preserve frozen models and prior results. Use distinct paths for new runs.
 
+Use one hourly check-in for the whole experiment queue, including sequential
+studies. Stay quiet during normal progress. Notify Nick when a study finishes,
+fails or stalls. Remove the monitor when the queue ends.
+
 When a research experiment finishes, verify its training exits, exports and
 evaluations, run the relevant tests, and update the research records above.
 Commit the relevant code, documentation and completed results and push to
