@@ -368,3 +368,20 @@ All models reviewed 8,192 transitions six times per rollout. Diagnostics average
 Against five equally weighted outside lineups, 256 gained 0.09 points [−0.28, +0.45] and split the seeds two apiece. Direct play was +0.05 [−0.50, +0.60] with identical 24.78% win share. The 1,024 setting lost 2.11 points [−2.52, −1.71] outside and 2.28 [1.73, 2.83] directly. Approximate 95% intervals group repeated observations by deal over 480 deals with four fixed seeds. All 12 models played 7♥ at 20M. Both variants chose 2♠ on four seeds versus three for 512.
 
 Keep 512 at six epochs. Smaller batches changed both gradient noise and update count. The high frequency of gradient clipping alone does not establish harm. Four epochs at 256 could test whether more updates compensate for fewer passes.
+
+## Epoch and minibatch interaction
+
+December 31, 2026. [Runner](ml/train_batch_interaction.py) · [Seed reports](ml/results/v4-batch-interaction/README.md) · [Checks](ml/results/v4-batch-interaction/update-checks.json) · [Contrasts](ml/results/v4-batch-interaction/contrast.json) · [Diagnostics](ml/results/v4-batch-interaction/diagnostics.json) · [Tactics](ml/results/v4-batch-interaction/tactics.md). Four successful 20M runs, seeds 55–58. Verified 128 updates per rollout and matched schedules over 201 samples per run, 20 exports and hashes, 69,120 paired records and 16 tactical model hashes.
+
+Five outside lineups weighted equally on the same 960 fresh deals. Times use the final diagnostic sample and may reflect differing machine loads across studies.
+
+| Epochs | Batch | Minutes | Points | Win share | Exact bids | PPO clip fraction | Approx. KL |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 4 | 512 | 43.1 | 74.58 | 22.39% | 67.63% | 2.34% | 0.00296 |
+| 4 | 256 | 44.4 | 77.30 | 26.53% | 69.60% | 3.36% | 0.00405 |
+| 6 | 512 | 48.9 | 77.84 | 27.73% | 69.97% | 3.45% | 0.00417 |
+| 6 | 256 | 51.9 | 77.81 | 27.52% | 69.90% | 4.87% | 0.00624 |
+
+Halving the batch raised points by 2.73 at [four epochs](ml/results/v4-batch-interaction/four/README.md) and changed points by −0.03 at [six](ml/results/v4-batch-interaction/six/README.md). The difference was +2.75, positive on all four seeds. The approximate 95% interval across deals with seeds fixed was [+2.33, +3.17], versus [−1.37, +6.88] across four seeds with deals fixed. Neither captures both sources of variation.
+
+[Four at 256 versus six at 512](ml/results/v4-batch-interaction/baseline/README.md) saved 4.49 minutes per run (9.2%) but lost 0.53 points outside [−0.79, −0.27] and 0.76 directly [−1.14, −0.38] across deals. Outside differences by seed were +0.15, −3.23, +0.50 and +0.45. The four-seed interval was [−3.40, +2.34]. PPO clipping and policy movement approached baseline despite more frequent gradient clipping (87.8% versus 52.7%). This does not isolate a causal mechanism. Keep six at 512 for the next study.

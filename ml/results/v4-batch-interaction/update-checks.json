@@ -1,0 +1,26 @@
+{
+  "e4b256-55": {
+    "samples": 201,
+    "optimizer_steps_per_rollout": 128,
+    "seconds": 2644.367305208987,
+    "baseline_seconds": 2914.036322
+  },
+  "e4b256-56": {
+    "samples": 201,
+    "optimizer_steps_per_rollout": 128,
+    "seconds": 2662.976380707987,
+    "baseline_seconds": 2931.602522041998
+  },
+  "e4b256-57": {
+    "samples": 201,
+    "optimizer_steps_per_rollout": 128,
+    "seconds": 2673.8870183750405,
+    "baseline_seconds": 2915.3720350829826
+  },
+  "e4b256-58": {
+    "samples": 201,
+    "optimizer_steps_per_rollout": 128,
+    "seconds": 2686.344641416974,
+    "baseline_seconds": 2983.723420791008
+  }
+}

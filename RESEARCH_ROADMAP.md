@@ -28,7 +28,7 @@
 
 ### PPO minibatch size
 
-[Study complete](EXPERIMENT_LOG.md#ppo-minibatches). Keep 512 at six epochs. One targeted interaction worth testing is four epochs at 256. That completes the comparison of four versus six passes at both 256 and 512. Measure whether smaller batches close the four-epoch strength gap while saving wall time. Compare the effect of reducing epochs at each batch size on the same deals and training seeds. Then test GAE lambda. No additional training queued.
+[Study complete](EXPERIMENT_LOG.md#ppo-minibatches). Keep 512 at six epochs. [Interaction complete](EXPERIMENT_LOG.md#epoch-and-minibatch-interaction). Smaller batches helped more at four epochs in these four seeds. Four passes at 256 are a faster candidate for screening, with a small average strength loss and substantial seed variation. Test GAE lambda next at six passes and 512, keeping the other settings fixed.
 
 ### Critic size and depth
 

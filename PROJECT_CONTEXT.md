@@ -8,7 +8,9 @@ Updated 2026-12-31. This is a curated handoff from the cloud conversation. Appen
 
 Nick prefers one automated check per hour across the training queue. Keep normal progress quiet and report completion, failures or stalls.
 
-**December 31 PPO minibatch study complete.** [Results](ml/results/v4-minibatch/README.md) · [Experiment log](EXPERIMENT_LOG.md#ppo-minibatches). Retain six epochs and 512 examples at 20M. Against five outside lineups, 256 gained 0.09 points and 1,024 lost 2.11. Neither saved time. Consider four epochs at 256 as a targeted interaction test before GAE lambda. No runs queued.
+**December 31 epoch and minibatch interaction complete.** [Results](ml/results/v4-batch-interaction/README.md) · [Experiment log](EXPERIMENT_LOG.md#epoch-and-minibatch-interaction). Reducing batches from 512 to 256 gained 2.73 points at four epochs and lost 0.03 at six across five outside lineups. Four at 256 took 9% less time than six at 512 but averaged 0.53 fewer points. Retain six at 512. Next proposal is GAE lambda. No training queued.
+
+**December 31 PPO minibatch study complete.** [Results](ml/results/v4-minibatch/README.md) · [Experiment log](EXPERIMENT_LOG.md#ppo-minibatches). Retain six epochs and 512 examples at 20M. Against five outside lineups, 256 gained 0.09 points and 1,024 lost 2.11. Neither saved time.
 
 **December 30 entropy confirmation complete.** [Results](ml/results/v4-entropy-confirm/README.md) · [Experiment log](EXPERIMENT_LOG.md#entropy-confirmation). Retain 0.005 after 10M at the 20M budget. Tapering raised confidence but lost 0.30 points across five outside lineups on fresh seeds 71–74. Direct play was effectively tied.
 
