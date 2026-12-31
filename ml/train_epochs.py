@@ -9,24 +9,31 @@ OUTPUT = Path("results/v4-epochs")
 EPOCHS = {"epochs2": 2, "epochs4": 4, "epochs8": 8}
 
 
-def trace(folder, epochs):
+def trace(folder, epochs, batch_size=512):
     with (folder/"model.diagnostics.jsonl").open() as f:
         rows = list(map(json.loads, f))
     if not rows or rows[-1]["step"] < BUDGET or rows[0]["config"]["n_epochs"] != epochs:
         raise ValueError(f"Incomplete or wrong training configuration in {folder}")
-    if any(r["optimizer_steps"] != 16 * epochs for r in rows):
+    config = rows[0]["config"]
+    if config["batch_size"] != batch_size or config["n_steps"] * config["n_envs"] != 8192:
+        raise ValueError(f"Unexpected batch or rollout size in {folder}")
+    if any(r["optimizer_steps"] != (8192 // batch_size) * epochs for r in rows):
         raise ValueError(f"Unexpected update count in {folder}")
     return rows
 
 
 def check_epochs(label, seed):
+    return check_updates(ROOT/label/str(seed), seed, EPOCHS[label], 512)
+
+
+def check_updates(folder, seed, epochs, batch_size):
     baseline = trace(prior.folder("linear", seed), 6)
-    rows = trace(ROOT/label/str(seed), EPOCHS[label])
+    rows = trace(folder, epochs, batch_size)
     for row, ref in zip(rows, baseline, strict=True):
         for key in ("step", "learning_rate", "entropy_coefficient"):
             if row[key] != ref[key]:
                 raise ValueError(f"{key} mismatch at {row['step']}")
-    return dict(samples=len(rows), optimizer_steps_per_rollout=16 * EPOCHS[label],
+    return dict(samples=len(rows), optimizer_steps_per_rollout=rows[0]["optimizer_steps"],
                 seconds=rows[-1]["seconds"], baseline_seconds=baseline[-1]["seconds"])
 
 

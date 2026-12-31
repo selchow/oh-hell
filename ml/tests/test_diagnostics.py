@@ -99,3 +99,18 @@ def test_epoch_count(tmp_path):
         row = json.loads((tmp_path/f"{epochs}.diagnostics.jsonl").read_text())
         assert row["config"]["n_epochs"] == epochs
         assert row["optimizer_steps"] == 16 * epochs
+
+
+def test_minibatch_updates(tmp_path):
+    import pytest
+    assert parse_args([]).batch_size == 512
+    with pytest.raises(SystemExit):
+        parse_args(["--batch-size", "1"])
+    for size, updates in [(256, 192), (1024, 48)]:
+        train(parse_args([
+            "--batch-size", str(size), "--n-envs", "32", "--timesteps", "8192",
+            "--net-width", "32", "--eval-rounds", "1", "--diagnostics-every", "8192",
+            "--save-path", str(tmp_path/f"{size}.zip")]))
+        row = json.loads((tmp_path/f"{size}.diagnostics.jsonl").read_text())
+        assert row["config"]["batch_size"] == size
+        assert row["optimizer_steps"] == updates

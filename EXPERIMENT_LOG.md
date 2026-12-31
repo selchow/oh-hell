@@ -352,3 +352,19 @@ December 30, 2026. [Runner](ml/train_entropy_confirm.py) · [Seed reports](ml/re
 The prespecified equal-weight mean over five outside lineups reversed from +0.36 in the first screen to −0.30 points. Differences for seeds 71–74 were −0.33, −0.21, −0.59 and −0.06. The approximate 95% interval across 1,920 fresh deals was [−0.46, −0.14] with seeds fixed and repeated observations grouped by deal. The paired t interval over four training seeds with deals fixed was [−0.66, +0.06]. Neither interval captures both sources of uncertainty. Direct play was +0.02 [−0.22, +0.26] by deal.
 
 [Last ten diagnostic samples per seed](ml/results/v4-entropy-confirm/last-ten-diagnostics.json) show mean top probability on non-forced choices rising from 85.71% to 86.33% for cards and 96.08% to 96.20% for bids. Positions can differ across policies. PPO clip fraction was 0.93% versus 0.89%. The taper selected the [legacy alternatives](ml/results/v4-entropy-confirm/tactics.md) 53 times versus 54 of 96 for hold. Retain 0.005 at this budget. Increased confidence replicated, while evidence of better play did not.
+
+## PPO minibatches
+
+December 31, 2026. [Runner](ml/train_minibatch.py) · [Seed reports](ml/results/v4-minibatch/README.md) · [Checks](ml/results/v4-minibatch/batch-checks.json) · [Diagnostics and outside comparisons](ml/results/v4-minibatch/diagnostic-summary.json) · [Tactics](ml/results/v4-minibatch/tactics.md). All eight 20M runs exited successfully. Seeds 55–58 matched the saved 512 controls on learning rate, entropy coefficient and sampled steps. Verified update counts, 40 export checks and hashes, 23,040 paired records and 12 tactical model hashes.
+
+| Batch | Updates per rollout | Minutes | Points vs V3-A | Win share | Exact bids | PPO clip fraction | Approx. KL | Gradients over limit |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [256](ml/results/v4-minibatch/panel-batch256/README.md) | 192 | 51.9 | 80.70 | 32.17% | 72.34% | 4.87% | 0.00624 | 87.1% |
+| 512 | 96 | 48.9 | 80.24 | 31.27% | 72.02% | 3.45% | 0.00417 | 52.7% |
+| [1,024](ml/results/v4-minibatch/panel-batch1024/README.md) | 48 | 50.8 | 78.14 | 27.52% | 70.50% | 2.34% | 0.00296 | 12.5% |
+
+All models reviewed 8,192 transitions six times per rollout. Diagnostics average 201 sampled updates per seed. Minutes use the last elapsed diagnostic time. The controls ran earlier, so load differences may affect timings.
+
+Against five equally weighted outside lineups, 256 gained 0.09 points [−0.28, +0.45] and split the seeds two apiece. Direct play was +0.05 [−0.50, +0.60] with identical 24.78% win share. The 1,024 setting lost 2.11 points [−2.52, −1.71] outside and 2.28 [1.73, 2.83] directly. Approximate 95% intervals group repeated observations by deal over 480 deals with four fixed seeds. All 12 models played 7♥ at 20M. Both variants chose 2♠ on four seeds versus three for 512.
+
+Keep 512 at six epochs. Smaller batches changed both gradient noise and update count. The high frequency of gradient clipping alone does not establish harm. Four epochs at 256 could test whether more updates compensate for fewer passes.

@@ -1,6 +1,6 @@
 # Oh Hell RL • project memory
 
-Updated 2026-12-30. This is a curated handoff from the cloud conversation. Append new findings below and keep the current state accurate.
+Updated 2026-12-31. This is a curated handoff from the cloud conversation. Append new findings below and keep the current state accurate.
 
 [Research roadmap](RESEARCH_ROADMAP.md) · [Experiment summaries](EXPERIMENT_LOG.md)
 
@@ -8,7 +8,9 @@ Updated 2026-12-30. This is a curated handoff from the cloud conversation. Appen
 
 Nick prefers one automated check per hour across the training queue. Keep normal progress quiet and report completion, failures or stalls.
 
-**December 30 entropy confirmation complete.** [Results](ml/results/v4-entropy-confirm/README.md) · [Experiment log](EXPERIMENT_LOG.md#entropy-confirmation). Retain 0.005 after 10M at the 20M budget. Tapering raised confidence but lost 0.30 points across five outside lineups on fresh seeds 71–74. Direct play was effectively tied. Next proposal is minibatch size, then GAE lambda. No training queued.
+**December 31 PPO minibatch study complete.** [Results](ml/results/v4-minibatch/README.md) · [Experiment log](EXPERIMENT_LOG.md#ppo-minibatches). Retain six epochs and 512 examples at 20M. Against five outside lineups, 256 gained 0.09 points and 1,024 lost 2.11. Neither saved time. Consider four epochs at 256 as a targeted interaction test before GAE lambda. No runs queued.
+
+**December 30 entropy confirmation complete.** [Results](ml/results/v4-entropy-confirm/README.md) · [Experiment log](EXPERIMENT_LOG.md#entropy-confirmation). Retain 0.005 after 10M at the 20M budget. Tapering raised confidence but lost 0.30 points across five outside lineups on fresh seeds 71–74. Direct play was effectively tied.
 
 **December 30 entropy taper complete.** [Results](ml/results/v4-entropy-taper/README.md) · [Experiment log](EXPERIMENT_LOG.md#late-entropy-taper). Tapering the bonus to zero over 10M–20M averaged +0.36 points across five outside lineups but −0.18 in direct play. The independent confirmation above supersedes this screen.
 

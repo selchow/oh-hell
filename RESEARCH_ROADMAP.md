@@ -20,11 +20,15 @@
 
 ### PPO learning rate and epochs
 
-[Second-half](EXPERIMENT_LOG.md#ppo-learning-rate-after-10m) and [initial-rate](EXPERIMENT_LOG.md#ppo-initial-learning-rate) studies complete. Keep linear 0.00030 to 0.00003 at 20M. [Epoch study complete](EXPERIMENT_LOG.md#ppo-epochs). Keep six passes at 20M. If revisiting four epochs, compare at equal elapsed time on new seeds. Track optimizer steps and wall time in the minibatch comparison.
+[Second-half](EXPERIMENT_LOG.md#ppo-learning-rate-after-10m) and [initial-rate](EXPERIMENT_LOG.md#ppo-initial-learning-rate) studies complete. Keep linear 0.00030 to 0.00003 at 20M. [Epoch study complete](EXPERIMENT_LOG.md#ppo-epochs). Keep six passes at 20M. If revisiting four epochs, compare at equal elapsed time on new seeds.
 
 ### Late exploration
 
-[Screen](EXPERIMENT_LOG.md#late-entropy-taper) and [confirmation](EXPERIMENT_LOG.md#entropy-confirmation) complete. Retain 0.005 after 10M. The confidence increase repeated but the strength gain reversed. Next proposal is minibatches of 256 and 1,024 versus 512 at six epochs, then GAE lambda. Neither is queued.
+[Screen](EXPERIMENT_LOG.md#late-entropy-taper) and [confirmation](EXPERIMENT_LOG.md#entropy-confirmation) complete. Retain 0.005 after 10M. The confidence increase repeated but the strength gain reversed.
+
+### PPO minibatch size
+
+[Study complete](EXPERIMENT_LOG.md#ppo-minibatches). Keep 512 at six epochs. One targeted interaction worth testing is four epochs at 256. That completes the comparison of four versus six passes at both 256 and 512. Measure whether smaller batches close the four-epoch strength gap while saving wall time. Compare the effect of reducing epochs at each batch size on the same deals and training seeds. Then test GAE lambda. No additional training queued.
 
 ### Critic size and depth
 

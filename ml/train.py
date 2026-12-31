@@ -289,6 +289,8 @@ def parse_args(argv=None) -> argparse.Namespace:
     parser.add_argument("--ent-coef", type=float, default=0.005)
     parser.add_argument("--initial-entropy", type=float, help="Initial coefficient, annealed to --ent-coef")
     parser.add_argument("--entropy-decay-steps", type=int)
+    parser.add_argument("--batch-size", type=int, default=512,
+                        help="PPO training examples per optimizer step")
     parser.add_argument("--epochs", type=int, default=6, help="PPO passes per rollout")
     parser.add_argument("--lr-start", type=float, default=3e-4,
                         help="Initial LR, joining the standard linear schedule at half the budget")
@@ -339,6 +341,8 @@ def parse_args(argv=None) -> argparse.Namespace:
             not np.isfinite(args.final_entropy) or not 0 <= args.final_entropy <= args.ent_coef or
             args.entropy_decay_steps is None or args.entropy_decay_steps >= args.timesteps):
         parser.error("--final-entropy requires a decay ending before the training budget")
+    if args.batch_size < 2:
+        parser.error("--batch-size must be at least 2")
     if args.epochs <= 0:
         parser.error("--epochs must be positive")
     if not np.isfinite(args.lr_start) or args.lr_start <= 0:
@@ -363,6 +367,8 @@ def parse_args(argv=None) -> argparse.Namespace:
         suffix = "" if (args.net_depth, args.net_width) == (2, 384) else f"_{args.net_depth}x{args.net_width}"
         if args.final_entropy is not None:
             suffix += f"_finalentropy_{args.final_entropy}"
+        if args.batch_size != 512:
+            suffix += f"_batch_{args.batch_size}"
         if args.epochs != 6:
             suffix += f"_epochs_{args.epochs}"
         if args.lr_start != 3e-4:
@@ -478,7 +484,7 @@ def _learn(args, model_class, vec_env, pool, hand_sizes, milestones, start_time)
         vec_env,
         learning_rate=lr_schedule,
         n_steps=n_steps,
-        batch_size=512,
+        batch_size=args.batch_size,
         n_epochs=args.epochs,
         gamma=1.0,
         gae_lambda=0.95,
