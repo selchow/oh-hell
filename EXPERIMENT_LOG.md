@@ -424,3 +424,11 @@ On 2,000 identical ten-card opening hands, both seed 56 variants chose three zer
 On [960 new matches per combination](ml/results/v4-seed56/56-20.json) against V4.8, seed 56 lost 4.32 and 4.16 points respectively for lambda 0.90 and cap 1.0. Hands 7–10 accounted for 3.99 and 3.43 points. Holding each card player fixed and switching to the control bidder gained 3.69 ± 0.81 and 3.41 ± 0.76 points (approximate 95% paired deal intervals). Rounds where the control bid three contributed 3.31 and 3.07 points. Conversely the experimental bidders cost the control player 4.74 and 4.64 points. Training confidence on ten-card bids was already high at 2M (97.3%, 96.4% versus 92.6% mean favorite probability over ten diagnostic windows).
 
 The losses follow the bidder on this lineup. The original cause and recurrence rate remain unknown. Keep both defaults and retain the outlier in study averages. Test whether larger legal bids improve expected points before prescribing exploration changes.
+
+## High bids on strong hands
+
+January 1, 2027 · [Methods and raw results](ml/results/v4-high-bids/README.md) · [Estimates](ml/results/v4-high-bids/summary.json) · [Match pairs](ml/results/v4-high-bids/matches.jsonl)
+
+None of 60,000 fresh V4 control opening bids at 8–10 cards exceeded three. A rule selected on a separate 540-hand screen counted trumps and off-suit aces, bidding four at five counted cards and five at six or more. On 4,555 qualifying openings, mean score rose 2.15 ± 0.27 points against V4.8 and 1.99 ± 0.27 against Plain 60M. On 8,000 additional V4.8 matches across all bidding positions the rule affected 1,745 and improved overall points by 0.59 ± 0.10, win share by 0.79 ± 0.40 percentage points and exact bids by 0.33 ± 0.07 percentage points. Intervals are approximate 95% over deals with fixed models. All four control seeds gained points.
+
+The tested V4 policies can play effectively for larger bids once given the target. How they learned the observed ceiling remains open. Keep the override as an evaluation reference and test whether training can recover the opportunity without hard-coded decisions.

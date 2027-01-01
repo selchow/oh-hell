@@ -8,7 +8,9 @@ Updated 2027-01-01. This is a curated handoff from the cloud conversation. Appen
 
 Nick prefers one automated check per hour across the training queue. Keep normal progress quiet and report completion, failures or stalls.
 
-**January 1 seed 56 follow-up complete.** [Bidder swaps](ml/results/v4-seed56/README.md) · [Log](EXPERIMENT_LOG.md#seed-56-bidding). The two outliers rarely assigned probability to three and never chose it in the opening probe from 2M onward. The control bidder recovered most lost points. Keep both defaults. Next test the value of bids above three on strong hands before changing training. No training queued.
+**January 1 higher bid evaluation complete.** [Results](ml/results/v4-high-bids/README.md). V4 controls never opened above three in 60,000 deals at 8–10 cards. A simple higher-bid rule gained 0.59 points and 0.79 percentage points of win share across 8,000 fresh matches against V4.8. Evaluation only. Next proposal is to test bidding-specific exploration and track the distribution of bids. No training queued.
+
+**January 1 seed 56 follow-up complete.** [Bidder swaps](ml/results/v4-seed56/README.md) · [Log](EXPERIMENT_LOG.md#seed-56-bidding). The two outliers rarely assigned probability to three and never chose it in the opening probe from 2M onward. The control bidder recovered most lost points. Keep both defaults.
 
 **January 1 GAE and gradient cap studies complete.** [Log](EXPERIMENT_LOG.md#gae-lambda-and-gradient-clipping) · [Lambda](ml/results/v4-gae/README.md) · [Cap](ml/results/v4-grad-cap/README.md). Retain lambda 0.95 and joint cap 0.5. Lambda 1.00 lost across all four seeds. Lambda 0.90 and cap 1.0 separately had large losses on seed 56. Raising the cap barely changed mean actor update size despite eliminating most clipping.
 
