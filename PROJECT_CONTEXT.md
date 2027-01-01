@@ -8,7 +8,9 @@ Updated 2027-01-01. This is a curated handoff from the cloud conversation. Appen
 
 Nick prefers one automated check per hour across the training queue. Keep normal progress quiet and report completion, failures or stalls.
 
-**January 1 GAE and gradient cap studies complete.** [Log](EXPERIMENT_LOG.md#gae-lambda-and-gradient-clipping) · [Lambda](ml/results/v4-gae/README.md) · [Cap](ml/results/v4-grad-cap/README.md). Retain lambda 0.95 and joint cap 0.5. Lambda 1.00 lost across all four seeds. Lambda 0.90 and cap 1.0 separately had large losses on seed 56. Raising the cap barely changed mean actor update size despite eliminating most clipping. Next proposal is to inspect seed 56 at saved milestones before deciding on fresh seeds for 0.90. No training queued.
+**January 1 seed 56 follow-up complete.** [Bidder swaps](ml/results/v4-seed56/README.md) · [Log](EXPERIMENT_LOG.md#seed-56-bidding). The two outliers rarely assigned probability to three and never chose it in the opening probe from 2M onward. The control bidder recovered most lost points. Keep both defaults. Next test the value of bids above three on strong hands before changing training. No training queued.
+
+**January 1 GAE and gradient cap studies complete.** [Log](EXPERIMENT_LOG.md#gae-lambda-and-gradient-clipping) · [Lambda](ml/results/v4-gae/README.md) · [Cap](ml/results/v4-grad-cap/README.md). Retain lambda 0.95 and joint cap 0.5. Lambda 1.00 lost across all four seeds. Lambda 0.90 and cap 1.0 separately had large losses on seed 56. Raising the cap barely changed mean actor update size despite eliminating most clipping.
 
 **December 31 epoch and minibatch interaction complete.** [Results](ml/results/v4-batch-interaction/README.md) · [Experiment log](EXPERIMENT_LOG.md#epoch-and-minibatch-interaction). Reducing batches from 512 to 256 gained 2.73 points at four epochs and lost 0.03 at six across five outside lineups. Four at 256 took 9% less time than six at 512 but averaged 0.53 fewer points. Retain six at 512.
 

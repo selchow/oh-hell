@@ -32,7 +32,7 @@
 
 ### GAE lambda and gradient cap
 
-[Studies complete](EXPERIMENT_LOG.md#gae-lambda-and-gradient-clipping). Keep lambda 0.95 and cap 0.5. Review the two seed 56 losses at saved milestones by hand size, bid and play before spending more compute. A fresh paired replication of 0.90 versus 0.95 would test whether the three small wins recur and how often large losses occur. Keep seed 56 in the original estimate.
+[Studies complete](EXPERIMENT_LOG.md#gae-lambda-and-gradient-clipping). Keep lambda 0.95 and cap 0.5. [Seed 56 review complete](ml/results/v4-seed56/README.md). Next compare bids three, four and five on strong long hands selected using only player-visible information. Use matched plausible deals, identical continuations and fresh validation. Track expected score and make rate separately. A policy unfamiliar with playing for four may understate its value. Add bid histograms by hand size to future screens. A fresh paired replication of 0.90 versus 0.95 would test whether the three small wins recur and how often large losses occur. Keep seed 56 in the original estimate.
 
 ### Critic size and depth
 

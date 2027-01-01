@@ -414,3 +414,13 @@ Last ten sampled windows per seed from local model.diagnostics.jsonl traces. Min
 Lambda changes the critic target itself, so lower loss alone cannot establish better final score prediction. The higher cap barely changed mean actor step magnitude. Update directions may still differ. Across 24 selected older examples per seed the tested alternative was chosen 46/96 times for control, 48 for lambda 0.90, 46 for 1.00 and 55 for cap 1.0. Both [lambda](ml/results/v4-gae/tactics.md) and [cap](ml/results/v4-grad-cap/tactics.md) reviews also cover eight newer cases. These selected cases cannot estimate general strength.
 
 Retain both defaults. Inspect seed 56 across milestones before considering fresh paired seeds for 0.90. A shared failure mechanism remains speculative.
+
+## Seed 56 bidding
+
+January 1, 2027 · [Method and swaps](ml/results/v4-seed56/README.md) · [Opening decisions](ml/results/v4-seed56/bids.json) · [All checkpoints](ml/results/v4-seed56/summary.json)
+
+On 2,000 identical ten-card opening hands, both seed 56 variants chose three zero times at 2M, 5M, 10M, 15M and 20M. Control chose three 873 times at 2M and 991 at 20M. At 20M all nine corresponding models from seeds 55, 57 and 58 chose three 901–1,020 times. None of the twelve final policies chose four or higher. The observed ceiling was present before a consistent score gap emerged. At 2M lambda 0.90 actually led the control by 1.46 points on 240 deals.
+
+On [960 new matches per combination](ml/results/v4-seed56/56-20.json) against V4.8, seed 56 lost 4.32 and 4.16 points respectively for lambda 0.90 and cap 1.0. Hands 7–10 accounted for 3.99 and 3.43 points. Holding each card player fixed and switching to the control bidder gained 3.69 ± 0.81 and 3.41 ± 0.76 points (approximate 95% paired deal intervals). Rounds where the control bid three contributed 3.31 and 3.07 points. Conversely the experimental bidders cost the control player 4.74 and 4.64 points. Training confidence on ten-card bids was already high at 2M (97.3%, 96.4% versus 92.6% mean favorite probability over ten diagnostic windows).
+
+The losses follow the bidder on this lineup. The original cause and recurrence rate remain unknown. Keep both defaults and retain the outlier in study averages. Test whether larger legal bids improve expected points before prescribing exploration changes.
