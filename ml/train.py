@@ -289,6 +289,10 @@ def parse_args(argv=None) -> argparse.Namespace:
     parser.add_argument("--ent-coef", type=float, default=0.005)
     parser.add_argument("--initial-entropy", type=float, help="Initial coefficient, annealed to --ent-coef")
     parser.add_argument("--entropy-decay-steps", type=int)
+    parser.add_argument("--max-grad-norm", type=float, default=0.5,
+                        help="Maximum joint gradient norm before the optimizer step")
+    parser.add_argument("--gae-lambda", type=float, default=0.95,
+                        help="GAE weight for later prediction errors (0 to 1)")
     parser.add_argument("--batch-size", type=int, default=512,
                         help="PPO training examples per optimizer step")
     parser.add_argument("--epochs", type=int, default=6, help="PPO passes per rollout")
@@ -341,6 +345,10 @@ def parse_args(argv=None) -> argparse.Namespace:
             not np.isfinite(args.final_entropy) or not 0 <= args.final_entropy <= args.ent_coef or
             args.entropy_decay_steps is None or args.entropy_decay_steps >= args.timesteps):
         parser.error("--final-entropy requires a decay ending before the training budget")
+    if not np.isfinite(args.max_grad_norm) or args.max_grad_norm <= 0:
+        parser.error("--max-grad-norm must be finite and positive")
+    if not 0 <= args.gae_lambda <= 1:
+        parser.error("--gae-lambda must be between 0 and 1")
     if args.batch_size < 2:
         parser.error("--batch-size must be at least 2")
     if args.epochs <= 0:
@@ -367,6 +375,10 @@ def parse_args(argv=None) -> argparse.Namespace:
         suffix = "" if (args.net_depth, args.net_width) == (2, 384) else f"_{args.net_depth}x{args.net_width}"
         if args.final_entropy is not None:
             suffix += f"_finalentropy_{args.final_entropy}"
+        if args.max_grad_norm != 0.5:
+            suffix += f"_grad_{args.max_grad_norm}"
+        if args.gae_lambda != 0.95:
+            suffix += f"_gae_{args.gae_lambda}"
         if args.batch_size != 512:
             suffix += f"_batch_{args.batch_size}"
         if args.epochs != 6:
@@ -487,7 +499,8 @@ def _learn(args, model_class, vec_env, pool, hand_sizes, milestones, start_time)
         batch_size=args.batch_size,
         n_epochs=args.epochs,
         gamma=1.0,
-        gae_lambda=0.95,
+        max_grad_norm=args.max_grad_norm,
+        gae_lambda=args.gae_lambda,
         ent_coef=args.ent_coef,
         policy_kwargs=dict(
             net_arch=dict(

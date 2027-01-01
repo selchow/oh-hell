@@ -28,7 +28,11 @@
 
 ### PPO minibatch size
 
-[Study complete](EXPERIMENT_LOG.md#ppo-minibatches). Keep 512 at six epochs. [Interaction complete](EXPERIMENT_LOG.md#epoch-and-minibatch-interaction). Smaller batches helped more at four epochs in these four seeds. Four passes at 256 are a faster candidate for screening, with a small average strength loss and substantial seed variation. Test GAE lambda next at six passes and 512, keeping the other settings fixed.
+[Study complete](EXPERIMENT_LOG.md#ppo-minibatches). Keep 512 at six epochs. [Interaction complete](EXPERIMENT_LOG.md#epoch-and-minibatch-interaction). Smaller batches helped more at four epochs in these four seeds. Four passes at 256 are a faster candidate for screening, with a small average strength loss and substantial seed variation.
+
+### GAE lambda and gradient cap
+
+[Studies complete](EXPERIMENT_LOG.md#gae-lambda-and-gradient-clipping). Keep lambda 0.95 and cap 0.5. Review the two seed 56 losses at saved milestones by hand size, bid and play before spending more compute. A fresh paired replication of 0.90 versus 0.95 would test whether the three small wins recur and how often large losses occur. Keep seed 56 in the original estimate.
 
 ### Critic size and depth
 

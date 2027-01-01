@@ -385,3 +385,32 @@ Five outside lineups weighted equally on the same 960 fresh deals. Times use the
 Halving the batch raised points by 2.73 at [four epochs](ml/results/v4-batch-interaction/four/README.md) and changed points by −0.03 at [six](ml/results/v4-batch-interaction/six/README.md). The difference was +2.75, positive on all four seeds. The approximate 95% interval across deals with seeds fixed was [+2.33, +3.17], versus [−1.37, +6.88] across four seeds with deals fixed. Neither captures both sources of variation.
 
 [Four at 256 versus six at 512](ml/results/v4-batch-interaction/baseline/README.md) saved 4.49 minutes per run (9.2%) but lost 0.53 points outside [−0.79, −0.27] and 0.76 directly [−1.14, −0.38] across deals. Outside differences by seed were +0.15, −3.23, +0.50 and +0.45. The four-seed interval was [−3.40, +2.34]. PPO clipping and policy movement approached baseline despite more frequent gradient clipping (87.8% versus 52.7%). This does not isolate a causal mechanism. Keep six at 512 for the next study.
+
+## GAE lambda and gradient clipping
+
+January 1, 2027 · [Lambda checks](ml/results/v4-gae/gae-checks.json) · [Cap checks](ml/results/v4-grad-cap/cap-checks.json) · [Lambda seed reports](ml/results/v4-gae/README.md) · [Cap seed reports](ml/results/v4-grad-cap/README.md)
+
+Twelve 20M runs on seeds 55–58 varied one setting from the saved V4 controls (lambda 0.95, cap 0.5). All exited successfully. All 201 samples per run matched step, learning rate and entropy schedules with 96 optimizer steps per rollout. All 60 exports passed without warnings, maximum discrepancy 0.00000954.
+
+Mean paired changes against five outside lineups, 480 deals per lineup per seed. Lambda used deals starting at 1,470,000 and cap at 1,480,000. Direct seat swaps are separate. Brackets give approximate 95% t intervals over four training seeds conditional on the deals. Win share splits ties. Exact and win changes are percentage points. Long hands sum points on rounds 7–10.
+
+| Change and raw panel | Points [95%] | Win | Exact | Long hands | Direct points | Direct win | Direct exact |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| [Lambda 0.90](ml/results/v4-gae/panel-gae90/) | −0.49 [−4.45, +3.46] | −0.58 | −0.38 | −0.59 | −0.48 | −1.98 | −0.35 |
+| [Lambda 1.00](ml/results/v4-gae/panel-gae100/) | −0.99 [−1.51, −0.47] | −1.84 | −0.82 | −0.61 | −0.90 | −2.02 | −0.76 |
+| [Cap 1.0](ml/results/v4-grad-cap/panel-cap1/) | −0.82 [−3.57, +1.92] | −1.46 | −0.56 | −0.78 | −0.77 | −2.05 | −0.52 |
+
+Outside point changes by seed 55–58 were +1.04, −4.21, +0.60, +0.59 for lambda 0.90, −1.41, −1.08, −0.68, −0.80 for 1.00 and −0.27, −3.36, −0.15, +0.49 for cap 1.0. Exact bids depend on both bidding and play.
+
+Last ten sampled windows per seed from local model.diagnostics.jsonl traces. Minutes are mean training time across entire runs. The saved controls ran earlier so timing differences may reflect machine load.
+
+| Setting | Minutes | Explained variance | Value loss | Clipped | Mean gradient multiplier | Mean actor update norm |
+|---|---:|---:|---:|---:|---:|---:|
+| Control | 48.94 | 0.378 | 0.158 | 82.73% | 0.836 | 0.001958 |
+| Lambda 0.90 | 53.17 | 0.449 | 0.124 | 72.92% | 0.859 | 0.001950 |
+| Lambda 1.00 | 52.28 | 0.313 | 0.208 | 90.89% | 0.790 | 0.001933 |
+| Cap 1.0 | 50.99 | 0.391 | 0.155 | 0.96% | 0.999 | 0.001949 |
+
+Lambda changes the critic target itself, so lower loss alone cannot establish better final score prediction. The higher cap barely changed mean actor step magnitude. Update directions may still differ. Across 24 selected older examples per seed the tested alternative was chosen 46/96 times for control, 48 for lambda 0.90, 46 for 1.00 and 55 for cap 1.0. Both [lambda](ml/results/v4-gae/tactics.md) and [cap](ml/results/v4-grad-cap/tactics.md) reviews also cover eight newer cases. These selected cases cannot estimate general strength.
+
+Retain both defaults. Inspect seed 56 across milestones before considering fresh paired seeds for 0.90. A shared failure mechanism remains speculative.

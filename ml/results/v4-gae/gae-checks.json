@@ -1,0 +1,66 @@
+{
+  "gae90-55": {
+    "samples": 201,
+    "optimizer_steps_per_rollout": 96,
+    "seconds": 3181.933826124994,
+    "baseline_seconds": 2914.036322,
+    "gae_lambda": 0.9,
+    "gamma": 1.0
+  },
+  "gae100-55": {
+    "samples": 201,
+    "optimizer_steps_per_rollout": 96,
+    "seconds": 3185.533098666987,
+    "baseline_seconds": 2914.036322,
+    "gae_lambda": 1.0,
+    "gamma": 1.0
+  },
+  "gae90-56": {
+    "samples": 201,
+    "optimizer_steps_per_rollout": 96,
+    "seconds": 3239.440316124994,
+    "baseline_seconds": 2931.602522041998,
+    "gae_lambda": 0.9,
+    "gamma": 1.0
+  },
+  "gae100-56": {
+    "samples": 201,
+    "optimizer_steps_per_rollout": 96,
+    "seconds": 3291.5999560419586,
+    "baseline_seconds": 2931.602522041998,
+    "gae_lambda": 1.0,
+    "gamma": 1.0
+  },
+  "gae90-57": {
+    "samples": 201,
+    "optimizer_steps_per_rollout": 96,
+    "seconds": 3263.5995397920487,
+    "baseline_seconds": 2915.3720350829826,
+    "gae_lambda": 0.9,
+    "gamma": 1.0
+  },
+  "gae100-57": {
+    "samples": 201,
+    "optimizer_steps_per_rollout": 96,
+    "seconds": 3051.5316634579794,
+    "baseline_seconds": 2915.3720350829826,
+    "gae_lambda": 1.0,
+    "gamma": 1.0
+  },
+  "gae90-58": {
+    "samples": 201,
+    "optimizer_steps_per_rollout": 96,
+    "seconds": 3074.7409838340245,
+    "baseline_seconds": 2983.723420791008,
+    "gae_lambda": 0.9,
+    "gamma": 1.0
+  },
+  "gae100-58": {
+    "samples": 201,
+    "optimizer_steps_per_rollout": 96,
+    "seconds": 3017.347691333969,
+    "baseline_seconds": 2983.723420791008,
+    "gae_lambda": 1.0,
+    "gamma": 1.0
+  }
+}

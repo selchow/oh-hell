@@ -114,3 +114,34 @@ def test_minibatch_updates(tmp_path):
         row = json.loads((tmp_path/f"{size}.diagnostics.jsonl").read_text())
         assert row["config"]["batch_size"] == size
         assert row["optimizer_steps"] == updates
+
+
+def test_gae_lambda(tmp_path):
+    import pytest
+    assert parse_args([]).gae_lambda == 0.95
+    for invalid in ["-0.1", "1.1", "nan"]:
+        with pytest.raises(SystemExit):
+            parse_args(["--gae-lambda", invalid])
+    for value in [0.90, 1.0]:
+        train(parse_args([
+            "--gae-lambda", str(value), "--n-envs", "32", "--timesteps", "8192",
+            "--net-width", "32", "--eval-rounds", "1", "--diagnostics-every", "8192",
+            "--save-path", str(tmp_path/f"{value}.zip")]))
+        row = json.loads((tmp_path/f"{value}.diagnostics.jsonl").read_text())
+        assert row["config"]["gae_lambda"] == value
+        assert row["config"]["gamma"] == 1.0
+
+
+def test_gradient_cap(tmp_path):
+    import pytest
+    assert parse_args([]).max_grad_norm == 0.5
+    for invalid in ["0", "-1", "inf", "nan"]:
+        with pytest.raises(SystemExit):
+            parse_args(["--max-grad-norm", invalid])
+    train(parse_args([
+        "--max-grad-norm", "1.0", "--n-envs", "32", "--timesteps", "8192",
+        "--net-width", "32", "--eval-rounds", "1", "--diagnostics-every", "8192",
+        "--save-path", str(tmp_path/"cap.zip")]))
+    row = json.loads((tmp_path/"cap.diagnostics.jsonl").read_text())
+    assert row["config"]["max_grad_norm"] == 1.0
+    assert row["config"]["gae_lambda"] == 0.95
