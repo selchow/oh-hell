@@ -38,11 +38,9 @@
 
 [Studies complete](EXPERIMENT_LOG.md#gae-lambda-and-gradient-clipping). Keep lambda 0.95 and cap 0.5. [Seed 56 review complete](ml/results/v4-seed56/README.md). [Higher bids helped](ml/results/v4-high-bids/README.md) with the existing player. The current study varies exploration for bidding alone while holding play entropy fixed. Check high bid coverage, make rates, weak-hand regressions and overall score against fresh deals and opponents. Keep the override as an evaluation reference. [Bid histograms implemented](ml/EVALUATION.md#bid-coverage).
 
-### Bidding entropy (early complete, longer taper running)
+### Bidding entropy (complete)
 
-[Early result](EXPERIMENT_LOG.md#early-bidding-entropy). One 0.08 seed learned four and retained it. No final five. Compare the longer taper with the same seeds and deals before changing defaults.
-
-[Two matched screens](ml/train_bid_entropy.py) compare initial bid coefficients 0.02, 0.04 and 0.08 crossed with 10M and 20M linear tapers to 0.005. Reuse the saved 0.02/10M control. Seeds 55 and 56 each train to 20M. The hypothesis is that higher early exploration or a longer taper keeps larger bids available while play improves. Check sampled and greedy coverage early. Compare final points, exact bids, win share and unnecessary high bids on weak hands. A fresh paired replication of 0.90 versus 0.95 would test whether the three small wins recur and how often large losses occur. Keep seed 56 in the original estimate.
+[Early](EXPERIMENT_LOG.md#early-bidding-entropy) and [longer](EXPERIMENT_LOG.md#longer-bidding-entropy) screens on seeds 55 and 56. Only 0.08 seed 55 learned four under either schedule. Extending the taper did not reliably improve coverage or scores. Keep the 10M taper for the dedicated layer test with starts 0.02 and 0.08. Reserve fresh seeds for replication.
 
 ### Dedicated bidding layer and reference bids
 

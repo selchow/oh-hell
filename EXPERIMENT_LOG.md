@@ -470,3 +470,19 @@ All four 20M jobs on seeds 55 and 56 exited successfully. Verified 20 exports, 2
 | 0.08 | Direct | +1.31 ± 0.74 | +2.28 ± 2.81 | +1.13 ± 0.62 | +1.15 |
 
 Only 0.08 seed 55 preferred four in sampled ten-card windows. From 1–3M it sampled four 311 times and preferred it 271 times in 2,524 decisions. After 10M those figures were 2,337 and 2,295 in 12,819. The other three sampled four just three times combined after 1M. Five appeared in samples but never as the ten-card favorite. Local traces are in ml/checkpoints/v4-bid-early. In [final panel counts](ml/results/v4-bid-early/panel-bid08/0.json), seed 55 made 868/1,487 fours including 378/616 on ten cards. Counts include both direct seats. No final candidate or control chose five. Outside point changes for 0.08 were +0.28 and −0.08, direct +0.98 and +1.65. The direct gain cannot be attributed solely to bidding four. Keep the control pending longer taper results and fresh seeds.
+
+## Longer bidding entropy
+
+January 2, 2027 · [Checks](ml/results/v4-bid-long/bid-checks.json) · [Seed reports](ml/results/v4-bid-long/README.md) · [0.02](ml/results/v4-bid-long/panel-bid02/) · [0.04](ml/results/v4-bid-long/panel-bid04/) · [0.08](ml/results/v4-bid-long/panel-bid08/) · [Tactics](ml/results/v4-bid-long/tactics.md)
+
+All six 20M runs exited successfully. Verified 30 exports, schedules, bid counts and 96 updates per rollout. Only bidding entropy tapered over 20M steps. Compare with saved controls starting at 0.02 and reaching 0.005 by 10M. The same 480 deals per lineup were used for both studies. Intervals are approximate 95% half-widths over deals after averaging two seeds and five outside lineups. They exclude training uncertainty.
+
+| Start | Outside points | Win share (pp) | Exact (pp) | Points 7–10 | Direct points | Direct win (pp) |
+|---|---:|---:|---:|---:|---:|---:|
+| 0.02 | −0.77 ± 0.50 | −0.14 | −0.54 | −0.39 | +0.32 | +0.92 |
+| 0.04 | −0.56 ± 0.52 | −0.80 | −0.38 | −0.44 | +0.05 | −1.18 |
+| 0.08 | +0.35 ± 0.52 | +1.23 | +0.13 | +0.42 | +0.84 | −0.65 |
+
+For 0.08, outside point gains were +0.25 and +0.44 by seed. Win share and exact bid deltas had half-widths of 1.47 and 0.44 pp. Direct points gained 0.84 ± 0.73 with +0.59 pp exact and +0.78 long points. Comparing the longer taper directly against the early taper on outside deals gave −0.40 ± 0.50 points for 0.04 and +0.25 ± 0.53 for 0.08. Direct point margins against control fell from +1.31 to +0.84 at 0.08. No clear duration benefit.
+
+Only 0.08 seed 55 chose four in the final panels, making 934 of 1,592 (404/668 on ten cards, including seat swaps). No five or higher appeared. In sampled ten-card decisions from 1–3M it tried four 81 times and preferred it 67 times out of 2,514. After 10M those counts were 2,397 and 2,402 out of 12,789. Seed 56 sampled four twice after 10M and never preferred it. Across the six longer runs, five appeared in sampled ten-card actions but never as the favorite. Local traces live under ml/checkpoints/v4-bid-long. The same seed succeeded under both tapers, so this is not independent replication. Retain the baseline and test a dedicated bidding layer with early 0.02 and 0.08 schedules next.
