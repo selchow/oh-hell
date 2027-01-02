@@ -10,6 +10,8 @@
 
 ## Research process and next experiments
 
+[Common bidder test](ml/results/shared-bids/README.md) completed against V4.8. Repeat with more lineups before ranking card players. To localize lost bidding exploration compare matched early checkpoints across strategy and encoder sizes.
+
 [Legacy bidding comparison](EXPERIMENT_LOG.md#legacy-opening-bids) motivates tracking bids four and five separately. Compare matched training seeds and settings before attributing differences to architecture.
 
 1. **Inspect learning alongside strength.** [Training diagnostics](ml/EVALUATION.md#training-diagnostics) are available for new runs. Track exploration by phase and hand size, critic quality, policy changes and gradient clipping. Compare [pre-clip norms, joint scaling and Adam steps](ml/EVALUATION.md#gradient-diagnostics) near tactical regressions. The [late V4.8 traces](ml/results/v4-scorer-depth/gradients.md) show actor-dominated clipping. Separate limits have lower priority unless a controlled test suggests benefit.

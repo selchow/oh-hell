@@ -447,3 +447,11 @@ Replayed the same 60,000 first-to-bid deals used for V4, 20,000 each at 8–10 c
 | Averaged 60M | 8.79% | 13.55% | 19.26% |
 
 On the 873 deals with at least six trumps plus off-suit aces, replaying the plain model against three V4.8 opponents with bid five instead of its own choice gained 1.75 ± 0.53 points at 20M and 1.80 ± 0.52 at 60M. At 60M exact rates rose from 50.1% to 58.8%. Approximate 95% paired intervals average both models on each deal before measuring variation. Rows store deal seed, original bid, original tricks and forced-five tricks. Both runs gained at both checkpoints. This is a selected subset of opening hands with a single opponent lineup. Different training seeds and settings limit architectural attribution.
+
+## Shared bids across architectures
+
+January 1, 2027 · [Results and protocol](ml/results/shared-bids/README.md) · [Raw games](ml/results/shared-bids/games.jsonl) · [Bid traces](ml/results/shared-bids/bid-traces.json)
+
+With identical bids on 3,200 fresh matches against V4.8, compact V4 20M gained 2.32 ± 0.52 points and 4.25 ± 1.69 percentage points of win share over plain 384×3 20M. All four seed comparisons were positive. Against plain 60M the gains were 0.54 ± 0.50 and 2.41 ± 1.69 percentage points. With native bids the corresponding point gaps were +2.08 and −0.32. Uncertainty is approximate 95% over paired deals conditional on these models. Changing bidders can help or hurt either player. This test is limited to one opponent lineup.
+
+On 2,000 ten-card openings at 2M, all four plain 384×3 seeds chose four sometimes, two of four wide V4 seeds did, and none of four compact V4 seeds did. Those patterns persisted through 20M. Compact V4 had higher mean favorite probability at 2M (94.2% versus 86.0% for plain V3). Early loss of exploration is plausible. Neither its cause nor the effect of individual modules is established.

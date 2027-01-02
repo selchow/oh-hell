@@ -6,6 +6,8 @@ Updated 2027-01-01. This is a curated handoff from the cloud conversation. Appen
 
 ## Current state
 
+**January 1 shared bids.** [Results](ml/results/shared-bids/README.md). With identical bids V4 20M beat plain 20M by 2.32 points and plain 60M by 0.54 against V4.8. At 2M four of four matched V3 seeds, two of four early wide V4 seeds and zero compact V4 seeds chose four in the ten-card probe. Check bid coverage early in the entropy studies.
+
 **January 1 legacy bid comparison.** [Results](EXPERIMENT_LOG.md#legacy-opening-bids). The two plain 384×3 models at 20M and 60M opened with four regularly but never five in this sample, even with suit averaging. Forced five helped the plain models on very strong hands. Track four and five separately.
 
 Nick prefers one automated check per hour across the training queue. Keep normal progress quiet and report completion, failures or stalls.
