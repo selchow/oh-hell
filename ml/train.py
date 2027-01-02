@@ -163,6 +163,7 @@ class SelfPlayAndEvalCallback(BaseCallback):
         self.include_history = include_history
         self.diagnostics = None
         self.entropy_schedule = entropy_schedule
+        self.bid_entropy_schedule = None
         self.milestones = dict(milestones or {})
         self.pool = pool
         self.publish_snapshot = publish_snapshot
@@ -224,6 +225,9 @@ class SelfPlayAndEvalCallback(BaseCallback):
         # PPO uses ent_coef during the update immediately after this callback.
         if self.entropy_schedule is not None:
             self.model.ent_coef = self.entropy_schedule(self.num_timesteps)
+        if self.bid_entropy_schedule is not None:
+            bid_coef = self.bid_entropy_schedule(self.num_timesteps)
+            self.model.policy.bid_entropy_scale = bid_coef / self.model.ent_coef
         if self.diagnostics:
             self.diagnostics.before_update(self.model)
 
@@ -287,6 +291,8 @@ def parse_args(argv=None) -> argparse.Namespace:
     parser.add_argument("--final-entropy", type=float, default=None,
                         help="Entropy coefficient at training end after a second linear decay")
     parser.add_argument("--ent-coef", type=float, default=0.005)
+    parser.add_argument("--bid-initial-entropy", type=float, help="V4 bidding entropy start")
+    parser.add_argument("--bid-decay-steps", type=int, help="Steps until bid entropy reaches --ent-coef")
     parser.add_argument("--initial-entropy", type=float, help="Initial coefficient, annealed to --ent-coef")
     parser.add_argument("--entropy-decay-steps", type=int)
     parser.add_argument("--max-grad-norm", type=float, default=0.5,
@@ -341,6 +347,14 @@ def parse_args(argv=None) -> argparse.Namespace:
         parser.error("Network width and depth must be positive")
     if (args.initial_entropy is None) != (args.entropy_decay_steps is None):
         parser.error("Specify both --initial-entropy and --entropy-decay-steps together")
+    if (args.bid_initial_entropy is None) != (args.bid_decay_steps is None):
+        parser.error("Specify --bid-initial-entropy and --bid-decay-steps together")
+    if args.bid_initial_entropy is not None:
+        if (not args.suit_policy or args.initial_entropy is None or args.final_entropy is not None
+                or not 0 < args.bid_decay_steps <= args.timesteps
+                or not all(np.isfinite(x) and x > 0 for x in
+                           (args.bid_initial_entropy, args.initial_entropy, args.ent_coef))):
+            parser.error("Bidding schedule requires V4, positive coefficients and one play decay")
     if args.final_entropy is not None and (
             not np.isfinite(args.final_entropy) or not 0 <= args.final_entropy <= args.ent_coef or
             args.entropy_decay_steps is None or args.entropy_decay_steps >= args.timesteps):
@@ -375,6 +389,8 @@ def parse_args(argv=None) -> argparse.Namespace:
         suffix = "" if (args.net_depth, args.net_width) == (2, 384) else f"_{args.net_depth}x{args.net_width}"
         if args.final_entropy is not None:
             suffix += f"_finalentropy_{args.final_entropy}"
+        if args.bid_initial_entropy is not None:
+            suffix += f"_bid_{args.bid_initial_entropy}_{args.bid_decay_steps}"
         if args.max_grad_norm != 0.5:
             suffix += f"_grad_{args.max_grad_norm}"
         if args.gae_lambda != 0.95:
@@ -529,6 +545,13 @@ def _learn(args, model_class, vec_env, pool, hand_sizes, milestones, start_time)
         entropy_schedule=entropy_schedule,
         include_voids=args.include_voids, include_counts=args.include_counts, include_history=args.include_history,
     )
+
+    if args.bid_initial_entropy is not None:
+        bid_args = argparse.Namespace(**vars(args))
+        bid_args.initial_entropy = args.bid_initial_entropy
+        bid_args.entropy_decay_steps = args.bid_decay_steps
+        callback.bid_entropy_schedule = entropy_schedule_for(bid_args)
+        print(f"Bid entropy {args.bid_initial_entropy} to {args.ent_coef} over {args.bid_decay_steps} steps")
 
     if args.diagnostics_every:
         from oh_hell.diagnostics import Diagnostics

@@ -871,3 +871,9 @@ Historical tournaments use matched deals. Modern panels start at 1,350,000 with 
 | Accelerated | 0.00030 | 0.000165 | 0.00003 | 0.00003 |
 
 Interpolate linearly between milestones. Compare 10M to 20M gains against V3-A, final tournaments and each schedule against linear on 480 new paired deals per lineup starting at 1,380,000. Report points, win share, exact bids and tactical regressions by seed alongside policy movement and clipping. Test a leading schedule at a longer horizon before adopting it for extended training.
+
+### Bid coverage
+
+Tournament JSON includes `bids_by_size`. Panel pair JSON includes `bids[panel][side][hand_size]`. Each contains `counts` and `made` arrays indexed by bid, including zeroes. Exact counts refer to the focal model making its own bid. Each direct deal contributes both seats separately. The panel README pools lineups within each pair and flags absent bids of three, four or five on 8–10 cards. Repeated deals are correlated. A missing bid calls for a closer look at hand strength and sample size.
+
+During training, each sampled rollout's `bid.by_size` contains `sampled_counts` from the actual actions, `greedy_counts` from the most likely legal actions and `mean_probabilities` from the pre-update policy. Arrays start at bid zero. These diagnostics consume no additional training randomness. Old reports have no such fields.

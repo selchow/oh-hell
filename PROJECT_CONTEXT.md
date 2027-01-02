@@ -12,7 +12,15 @@ Updated 2027-01-01. This is a curated handoff from the cloud conversation. Appen
 
 Nick prefers one automated check per hour across the training queue. Keep normal progress quiet and report completion, failures or stalls.
 
-**January 1 higher bid evaluation complete.** [Results](ml/results/v4-high-bids/README.md). V4 controls never opened above three in 60,000 deals at 8–10 cards. A simple higher-bid rule gained 0.59 points and 0.79 percentage points of win share across 8,000 fresh matches against V4.8. Evaluation only. Next proposal is to test bidding-specific exploration and track the distribution of bids. No training queued.
+**Next after tonight’s queue.** Nick wants a dedicated bidding layer tested alongside bidding entropy regardless of tonight’s outcome. [Plan](RESEARCH_ROADMAP.md#dedicated-bidding-layer-and-reference-bids). A separate bid-offset diagnostic is optional and deferred. No additional jobs scheduled.
+
+**January 1 early bidding screen complete.** [Results](EXPERIMENT_LOG.md#early-bidding-entropy). Only 0.08 seed 55 retained bid four, making 868 of 1,487 attempts. No final model chose five. The 0.08 pair gained 0.10 points across outside lineups and 1.31 in direct play. Keep the baseline pending replication.
+
+**January 1 longer bidding taper running.** [Runner](ml/train_bid_entropy.py) continues with six 20M jobs on seeds 55 and 56. Long starts 0.02, 0.04 and 0.08 taper to 0.005 by 20M. Compare with saved linear controls (0.02 to 0.005 by 10M). Play uses that control schedule throughout. Both studies share the same evaluation deals. Check ml/results/bid-entropy.log and .err, ml/checkpoints/v4-bid-early and v4-bid-long and corresponding results. One hourly monitor covers both studies. Review bid distributions, makes and strength before deciding on replication.
+
+**January 1 bid coverage added.** [Reporting guide](ml/EVALUATION.md#bid-coverage). Future PPO diagnostics separate sampled bids, greedy bids and probability mass by hand size. Tournament and panel reports include bid counts and exact makes. Panel summaries flag missing bids 3–5 in long hands.
+
+**January 1 higher bid evaluation complete.** [Results](ml/results/v4-high-bids/README.md). V4 controls never opened above three in 60,000 deals at 8–10 cards. A simple higher-bid rule gained 0.59 points and 0.79 percentage points of win share across 8,000 fresh matches against V4.8. Evaluation only.
 
 **January 1 seed 56 follow-up complete.** [Bidder swaps](ml/results/v4-seed56/README.md) · [Log](EXPERIMENT_LOG.md#seed-56-bidding). The two outliers rarely assigned probability to three and never chose it in the opening probe from 2M onward. The control bidder recovered most lost points. Keep both defaults.
 

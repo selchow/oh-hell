@@ -455,3 +455,18 @@ January 1, 2027 · [Results and protocol](ml/results/shared-bids/README.md) · [
 With identical bids on 3,200 fresh matches against V4.8, compact V4 20M gained 2.32 ± 0.52 points and 4.25 ± 1.69 percentage points of win share over plain 384×3 20M. All four seed comparisons were positive. Against plain 60M the gains were 0.54 ± 0.50 and 2.41 ± 1.69 percentage points. With native bids the corresponding point gaps were +2.08 and −0.32. Uncertainty is approximate 95% over paired deals conditional on these models. Changing bidders can help or hurt either player. This test is limited to one opponent lineup.
 
 On 2,000 ten-card openings at 2M, all four plain 384×3 seeds chose four sometimes, two of four wide V4 seeds did, and none of four compact V4 seeds did. Those patterns persisted through 20M. Compact V4 had higher mean favorite probability at 2M (94.2% versus 86.0% for plain V3). Early loss of exploration is plausible. Neither its cause nor the effect of individual modules is established.
+
+## Early bidding entropy
+
+January 1, 2027 · [Checks](ml/results/v4-bid-early/bid-checks.json) · [Seed reports](ml/results/v4-bid-early/README.md) · [0.04 panel](ml/results/v4-bid-early/panel-bid04/) · [0.08 panel](ml/results/v4-bid-early/panel-bid08/) · [Tactics](ml/results/v4-bid-early/tactics.md)
+
+All four 20M jobs on seeds 55 and 56 exited successfully. Verified 20 exports, 201 samples per trace, matched play schedules and 96 updates per rollout. Bidding alone started at 0.04 or 0.08 versus 0.02 and decayed to 0.005 at 10M. Deltas below average both saved control pairs on the same 480 deals per lineup. Approximate 95% half-widths cluster by deal after averaging seeds and lineups. They exclude training uncertainty. Direct games swap seats. Long points cover hands 7–10.
+
+| Start | Lineups | Points | Win share (pp) | Exact (pp) | Long points |
+|---|---|---:|---:|---:|---:|
+| 0.04 | Five outside | −0.16 ± 0.51 | +0.69 ± 1.43 | −0.18 ± 0.44 | −0.18 |
+| 0.08 | Five outside | +0.10 ± 0.54 | +0.93 ± 1.52 | +0.10 ± 0.45 | +0.30 |
+| 0.04 | Direct | +0.07 ± 0.70 | −1.13 ± 2.59 | +0.04 ± 0.59 | −0.10 |
+| 0.08 | Direct | +1.31 ± 0.74 | +2.28 ± 2.81 | +1.13 ± 0.62 | +1.15 |
+
+Only 0.08 seed 55 preferred four in sampled ten-card windows. From 1–3M it sampled four 311 times and preferred it 271 times in 2,524 decisions. After 10M those figures were 2,337 and 2,295 in 12,819. The other three sampled four just three times combined after 1M. Five appeared in samples but never as the ten-card favorite. Local traces are in ml/checkpoints/v4-bid-early. In [final panel counts](ml/results/v4-bid-early/panel-bid08/0.json), seed 55 made 868/1,487 fours including 378/616 on ten cards. Counts include both direct seats. No final candidate or control chose five. Outside point changes for 0.08 were +0.28 and −0.08, direct +0.98 and +1.65. The direct gain cannot be attributed solely to bidding four. Keep the control pending longer taper results and fresh seeds.

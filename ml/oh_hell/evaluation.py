@@ -143,6 +143,17 @@ def play_table(agents, seed: int) -> tuple[Result, ...]:
                  for i, history in enumerate(rounds))
 
 
+def add_bids(histogram, rounds):
+    """Keep zero-count legal bids visible. Keys are starting hand sizes."""
+    for n, bid, tricks, _ in rounds:
+        if str(n) not in histogram:
+            histogram[str(n)] = dict(counts=[0]*(n+1), made=[0]*(n+1))
+        hist = histogram[str(n)]
+        hist["counts"][bid] += 1
+        hist["made"][bid] += int(bid == tricks)
+    return histogram
+
+
 def round_stats(rows):
     return dict(
         count=len(rows),
@@ -176,6 +187,7 @@ def tournament(agents, opponent, matches, seed):
             paired_points=estimate([r.score - b.score for r, b in zip(results, reference)]),
             paired_win_share=estimate([r.win - b.win for r, b in zip(results, reference)]),
             rounds=round_stats(rows),
+            bids_by_size=add_bids({}, rows),
             by_size={n: round_stats([row for row in rows if row[0] == n]) for n in range(1, 11)},
         )
     return report

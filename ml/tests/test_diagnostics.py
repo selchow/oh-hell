@@ -145,3 +145,33 @@ def test_gradient_cap(tmp_path):
     row = json.loads((tmp_path/"cap.diagnostics.jsonl").read_text())
     assert row["config"]["max_grad_norm"] == 1.0
     assert row["config"]["gae_lambda"] == 0.95
+
+
+def test_sampled_bids_separate_from_favorite_and_card_actions():
+    from oh_hell.encoding import BID_ACTION_OFFSET as offset
+    obs = np.zeros((3, 475))
+    obs[:, IDX_HAND_SIZE] = .4
+    obs[:, IDX_PHASE] = [0, 1, 0]
+    p = np.zeros((3, offset+11))
+    p[[0, 2], offset+2:offset+5] = [.75, 0, .25]
+    p[1, 3] = 1
+    actions = np.array([offset+4, 3, offset+2]).reshape(1, 3, 1)
+    stats = choice_metrics(obs, p > 0, p, actions)["bid"]["by_size"]["4"]
+    assert stats["sampled_counts"] == [0, 0, 1, 0, 1]
+    assert stats["greedy_counts"] == [0, 0, 2, 0, 0]
+    assert stats["mean_probabilities"] == [0, 0, .75, 0, .25]
+
+
+def test_bid_schedule_logged_at_update_boundaries(tmp_path):
+    import pytest
+    flags = ["--include-voids", "--suit-policy", "--initial-entropy", ".02",
+             "--entropy-decay-steps", "16384", "--ent-coef", ".005",
+             "--n-envs", "32", "--timesteps", "32768", "--net-width", "32",
+             "--eval-rounds", "1", "--diagnostics-every", "8192",
+             "--save-path", str(tmp_path/"model.zip")]
+    with pytest.raises(SystemExit):
+        parse_args(flags + ["--bid-initial-entropy", ".08"])
+    train(parse_args(flags + ["--bid-initial-entropy", ".08", "--bid-decay-steps", "32768"]))
+    rows = list(map(json.loads, (tmp_path/"model.diagnostics.jsonl").read_text().splitlines()))
+    assert [r["entropy_coefficient"] for r in rows] == pytest.approx([.0125, .005, .005, .005])
+    assert [r["bid_entropy_coefficient"] for r in rows] == pytest.approx([.06125, .0425, .02375, .005])

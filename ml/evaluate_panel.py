@@ -9,7 +9,7 @@ from statistics import mean
 from evaluate import load
 from report_panel import summarize
 from evaluate_suit_average import SuitAverage
-from oh_hell.evaluation import OnnxAgent, play_table, round_stats
+from oh_hell.evaluation import OnnxAgent, add_bids, play_table, round_stats
 
 ORDERS = list(permutations(range(3)))
 TABLES = {"V3-A": ("v3a",)*3, "Plain 60M": ("plain",)*3,
@@ -60,7 +60,7 @@ def record(result, seat):
                 long=sum(x[3] for x in me.rounds if x[0] >= 7))
 
 
-def games(agents, i, seed, panel):
+def games(agents, i, seed, panel, bids=None):
     direct = panel == DIRECT
     others = ("B", "avg", "v48") if direct else TABLES[panel]
     seat, order = layout(i)
@@ -73,6 +73,10 @@ def games(agents, i, seed, panel):
         for pos, label in zip(order, labels):
             seats[pos] = label
         results = play_table([agents[k] for k in seats], seed)
+        if bids is not None:
+            add_bids(bids[who], results[seat].rounds)
+            if direct:
+                add_bids(bids[labels[1]], results[order[1]].rounds)
         pair[who].append(record(results, seat))
         if direct:
             pair[labels[1]].append(record(results, order[1]))
@@ -86,14 +90,16 @@ def run(job):
     for label, path in zip(("A", "B"), paths):
         agents[label] = load(path, hashes)
     meta = dict(paths=paths, sha256=hashes, start=start, deals=count, opponent_seed=opponent_seed)
-    (root/f"{index}.json").write_text(json.dumps(meta, indent=2))
+    meta["bids"] = {}
     with (root/f"{index}.jsonl").open("x") as out:
         for panel in [*TABLES, DIRECT]:
+            bids = meta["bids"][panel] = {"A": {}, "B": {}}
             for i in range(count):
-                pair = games(agents, i, start+i, panel)
+                pair = games(agents, i, start+i, panel, bids)
                 print(json.dumps(dict(panel=panel, seed=start+i, **pair)), file=out)
             out.flush()
             print(index, panel, count, flush=True)
+    (root/f"{index}.json").write_text(json.dumps(meta, indent=2))
 
 
 def main():

@@ -36,7 +36,21 @@
 
 ### GAE lambda and gradient cap
 
-[Studies complete](EXPERIMENT_LOG.md#gae-lambda-and-gradient-clipping). Keep lambda 0.95 and cap 0.5. [Seed 56 review complete](ml/results/v4-seed56/README.md). [Higher bids helped](ml/results/v4-high-bids/README.md) with the existing player. Next proposal is to vary exploration for bidding alone while holding play entropy fixed. Check high bid coverage, make rates, weak-hand regressions and overall score against fresh deals and opponents. Keep the override as an evaluation reference. Add bid histograms by hand size to future screens. A fresh paired replication of 0.90 versus 0.95 would test whether the three small wins recur and how often large losses occur. Keep seed 56 in the original estimate.
+[Studies complete](EXPERIMENT_LOG.md#gae-lambda-and-gradient-clipping). Keep lambda 0.95 and cap 0.5. [Seed 56 review complete](ml/results/v4-seed56/README.md). [Higher bids helped](ml/results/v4-high-bids/README.md) with the existing player. The current study varies exploration for bidding alone while holding play entropy fixed. Check high bid coverage, make rates, weak-hand regressions and overall score against fresh deals and opponents. Keep the override as an evaluation reference. [Bid histograms implemented](ml/EVALUATION.md#bid-coverage).
+
+### Bidding entropy (early complete, longer taper running)
+
+[Early result](EXPERIMENT_LOG.md#early-bidding-entropy). One 0.08 seed learned four and retained it. No final five. Compare the longer taper with the same seeds and deals before changing defaults.
+
+[Two matched screens](ml/train_bid_entropy.py) compare initial bid coefficients 0.02, 0.04 and 0.08 crossed with 10M and 20M linear tapers to 0.005. Reuse the saved 0.02/10M control. Seeds 55 and 56 each train to 20M. The hypothesis is that higher early exploration or a longer taper keeps larger bids available while play improves. Check sampled and greedy coverage early. Compare final points, exact bids, win share and unnecessary high bids on weak hands. A fresh paired replication of 0.90 versus 0.95 would test whether the three small wins recur and how often large losses occur. Keep seed 56 in the original estimate.
+
+### Dedicated bidding layer and reference bids
+
+After the entropy queue, compare the current linear bidder with one 64-unit hidden layer after the shared strategic state. Cross with baseline and elevated bidding entropy, reusing compatible controls on seeds 55 and 56. Keep the card scorer, critic, normal deals and reward fixed. Match initialization of shared layers where possible. Track sampled and greedy coverage early, then compare points, make rates, win share and shared-bid play on fresh deals. Replicate promising results on new seeds.
+
+Optional, deferred idea for a separate paired bidding diagnostic against V4.8. Use 1,000 ordinary match seeds for hands 5–10 and 500 extra strong positions (8–10 cards, at least six trumps plus off-suit aces combined). Compare legal offsets ±1 and ±2 to the chosen bid with identical hidden hands and the model’s own card play. Keep ordinary and targeted estimates separate. Pair each offset on eligible deals, report uncertainty by deal and avoid picking a winner after seeing hidden outcomes. Check that it recovers the known blind spot on fresh deals before adding it to routine evaluation. Larger validation runs can follow promising signals.
+
+Build an evaluation-only opening bid benchmark before training a teacher. Stratify ordinary and strong hands, reserve unseen deals and evaluate legal bids on matched hidden deals using only public information and the bidder's cards. Use a frozen card player and opponents for comparability, then test key disagreements with the candidate's own player. Select the reference bid and measure its advantage on independent draws. Report expected points forgone with uncertainty and natural-frequency weighting. A later standalone bidding model could predict each bid’s expected score from simulations and be validated against independent rollouts. Separately test oversampling legitimate strong deals without prescribing bids.
 
 ### Critic size and depth
 

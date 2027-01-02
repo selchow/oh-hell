@@ -1,0 +1,34 @@
+{
+  "bid04-55": {
+    "samples": 201,
+    "optimizer_steps_per_rollout": 96,
+    "seconds": 2933.4323088329984,
+    "baseline_seconds": 2914.036322,
+    "bid_start": 0.04,
+    "bid_decay": 10000000
+  },
+  "bid08-55": {
+    "samples": 201,
+    "optimizer_steps_per_rollout": 96,
+    "seconds": 2891.9501947918907,
+    "baseline_seconds": 2914.036322,
+    "bid_start": 0.08,
+    "bid_decay": 10000000
+  },
+  "bid04-56": {
+    "samples": 201,
+    "optimizer_steps_per_rollout": 96,
+    "seconds": 2904.6633131250273,
+    "baseline_seconds": 2931.602522041998,
+    "bid_start": 0.04,
+    "bid_decay": 10000000
+  },
+  "bid08-56": {
+    "samples": 201,
+    "optimizer_steps_per_rollout": 96,
+    "seconds": 2885.420008832938,
+    "baseline_seconds": 2931.602522041998,
+    "bid_start": 0.08,
+    "bid_decay": 10000000
+  }
+}

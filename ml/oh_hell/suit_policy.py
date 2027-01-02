@@ -96,6 +96,17 @@ class SuitExtractor(nn.Module):
 
 
 class SuitPolicy(MaskableActorCriticPolicy):
+    bid_entropy_scale = 1.0
+
+    def evaluate_actions(self, obs, actions, action_masks=None):
+        values, log_prob, entropy = super().evaluate_actions(obs, actions, action_masks)
+        # MaskablePPO multiplies the batch mean by the play coefficient.
+        # Only weight per-example entropy here. Sampling and logits stay untouched.
+        if self.bid_entropy_scale != 1.0:
+            bidding = obs[:, e.IDX_PHASE] < 0.5
+            entropy = torch.where(bidding, entropy * self.bid_entropy_scale, entropy)
+        return values, log_prob, entropy
+
     def __init__(self, *args, suit_width=64, card_width=128, suit_depth=1, suit_max=False, card_depth=1, **kwargs):
         if card_depth < 1:
             raise ValueError("Card depth must be positive")

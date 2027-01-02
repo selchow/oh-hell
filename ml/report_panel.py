@@ -17,13 +17,50 @@ def paired(rows, metrics):
     return stats
 
 
+def bid_table(metadata):
+    if not any("bids" in m for m in metadata):
+        return []  # Historical panels did not record bids.
+    lines = ["", "## Bid coverage by model", "",
+             "Counts pool all lineups including both direct seats. Dashes mark illegal bids. "
+             "Pair files include exact makes and counts by lineup. A zero is an observation, "
+             "not proof a bid is impossible.", "",
+             "| Pair | Side | Cards | " + " | ".join(map(str, range(11))) + " |",
+             "|---|---|---|" + "---:|"*11]
+    notices = []
+    for i, meta in enumerate(metadata):
+        panels = meta.get("bids", {})
+        if len(panels) != 6 or "Direct" not in panels:
+            raise ValueError("Incomplete bid coverage")
+        for side in ("A", "B"):
+            for n in range(1, 11):
+                counts = [0]*(n+1)
+                for panel, sides in panels.items():
+                    hist = sides[side][str(n)]
+                    if (len(hist["counts"]) != n+1 or len(hist["made"]) != n+1
+                            or sum(hist["counts"]) != meta["deals"]*(2 if panel == "Direct" else 1)
+                            or any(not 0 <= m <= c for m, c in zip(hist["made"], hist["counts"]))):
+                        raise ValueError("Invalid bid histogram")
+                    counts = [a+b for a, b in zip(counts, hist["counts"])]
+                if n >= 8:
+                    missing = [str(b) for b in (3, 4, 5) if not counts[b]]
+                    if missing:
+                        notices.append(f"- Pair {i} {side} never bid {', '.join(missing)} "
+                                       f"in {sum(counts)} decisions with {n} cards.")
+                cells = list(map(str, counts)) + ["–"]*(10-n)
+                lines.append(f"| {i} | {side} | {n} | " + " | ".join(cells) + " |")
+    if notices:
+        lines[4:4] = ["**Unobserved bids in long hands**", "", *notices, ""]
+    return lines
+
+
 def summarize(root):
     files = sorted(root.glob("[0-9]*.jsonl"))
     if not files:
         raise ValueError("No match records")
-    pairs, datasets = [], []
+    pairs, datasets, metadata = [], [], []
     for file in files:
         meta = json.loads(file.with_suffix(".json").read_text())
+        metadata.append(meta)
         pairs.append(meta["paths"])
         data = {}
         for line in file.read_text().splitlines():
@@ -65,6 +102,7 @@ def summarize(root):
             lo, hi = delta["ci95"]
             cells.append(f"{scale*delta['mean']:+.2f} [{scale*lo:+.2f}, {scale*hi:+.2f}]")
         lines.append(f"| {panel} | " + " | ".join(cells) + " |")
+    lines.extend(bid_table(metadata))
     lines.extend(["", "## Checkpoints", ""])
     for i,(a,b) in enumerate(pairs):
         lines.append(f"- [Pair {i}]({i}.json) · [Records]({i}.jsonl) · A `{a}` · B `{b}`")

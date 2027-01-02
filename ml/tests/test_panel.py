@@ -39,3 +39,26 @@ def test_average_seed_pairs_before_estimating_deal_variance():
         return {"A":{"win":x}, "B":{"win":0}}
     stats = paired([[row(1),row(0)], [row(0),row(1)]], ["win"])
     assert stats["delta"]["win"]["ci95"] == [.5,.5]
+
+
+def test_bid_coverage_includes_swaps_and_zeroes():
+    from report_panel import bid_table
+    from evaluate_panel import TABLES
+    from oh_hell.evaluation import add_bids
+
+    assert add_bids({}, [(3, 1, 1, 11), (3, 1, 0, 0)])["3"] == {
+        "counts": [0, 2, 0, 0], "made": [0, 1, 0, 0]}
+    assert bid_table([{}]) == []
+    agent = load("heuristic", {})
+    agents = dict.fromkeys(["A", "B", "avg", "v48", "heuristic", "plain", "v3a"], agent)
+    meta = {"deals": 1, "bids": {}}
+    for panel in [*TABLES, "Direct"]:
+        bins = meta["bids"][panel] = {"A": {}, "B": {}}
+        assert games(agents, 0, 42, panel, bins) == games(agents, 0, 42, panel)
+        assert bins["A"] == bins["B"]
+        assert sum(bins["A"]["10"]["counts"]) == (2 if panel == "Direct" else 1)
+    assert any("| 0 | A | 10 |" in line for line in bid_table([meta]))
+    assert any("never bid" in line for line in bid_table([meta]))
+    meta["bids"]["Direct"]["B"]["10"]["counts"][0] += 1
+    with pytest.raises(ValueError):
+        bid_table([meta])

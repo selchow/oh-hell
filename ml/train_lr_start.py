@@ -54,7 +54,7 @@ def check_rates(label, seed):
     return dict(samples=len(candidate), identical_second_half_rates=shared)
 
 
-def run_study(jobs, labels, root, output, check, checks_file, title, panel_start, completion):
+def run_study(jobs, labels, root, output, check, checks_file, title, panel_start, completion, *, seeds=prior.SEEDS):
     if root.exists() or output.exists():
         raise FileExistsError("Choose fresh paths")
     prior.verify()
@@ -62,7 +62,7 @@ def run_study(jobs, labels, root, output, check, checks_file, title, panel_start
     output.mkdir()
     (root/"plan.json").write_text(json.dumps(jobs, indent=2))
     rows, codes, times, checks = [], {}, {}, {}
-    for seed in prior.SEEDS:
+    for seed in seeds:
         for label in labels:
             (root/label).mkdir(exist_ok=True)
             key = f"{label}-{seed}"
@@ -82,7 +82,7 @@ def run_study(jobs, labels, root, output, check, checks_file, title, panel_start
         rows.append(report)
         (output/"README.md").write_text(prior.base.summary(rows, labels[0], title))
         print(f"Completed seed {seed}", flush=True)
-    prior.panels(tuple(labels), root, output, start=panel_start)
+    prior.panels(tuple(labels), root, output, start=panel_start, seeds=seeds)
     print(completion, flush=True)
 
 

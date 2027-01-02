@@ -253,3 +253,23 @@ def test_scorer_depth_budget_and_controls():
     for args in (["--card-depth", "2"], ["--suit-policy", "--card-depth", "0"]):
         with pytest.raises(SystemExit):
             parse_args(args)
+
+
+def test_bid_entropy_weights_only_bid_gradients():
+    env = OhHellEnv(include_voids=True)
+    policy = SuitPolicy(env.observation_space, env.action_space, lambda _: .001)
+    obs = torch.rand(4, 475)
+    obs[:, 0] = torch.tensor([0., 1., 0., 1.])
+    masks = torch.zeros(4, 63, dtype=torch.bool)
+    masks[::2, 52:56] = True
+    masks[1::2, :4] = True
+    a = torch.tensor([52, 0, 54, 2])
+    v, lp, entropy = policy.evaluate_actions(obs, a, masks)
+    policy.bid_entropy_scale = 4.
+    v2, lp2, weighted = policy.evaluate_actions(obs, a, masks)
+    torch.testing.assert_close(v2, v)
+    torch.testing.assert_close(lp2, lp)
+    torch.testing.assert_close(weighted, entropy * torch.tensor([4., 1., 4., 1.]))
+    param = (policy.action_net.bids.bias, policy.action_net.cards.bias)
+    expected = torch.autograd.grad((entropy[::2].sum()*4 + entropy[1::2].sum()), param)
+    torch.testing.assert_close(torch.autograd.grad(weighted.sum(), param), expected)

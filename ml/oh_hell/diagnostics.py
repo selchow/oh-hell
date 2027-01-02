@@ -6,10 +6,10 @@ from time import perf_counter
 import numpy as np
 import torch
 
-from oh_hell.encoding import IDX_PHASE, IDX_HAND_SIZE, V1_MAX_HAND_SIZE
+from oh_hell.encoding import BID_ACTION_OFFSET, IDX_PHASE, IDX_HAND_SIZE, V1_MAX_HAND_SIZE
 
 
-def choice_metrics(obs, masks, probabilities):
+def choice_metrics(obs, masks, probabilities, actions=None):
     """Use pre-update policy probabilities. Exclude forced actions from averages."""
     size = np.rint(obs[:, IDX_HAND_SIZE] * V1_MAX_HAND_SIZE).astype(int)
     playing = obs[:, IDX_PHASE] > .5
@@ -32,6 +32,15 @@ def choice_metrics(obs, masks, probabilities):
     for name, rows in (("bid", ~playing), ("play", playing)):
         result[name] = group(rows)
         result[name]["by_size"] = {str(k): group(rows & (size == k)) for k in np.unique(size[rows])}
+    if actions is not None:
+        sampled = actions.reshape(-1).astype(int) - BID_ACTION_OFFSET
+        for key, stats in result["bid"]["by_size"].items():
+            n = int(key)
+            rows = ~playing & (size == n)
+            bids = p[rows, BID_ACTION_OFFSET:BID_ACTION_OFFSET+n+1]
+            stats.update(sampled_counts=np.bincount(sampled[rows], minlength=n+1).tolist(),
+                         greedy_counts=np.bincount(bids.argmax(axis=1), minlength=n+1).tolist(),
+                         mean_probabilities=bids.mean(axis=0).tolist())
     return result
 
 
@@ -150,7 +159,9 @@ class Diagnostics:
                                              action_masks=masks)
         probs = dist.distribution.probs.cpu().numpy()
         self.pending = dict(step=step, entropy_coefficient=float(model.ent_coef),
-                            **choice_metrics(obs, masks, probs))
+                            **choice_metrics(obs, masks, probs, buf.actions))
+        self.pending["bid_entropy_coefficient"] = float(
+            model.ent_coef * getattr(model.policy, "bid_entropy_scale", 1.0))
         if self.first:
             self.pending["config"] = dict(self.config, batch_size=model.batch_size,
                 n_epochs=model.n_epochs, n_steps=model.n_steps, gamma=model.gamma,

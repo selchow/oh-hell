@@ -89,12 +89,12 @@ def evaluate(seed, labels=TAILS, root=ROOT):
     return report
 
 
-def panels(labels=TAILS, root=ROOT, output=OUTPUT, start=1_380_000):
+def panels(labels=TAILS, root=ROOT, output=OUTPUT, start=1_380_000, *, seeds=SEEDS):
     models = []
     for label in ("linear", *labels):
         cmd = [sys.executable, "-u", "evaluate_panel.py", "--output", str(output/f"panel-{label}"),
                "--start", str(start)]
-        for seed in SEEDS:
+        for seed in seeds:
             directory = folder("linear", seed) if label == "linear" else root/label/str(seed)
             path = str(directory/"model_20000000.onnx")
             models.extend(["--model", f"{label}-{seed}", path])
