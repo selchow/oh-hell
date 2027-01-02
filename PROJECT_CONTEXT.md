@@ -6,6 +6,8 @@ Updated 2027-01-01. This is a curated handoff from the cloud conversation. Appen
 
 ## Current state
 
+**January 1 legacy bid comparison.** [Results](EXPERIMENT_LOG.md#legacy-opening-bids). The two plain 384×3 models at 20M and 60M opened with four regularly but never five in this sample, even with suit averaging. Forced five helped the plain models on very strong hands. Track four and five separately.
+
 Nick prefers one automated check per hour across the training queue. Keep normal progress quiet and report completion, failures or stalls.
 
 **January 1 higher bid evaluation complete.** [Results](ml/results/v4-high-bids/README.md). V4 controls never opened above three in 60,000 deals at 8–10 cards. A simple higher-bid rule gained 0.59 points and 0.79 percentage points of win share across 8,000 fresh matches against V4.8. Evaluation only. Next proposal is to test bidding-specific exploration and track the distribution of bids. No training queued.

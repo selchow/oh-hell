@@ -432,3 +432,18 @@ January 1, 2027 · [Methods and raw results](ml/results/v4-high-bids/README.md) 
 None of 60,000 fresh V4 control opening bids at 8–10 cards exceeded three. A rule selected on a separate 540-hand screen counted trumps and off-suit aces, bidding four at five counted cards and five at six or more. On 4,555 qualifying openings, mean score rose 2.15 ± 0.27 points against V4.8 and 1.99 ± 0.27 against Plain 60M. On 8,000 additional V4.8 matches across all bidding positions the rule affected 1,745 and improved overall points by 0.59 ± 0.10, win share by 0.79 ± 0.40 percentage points and exact bids by 0.33 ± 0.07 percentage points. Intervals are approximate 95% over deals with fixed models. All four control seeds gained points.
 
 The tested V4 policies can play effectively for larger bids once given the target. How they learned the observed ceiling remains open. Keep the override as an evaluation reference and test whether training can recover the opportunity without hard-coded decisions.
+
+## Legacy opening bids
+
+January 1, 2027 · [Evaluator](ml/evaluate_legacy_bids.py) · [Counts](ml/results/legacy-opening-bids.json) · [Paired outcomes](ml/results/legacy-bid-five.json)
+
+Replayed the same 60,000 first-to-bid deals used for V4, 20,000 each at 8–10 cards. Both frozen 384×3 seeds (63 and 64) saw every deal at each checkpoint. All greedy bids were ≤4. V4 controls had no bids above three. The fraction bidding four averaged across the two legacy seeds was as follows.
+
+| Model | 8 cards | 9 cards | 10 cards |
+|---|---:|---:|---:|
+| Plain 20M | 7.52% | 11.98% | 17.37% |
+| Averaged 20M | 7.43% | 11.87% | 17.19% |
+| Plain 60M | 8.86% | 13.72% | 19.46% |
+| Averaged 60M | 8.79% | 13.55% | 19.26% |
+
+On the 873 deals with at least six trumps plus off-suit aces, replaying the plain model against three V4.8 opponents with bid five instead of its own choice gained 1.75 ± 0.53 points at 20M and 1.80 ± 0.52 at 60M. At 60M exact rates rose from 50.1% to 58.8%. Approximate 95% paired intervals average both models on each deal before measuring variation. Rows store deal seed, original bid, original tricks and forced-five tricks. Both runs gained at both checkpoints. This is a selected subset of opening hands with a single opponent lineup. Different training seeds and settings limit architectural attribution.

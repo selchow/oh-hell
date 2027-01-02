@@ -10,6 +10,8 @@
 
 ## Research process and next experiments
 
+[Legacy bidding comparison](EXPERIMENT_LOG.md#legacy-opening-bids) motivates tracking bids four and five separately. Compare matched training seeds and settings before attributing differences to architecture.
+
 1. **Inspect learning alongside strength.** [Training diagnostics](ml/EVALUATION.md#training-diagnostics) are available for new runs. Track exploration by phase and hand size, critic quality, policy changes and gradient clipping. Compare [pre-clip norms, joint scaling and Adam steps](ml/EVALUATION.md#gradient-diagnostics) near tactical regressions. The [late V4.8 traces](ml/results/v4-scorer-depth/gradients.md) show actor-dominated clipping. Separate limits have lower priority unless a controlled test suggests benefit.
 2. **Separate bidding and playing.** Cross the original and V4 bidders with both card players on identical deals. Also assign the same legal bids, then perturb by one where legal. Compare exact bids, points and over/under rates by hand size. Check for strategies that depend on the model's own bidder before adding a bidding layer.
 3. **Hold architecture fixed.** Compare training changes at equal steps and track wall time. Revisit width if richer inputs or long training change the tradeoff.
